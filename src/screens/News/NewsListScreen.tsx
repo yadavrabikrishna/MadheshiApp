@@ -1,76 +1,175 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Pressable, Text, View } from 'react-native';
+import { useCallback, type ReactElement } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  Text,
+  View,
+} from 'react-native';
 
-import { Icon, ScreenPlaceholder } from '../../components';
+import { Button, Icon, type IconName } from '../../components';
+import { useNewsFeed, type NewsPost } from '../../features/news';
 import { useTranslation } from '../../i18n';
 import type { NewsStackParamList } from '../../navigation/navigation.types';
-import { useThemedStyles, type AppTheme } from '../../theme';
-import { PLACEHOLDER_ARTICLE_ID } from './placeholderArticle';
+import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
+import { NewsCard } from './NewsCard';
+
+const keyExtractor = (post: NewsPost) => String(post.id);
 
 /**
- * The News list destination. Real articles arrive with the WordPress feed issue;
- * until then it shows the placeholder plus ONE clearly labelled demo item that
- * opens ArticleDetail, so the navigation flow is usable.
+ * The News feed: the latest Madheshi.com posts, loaded a page at a time.
+ * Loading, error (with retry), empty, pull-to-refresh and "load more" are all
+ * handled here; tapping a post opens Article Detail with its WordPress ID.
  */
 export function NewsListScreen() {
   const { t } = useTranslation();
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const navigation =
     useNavigation<NativeStackNavigationProp<NewsStackParamList, 'NewsList'>>();
-  const styles = useThemedStyles(createStyles);
+  const feed = useNewsFeed();
+
+  const openArticle = useCallback(
+    (post: NewsPost) =>
+      navigation.navigate('ArticleDetail', { articleId: post.id }),
+    [navigation],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: NewsPost }) => (
+      <NewsCard post={item} onPress={openArticle} />
+    ),
+    [openArticle],
+  );
+
+  const renderMessage = (
+    iconName: IconName,
+    title: string,
+    description: string,
+    withRetry: boolean,
+  ) => (
+    <View style={styles.message}>
+      <Icon name={iconName} size={52} color={theme.colors.primary} />
+      <Text style={styles.messageTitle}>{title}</Text>
+      <Text style={styles.messageText}>{description}</Text>
+      {withRetry ? (
+        <View style={styles.retry}>
+          <Button
+            label={t('news.feed.retry')}
+            onPress={feed.retry}
+            variant="primary"
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+
+  let empty: ReactElement | undefined;
+  if (feed.status === 'loading') {
+    empty = (
+      <View style={styles.message}>
+        <ActivityIndicator
+          size="large"
+          color={theme.colors.primary}
+          accessibilityLabel={t('news.feed.loading')}
+        />
+        <Text style={styles.messageText}>{t('news.feed.loading')}</Text>
+      </View>
+    );
+  } else if (feed.status === 'error') {
+    empty = renderMessage(
+      'cloud-offline-outline',
+      t('news.feed.error.title'),
+      feed.errorKind === 'network'
+        ? t('news.feed.error.network')
+        : t('news.feed.error.server'),
+      true,
+    );
+  } else if (feed.status === 'empty') {
+    empty = renderMessage(
+      'newspaper-outline',
+      t('news.feed.empty.title'),
+      t('news.feed.empty.description'),
+      false,
+    );
+  }
+
+  let footer: ReactElement | undefined;
+  if (feed.isLoadingMore) {
+    footer = (
+      <View style={styles.footer}>
+        <ActivityIndicator color={theme.colors.primary} />
+        <Text style={styles.footerText}>{t('news.feed.loadingMore')}</Text>
+      </View>
+    );
+  } else if (feed.loadMoreFailed) {
+    footer = (
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>{t('news.feed.loadMoreFailed')}</Text>
+        <Button label={t('news.feed.retry')} onPress={feed.retry} />
+      </View>
+    );
+  } else if (feed.status === 'ready' && !feed.hasMore) {
+    footer = (
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>{t('news.feed.endOfFeed')}</Text>
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <ScreenPlaceholder
-        title={t('news.list.title')}
-        description={t('screens.news.description')}
-        iconName="newspaper-outline"
-      />
-      <Pressable
-        onPress={() =>
-          navigation.navigate('ArticleDetail', {
-            articleId: PLACEHOLDER_ARTICLE_ID,
-          })
-        }
-        accessibilityRole="button"
-        accessibilityLabel={t('news.list.openDemo')}
-        accessibilityHint={t('news.list.openDemoHint')}
-        style={styles.item}
-      >
-        <View style={styles.itemText}>
-          <Text style={styles.itemTitle}>{t('news.list.demoItemTitle')}</Text>
-          <Text style={styles.itemNote}>{t('news.list.demoItemNote')}</Text>
-        </View>
-        <Icon name="chevron-forward" size={22} color={styles.chevron.color} />
-      </Pressable>
-    </View>
+    <FlatList
+      testID="news-feed-list"
+      style={styles.list}
+      contentContainerStyle={
+        feed.posts.length === 0 ? styles.emptyContent : styles.content
+      }
+      data={feed.posts}
+      keyExtractor={keyExtractor}
+      renderItem={renderItem}
+      ListEmptyComponent={empty}
+      ListFooterComponent={footer}
+      refreshControl={
+        <RefreshControl
+          refreshing={feed.isRefreshing}
+          onRefresh={feed.refresh}
+          colors={[theme.colors.primary]}
+          tintColor={theme.colors.primary}
+        />
+      }
+      onEndReached={feed.loadMore}
+      onEndReachedThreshold={0.5}
+    />
   );
 }
 
 const createStyles = (theme: AppTheme) => ({
-  container: { flex: 1, backgroundColor: theme.colors.background },
-  item: {
-    flexDirection: 'row' as const,
+  list: { flex: 1, backgroundColor: theme.colors.background },
+  content: { padding: 16 },
+  emptyContent: { flexGrow: 1, padding: 16 },
+  message: {
+    flex: 1,
     alignItems: 'center' as const,
-    minHeight: 56,
-    margin: 16,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    justifyContent: 'center' as const,
+    paddingHorizontal: 24,
   },
-  itemText: { flex: 1, marginRight: 12 },
-  itemTitle: {
-    fontSize: 16,
-    fontWeight: '600' as const,
+  messageTitle: {
+    marginTop: 16,
+    fontSize: 20,
+    fontWeight: '700' as const,
     color: theme.colors.text,
+    textAlign: 'center' as const,
   },
-  itemNote: {
-    fontSize: 13,
-    lineHeight: 19,
-    marginTop: 4,
+  messageText: {
+    marginTop: 8,
+    fontSize: 14,
+    lineHeight: 21,
     color: theme.colors.textSecondary,
+    textAlign: 'center' as const,
   },
-  chevron: { color: theme.colors.textSecondary },
+  retry: { marginTop: 20, minWidth: 160 },
+  footer: { alignItems: 'center' as const, paddingVertical: 16, gap: 8 },
+  footerText: { fontSize: 13, color: theme.colors.textSecondary },
 });

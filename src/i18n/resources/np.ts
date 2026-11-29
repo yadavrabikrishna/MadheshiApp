@@ -9,18 +9,26 @@ export const np: Translations = {
 
   'screens.home.description':
     'तपाईंको मधेशी एपको गृहपृष्ठ पछिको कार्यमा तयार गरिनेछ।',
-  'screens.news.description': 'समाचार सामग्री पछिको कार्यमा तयार गरिनेछ।',
   'news.list.title': 'समाचार',
   'news.article.title': 'लेख',
-  'news.article.placeholder':
-    'समाचार फिड उपलब्ध भएपछि लेखको विवरण यहाँ देखिनेछ।',
+  'news.article.placeholder': 'पूरा लेख पछिको अपडेटमा यहाँ देखिनेछ।',
 
-  'news.list.demoItemTitle': 'नमुना लेख',
-  'news.list.demoItemNote':
-    'यो नेभिगेसन जाँच्न मात्र देखाइएको नमुना हो। वास्तविक समाचार समाचार फिडसँगै आउनेछ।',
-  'news.list.openDemo': 'नमुना लेख खोल्नुहोस्',
-  'news.list.openDemoHint': 'नमुना लेखको पृष्ठ खोल्छ',
-  'news.article.idLabel': 'नमुना लेखको ID: {id}',
+  'news.article.idLabel': 'लेखको ID: {id}',
+  'news.feed.loading': 'समाचार लोड हुँदैछ…',
+  'news.feed.error.title': 'समाचार लोड गर्न सकिएन',
+  'news.feed.error.network':
+    'इन्टरनेट जडान जाँच्नुहोस् र फेरि प्रयास गर्नुहोस्।',
+  'news.feed.error.server':
+    'समाचार सेवाले अहिले प्रतिक्रिया दिइरहेको छैन। कृपया फेरि प्रयास गर्नुहोस्।',
+  'news.feed.retry': 'फेरि प्रयास गर्नुहोस्',
+  'news.feed.empty.title': 'अहिलेसम्म कुनै समाचार छैन',
+  'news.feed.empty.description':
+    'अहिले देखाउन प्रकाशित लेखहरू छैनन्। रिफ्रेस गर्न तल तान्नुहोस्।',
+  'news.feed.loadingMore': 'थप समाचार लोड हुँदैछ…',
+  'news.feed.loadMoreFailed': 'थप समाचार लोड गर्न सकिएन।',
+  'news.feed.endOfFeed': 'तपाईं अन्त्यमा पुग्नुभयो।',
+  'news.feed.openArticleHint': 'लेख खोल्छ',
+  'news.feed.untitled': '(शीर्षक छैन)',
   'news.article.backToList': 'समाचारमा फर्कनुहोस्',
   'calculator.tabs.label': 'क्यालकुलेटरको प्रकार',
   'calculator.tabs.interest': 'ब्याज',

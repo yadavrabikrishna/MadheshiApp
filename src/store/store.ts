@@ -1,6 +1,7 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
 import { calculatorsReducer } from '../features/calculators';
+import { newsApi } from '../features/news';
 import { interestRateConfigReducer } from '../features/interestRateConfig';
 import {
   preferencesReducer,
@@ -11,6 +12,7 @@ const rootReducer = combineReducers({
   preferences: preferencesReducer,
   calculators: calculatorsReducer,
   interestRateConfig: interestRateConfigReducer,
+  [newsApi.reducerPath]: newsApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -23,7 +25,9 @@ export function createAppStore(extra: PreferencesThunkExtra) {
   return configureStore({
     reducer: rootReducer,
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware({ thunk: { extraArgument: extra } }),
+      getDefaultMiddleware({ thunk: { extraArgument: extra } }).concat(
+        newsApi.middleware,
+      ),
   });
 }
 

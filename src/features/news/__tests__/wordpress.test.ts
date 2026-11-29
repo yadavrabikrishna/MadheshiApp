@@ -1,0 +1,99 @@
+import { makeWordPressPost } from '../../../test-utils/fakeWordPress';
+import { formatPostDate } from '../formatPostDate';
+import { htmlToText, mapWordPressPost } from '../wordpress';
+
+describe('htmlToText', () => {
+  it('strips tags and decodes entities without changing the wording', () => {
+    expect(htmlToText('<p>मधेशी &#8211; समाचार&hellip;</p>\n')).toBe(
+      'मधेशी – समाचार…',
+    );
+    expect(htmlToText('Tom &amp; Jerry &#x2019;s &quot;x&quot;')).toBe(
+      'Tom & Jerry ’s "x"',
+    );
+  });
+
+  it('joins paragraphs with a space and collapses whitespace', () => {
+    expect(htmlToText('<p>One</p>\n<p>Two</p>')).toBe('One Two');
+    expect(htmlToText('  a \n\n b  ')).toBe('a b');
+  });
+
+  it('leaves unknown entities as they are', () => {
+    expect(htmlToText('a &unknownthing; b')).toBe('a &unknownthing; b');
+  });
+});
+
+describe('mapWordPressPost', () => {
+  it('maps the fields the feed needs and keeps the WordPress ID', () => {
+    const post = mapWordPressPost(
+      makeWordPressPost(42, {
+        title: 'शीर्षक &amp; थप',
+        excerpt: '<p>सार</p>',
+      }),
+    );
+    expect(post).toEqual({
+      id: 42,
+      title: 'शीर्षक & थप',
+      excerpt: 'सार',
+      date: '2026-11-20T09:30:00',
+      link: 'https://example.test/post-42/',
+      imageUrl: 'https://example.test/images/42.jpg',
+    });
+  });
+
+  it('gives imageUrl null when there is no featured image', () => {
+    expect(
+      mapWordPressPost(makeWordPressPost(1, { imageUrl: null }))?.imageUrl,
+    ).toBeNull();
+  });
+
+  it('ignores a non-http image URL and falls back to the original source', () => {
+    const raw = makeWordPressPost(1);
+    const media = raw._embedded?.['wp:featuredmedia'][0] as {
+      media_details: { sizes: Record<string, unknown> };
+      source_url: string;
+    };
+    media.media_details.sizes = {
+      medium_large: { source_url: 'ftp://example.test/x.jpg' },
+    };
+    media.source_url = 'https://example.test/original.jpg';
+    expect(mapWordPressPost(raw)?.imageUrl).toBe(
+      'https://example.test/original.jpg',
+    );
+    media.source_url = 'not a url';
+    expect(mapWordPressPost(raw)?.imageUrl).toBeNull();
+  });
+
+  it('rejects entries without a positive integer ID', () => {
+    for (const bad of [null, 'x', {}, { id: '5' }, { id: 0 }, { id: 1.5 }]) {
+      expect(mapWordPressPost(bad)).toBeNull();
+    }
+  });
+
+  it('tolerates missing title, excerpt and date', () => {
+    expect(mapWordPressPost({ id: 3 })).toEqual({
+      id: 3,
+      title: '',
+      excerpt: '',
+      date: '',
+      link: '',
+      imageUrl: null,
+    });
+  });
+});
+
+describe('formatPostDate', () => {
+  it('formats the calendar date in English without a time-zone shift', () => {
+    expect(formatPostDate('2026-11-20T23:59:59', 'en')).toBe('Nov 20, 2026');
+    expect(formatPostDate('2026-01-01T00:00:00', 'en')).toBe('Jan 1, 2026');
+  });
+
+  it('shows Devanagari digits in Nepali', () => {
+    expect(formatPostDate('2026-11-20T09:30:00', 'np')).toMatch(/[०-९]/);
+    expect(formatPostDate('2026-11-20T09:30:00', 'np')).not.toMatch(/[0-9]/);
+  });
+
+  it('returns an empty string for a missing or invalid date', () => {
+    expect(formatPostDate('', 'en')).toBe('');
+    expect(formatPostDate('yesterday', 'np')).toBe('');
+  });
+});

@@ -141,39 +141,39 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #86 (News tab and article navigation flow) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and Android device testing
+**Handoff status:** Issue #88 (News Feed UI and WordPress REST API integration) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and a device check against the live site
 
-**Last updated:** 2026-11-29 (follow-up)
+**Last updated:** 2026-11-29
 
 **Task**
 
-- GitHub Issue: #86. Pull Request: opened against `develop` (`Closes #86`).
-- Objective: nested News stack (NewsList, ArticleDetail with `articleId`) inside the News tab, one shared header, tab bar visible, en/np interface strings, tests. No WordPress/API work.
+- GitHub Issue: #88. Pull Request: against `develop` (`Closes #88`).
+- Objective: replace the placeholder News List with a real WordPress feed (RTK Query, cards, loading / error + retry / empty / pull-to-refresh / pagination), open Article Detail with the WordPress post ID, remove the navigation-only placeholder, en/np labels, light/dark.
 
 **Repository state**
 
-- Branch: `feature/news-navigation`, based on `develop` @ `3db260f` (not behind `origin/develop` when checked 2026-11-29)
-- Latest commit: the branch head, `feat(news): add News stack with article detail navigation`
-- Working tree: clean after the commit; pushed to `origin/feature/news-navigation`
+- Branch: `feature/news-feed-wordpress`, based on `develop` @ `0b70beb` (includes #86 / PR #87)
+- Latest commit: the branch head, `feat(news): add WordPress news feed with pagination and refresh`
+- Working tree: clean after the commit; pushed to `origin/feature/news-feed-wordpress`
 
 **Progress**
 
-- Completed and verified: see the Issue #86 checkpoint in `PROJECT_STATUS.md`.
-- In progress: none. Not started: Android device testing; the WordPress news feed (separate issue).
+- Completed and verified by Jest: see the Issue #88 checkpoint in `PROJECT_STATUS.md`.
+- In progress: none. Not started: live-API and device verification; offline cache, categories, search, sharing (separate issues).
 
 **Validation**
 
-- Commands run: `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`. Results are recorded in the PR description.
-- Not run: Android build / on-device.
+- Commands run: `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`. Results are in the PR description.
+- Not run: live Madheshi.com requests (blocked from the build environment), Android build / on-device.
 
 **Known problems and decisions**
 
-- Blockers: none. Decision: the News tab header is hidden and the stack draws the single header; hardware Back is simulated in Jest only.
-- Constraints: no new dependencies, `docs/notion/` untouched, ArticleDetail must stay out of the root stack.
+- Blockers: none. Decisions: RTK Query `infiniteQuery` with `queryFn` (a non-list 200 becomes a `PARSING_ERROR`, no unhandled-error log); 10 posts per page; `_fields` includes `_links,_embedded` so the featured image arrives with the page; HTML title/excerpt decoded, never translated.
+- Constraints: no new dependencies (no Axios), `docs/notion/` untouched, ArticleDetail stays in the News stack, four tabs unchanged.
 
 **Next action**
 
-- Owner review, then Android manual checks: hardware Back from ArticleDetail, one header on both News screens, tab bar visible, Nepali titles. Real article selection cannot be tested until the production feed exists; use the demo item.
+- Owner review; run the app on a device with network access and check the items listed under "NOT verified" in the `PROJECT_STATUS.md` Issue #88 checkpoint.
 
 ## Handoff quality checklist
 
