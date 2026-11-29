@@ -10,6 +10,10 @@ export const np: Translations = {
   'screens.home.description':
     'तपाईंको मधेशी एपको गृहपृष्ठ पछिको कार्यमा तयार गरिनेछ।',
   'screens.news.description': 'समाचार सामग्री पछिको कार्यमा तयार गरिनेछ।',
+  'news.list.title': 'समाचार',
+  'news.article.title': 'लेख',
+  'news.article.placeholder':
+    'समाचार फिड उपलब्ध भएपछि लेखको विवरण यहाँ देखिनेछ।',
 
   'calculator.tabs.label': 'क्यालकुलेटरको प्रकार',
   'calculator.tabs.interest': 'ब्याज',

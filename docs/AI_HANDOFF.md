@@ -141,55 +141,39 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #83 (Basic / Simple Calculator UI) implemented, committed and pushed; no PR (not requested); awaiting owner review and Android device testing
+**Handoff status:** Issue #86 (News tab and article navigation flow) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and Android device testing
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 
 **Task**
 
-- GitHub Issue: #83 (Simple Calculator UI). The engine (#82) is already merged into `develop` through PR #84.
-- Pull Request: none yet (not requested)
-- Objective: a keypad calculator screen (expression, live result, `=`, continue, C, DEL, `mod` and `%` as separate keys) built on `evaluateExpression`.
+- GitHub Issue: #86. Pull Request: opened against `develop` (`Closes #86`).
+- Objective: nested News stack (NewsList, ArticleDetail with `articleId`) inside the News tab, one shared header, tab bar visible, en/np interface strings, tests. No WordPress/API work.
 
 **Repository state**
 
-- Branch: `feature/simple-calculator-ui`
-- Base branch: `develop` @ `aeeb124` (includes #82 / PR #84)
-- Latest commit: the branch head, `feat(calculator): implement simple calculator screen`
-- Working tree: clean after the commit
-- Remote push status: pushed to `origin/feature/simple-calculator-ui`
+- Branch: `feature/news-navigation`, based on `develop` @ `3db260f` (not behind `origin/develop` when checked 2026-11-29)
+- Latest commit: the branch head, `feat(news): add News stack with article detail navigation`
+- Working tree: clean after the commit; pushed to `origin/feature/news-navigation`
 
 **Progress**
 
-- Completed and verified: pure `calculatorInput.ts` (key state machine) and `formatResult.ts`; `BasicCalculatorView`, `CalculatorKeypad`, `keypadLayout.ts`; en/np strings; 179 new tests (83 input/format, 96 view; the `CalculatorSettings` checks were updated); docs updated.
-- In progress: none.
-- Not started: Android device testing; opening a PR.
-
-**Changed files**
-
-- Committed: `src/features/simpleCalculator/{calculatorInput,formatResult,index}.ts` and `__tests__/calculatorInput.test.ts`; `src/screens/Calculator/BasicCalculator/{BasicCalculatorView.tsx,CalculatorKeypad.tsx,keypadLayout.ts}` and `__tests__/BasicCalculatorView.test.tsx`; `src/i18n/resources/{en,np}.ts`; `__tests__/CalculatorSettings.test.tsx`; `docs/PROJECT_STRUCTURE.md`; `PROJECT_STATUS.md`; this file.
-- Uncommitted: none.
-- Untracked: none.
+- Completed and verified: see the Issue #86 checkpoint in `PROJECT_STATUS.md`.
+- In progress: none. Not started: Android device testing; the WordPress news feed (separate issue).
 
 **Validation**
 
-- Commands run: `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__` (and the edited docs), `npx jest --runInBand`.
-- Results: all passed (60 suites / 1846 tests). `prettier --check docs` also reports the generated `docs/notion/README.md` and `V1_RELEASE_SCOPE.md`; they are generated, must not be edited by hand, and were not touched.
+- Commands run: `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`. Results are recorded in the PR description.
 - Not run: Android build / on-device.
 
 **Known problems and decisions**
 
-- Errors/blockers: none.
-- Decisions: the calculator id stays `basic` ("Basic Calculator"); visible keys are `C` and a backspace icon (per the issue's UI note), spoken as "Clear all" / "Delete"; results are displayed to 10 decimal places and continued from the displayed value; DEL after `=` returns to editing; a lone number shows no preview. The placeholder string `calculator.basic.description` was removed.
-- Constraints that must not be changed: no expression parsing or arithmetic in components, the engine as the only evaluator, no new dependencies, `docs/notion/` untouched, Terai / Hill-Mountain untouched.
+- Blockers: none. Decision: the News tab header is hidden and the stack draws the single header; hardware Back is simulated in Jest only.
+- Constraints: no new dependencies, `docs/notion/` untouched, ArticleDetail must stay out of the root stack.
 
 **Next action**
 
-- Exact next step: Android device testing (below), then owner review / PR when requested.
-
-**Handoff notes**
-
-- Android manual checks: keypad fits small screens and large font sizes (screen scrolls if needed); keys are comfortable to tap; Light and Dark contrast of digit, operator and `=` keys and of the error text; Nepali digits and key names; TalkBack reads each key and the result; the device keyboard never appears; long expressions (up to 100 characters) shrink or wrap in the display; switching calculator tabs and back resets the calculator (local state only).
+- Owner review, then Android manual checks: hardware Back from ArticleDetail, one header on both News screens, tab bar visible, Nepali titles. Article selection cannot be tested until the production feed exists.
 
 ## Handoff quality checklist
 

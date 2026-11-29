@@ -56,7 +56,12 @@ src/
   i18n/                      Centralized translations (en, np) and useTranslation
     resources/                 en.ts defines the keys; np.ts must match
   navigation/                React Navigation setup and route types
+                               AppNavigator = root stack + bottom tabs; headerOptions.ts = the ONE shared
+                               header options (theme + language actions); NewsNavigator = the nested News
+                               stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
+                               whose own tab header is hidden so the stack draws the single header
   screens/                   One folder per screen (Home, News, Calculator, Settings)
+    News/                      NewsListScreen and ArticleDetailScreen (placeholders until the news feed exists)
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
                                settings in Redux and sets the header title (calculatorLabels.ts),
                                CalculatorGroupView = a group's selector (only when 2+ are enabled),

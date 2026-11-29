@@ -9,6 +9,10 @@ export const en = {
     'Your Madheshi App home screen will be implemented in a later task.',
   'screens.news.description':
     'News content will be implemented in a later task.',
+  'news.list.title': 'News',
+  'news.article.title': 'Article',
+  'news.article.placeholder':
+    'Article details will appear here once the news feed is available.',
 
   'calculator.tabs.label': 'Calculator type',
   'calculator.tabs.interest': 'Interest',
