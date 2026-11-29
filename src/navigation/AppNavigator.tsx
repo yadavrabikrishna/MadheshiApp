@@ -1,14 +1,15 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { HeaderActions, Icon, type IconName } from '../components';
+import { Icon, type IconName } from '../components';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { CalculatorScreen } from '../screens/Calculator/CalculatorScreen';
 import { CalculatorSettingsScreen } from '../screens/Settings/CalculatorSettingsScreen';
 import { HomeScreen } from '../screens/Home/HomeScreen';
-import { NewsScreen } from '../screens/News/NewsScreen';
 import { SettingsScreen } from '../screens/Settings/SettingsScreen';
-import { useAppTheme, type AppTheme } from '../theme';
+import { useAppTheme } from '../theme';
+import { getHeaderOptions } from './headerOptions';
+import { NewsNavigator } from './NewsNavigator';
 import type { RootStackParamList, RootTabParamList } from './navigation.types';
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
@@ -31,6 +32,8 @@ const TABS: {
   name: keyof RootTabParamList;
   labelKey: TranslationKey;
   component: () => React.JSX.Element;
+  /** Extra tab options (the News tab hides its header: its stack draws them). */
+  options?: { headerShown: boolean };
   icon: (props: TabIconProps) => React.JSX.Element;
 }[] = [
   {
@@ -42,8 +45,9 @@ const TABS: {
   {
     name: 'News',
     labelKey: 'tabs.news',
-    component: NewsScreen,
+    component: NewsNavigator,
     icon: createTabIcon('newspaper', 'newspaper-outline'),
+    options: { headerShown: false },
   },
   {
     name: 'Calculator',
@@ -58,21 +62,6 @@ const TABS: {
     icon: createTabIcon('settings', 'settings-outline'),
   },
 ];
-
-// Module-level so the header does not remount its controls on every render.
-const renderHeaderActions = () => <HeaderActions />;
-
-/** The header look shared by the tab screens and the screens above them. */
-function getHeaderOptions(colors: AppTheme['colors']) {
-  return {
-    headerShown: true,
-    headerTitleAlign: 'left' as const,
-    headerStyle: { backgroundColor: colors.surface },
-    headerTintColor: colors.text,
-    headerTitleStyle: { fontSize: 18, fontWeight: '600' as const },
-    headerRight: renderHeaderActions,
-  };
-}
 
 /** The four bottom tabs. Unchanged; they now sit inside the root stack. */
 function TabNavigator() {
@@ -106,6 +95,7 @@ function TabNavigator() {
             title: t(tab.labelKey),
             tabBarLabel: t(tab.labelKey),
             tabBarIcon: tab.icon,
+            ...tab.options,
           }}
         />
       ))}

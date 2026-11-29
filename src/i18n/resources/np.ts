@@ -10,7 +10,18 @@ export const np: Translations = {
   'screens.home.description':
     'तपाईंको मधेशी एपको गृहपृष्ठ पछिको कार्यमा तयार गरिनेछ।',
   'screens.news.description': 'समाचार सामग्री पछिको कार्यमा तयार गरिनेछ।',
+  'news.list.title': 'समाचार',
+  'news.article.title': 'लेख',
+  'news.article.placeholder':
+    'समाचार फिड उपलब्ध भएपछि लेखको विवरण यहाँ देखिनेछ।',
 
+  'news.list.demoItemTitle': 'नमुना लेख',
+  'news.list.demoItemNote':
+    'यो नेभिगेसन जाँच्न मात्र देखाइएको नमुना हो। वास्तविक समाचार समाचार फिडसँगै आउनेछ।',
+  'news.list.openDemo': 'नमुना लेख खोल्नुहोस्',
+  'news.list.openDemoHint': 'नमुना लेखको पृष्ठ खोल्छ',
+  'news.article.idLabel': 'नमुना लेखको ID: {id}',
+  'news.article.backToList': 'समाचारमा फर्कनुहोस्',
   'calculator.tabs.label': 'क्यालकुलेटरको प्रकार',
   'calculator.tabs.interest': 'ब्याज',
   'calculator.tabs.age': 'उमेर',
