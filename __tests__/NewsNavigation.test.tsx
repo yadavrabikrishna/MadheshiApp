@@ -5,31 +5,25 @@
  * React Navigation's `goBack()` / `BackHandler`; nothing in this file runs on an
  * Android device.
  *
- * The production News list has no articles yet, so article navigation is driven
- * by a navigation ref and a test-only article id (a fixture), never by fake news.
+ * The WordPress API is replaced by a fake (`installFakeWordPress`) serving test
+ * fixtures; none of it is real news. Most tests open an article by pressing its
+ * card in the feed; a few drive the stack through a navigation ref.
  */
 import { BackHandler } from 'react-native';
-import { act, render, screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent } from '@testing-library/react-native';
 import {
   CommonActions,
-  NavigationContainer,
   createNavigationContainerRef,
 } from '@react-navigation/native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AppBootstrap } from '../src/app';
 import { en } from '../src/i18n/resources/en';
 import { np } from '../src/i18n/resources/np';
-import { AppNavigator } from '../src/navigation/AppNavigator';
 import type { RootTabParamList } from '../src/navigation/navigation.types';
-import { runMigrations } from '../src/storage/migrations';
-import { createPreferencesRepository } from '../src/storage/preferencesRepository';
 import {
-  createRawTestDatabase,
-  createTestDatabase,
-} from '../src/test-utils/createTestDatabase';
-import { PLACEHOLDER_ARTICLE_ID } from '../src/screens/News/placeholderArticle';
-import { getNavigationTheme, themes } from '../src/theme';
+  installFakeWordPress,
+  makeWordPressPost,
+} from '../src/test-utils/fakeWordPress';
+import { launchApp } from '../src/test-utils/launchApp';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -48,6 +42,20 @@ jest.setTimeout(60000);
 const FIXTURE_ARTICLE_ID = 4242;
 const OTHER_FIXTURE_ARTICLE_ID = 7;
 
+// Test fixtures served by the fake WordPress API (not real news).
+const FEED_POST_ID = 501;
+const FEED_POST_TITLE = 'Fixture headline one';
+const FEED_POSTS = [
+  makeWordPressPost(FEED_POST_ID, { title: FEED_POST_TITLE }),
+  makeWordPressPost(502, { title: 'Fixture headline two' }),
+];
+
+beforeEach(() => {
+  installFakeWordPress(() => ({ body: FEED_POSTS, totalPages: 1 }));
+});
+
+afterEach(() => jest.restoreAllMocks());
+
 const TAB_ORDER = ['Home', 'News', 'Calculator', 'Settings'];
 
 // A fresh ref per launch, so no navigation state leaks between tests.
@@ -56,29 +64,9 @@ let navigationRef = createNavigationContainerRef<RootTabParamList>();
 type User = ReturnType<typeof userEvent.setup>;
 
 async function launch(): Promise<User> {
-  navigationRef = createNavigationContainerRef<RootTabParamList>();
-  const file = createRawTestDatabase();
-  const user = userEvent.setup();
-  await render(
-    <SafeAreaProvider>
-      <AppBootstrap
-        initializeStorage={async () => {
-          const db = createTestDatabase(file);
-          await runMigrations(db);
-          return createPreferencesRepository(db);
-        }}
-      >
-        <NavigationContainer
-          ref={navigationRef}
-          theme={getNavigationTheme(themes.light)}
-        >
-          <AppNavigator />
-        </NavigationContainer>
-      </AppBootstrap>
-    </SafeAreaProvider>,
-  );
-  await screen.findByRole('button', { name: /, tab, 1 of 4/ });
-  return user;
+  const app = await launchApp();
+  navigationRef = app.navigationRef;
+  return app.user;
 }
 
 const bottomTab = (name: string) =>
@@ -216,7 +204,7 @@ describe('News navigation', () => {
       await user.press(bottomTab('News'));
 
       expect(navigationRef.getCurrentRoute()?.name).toBe('NewsList');
-      expect(screen.getByText(en['screens.news.description'])).toBeTruthy();
+      expect(await screen.findByText(FEED_POST_TITLE)).toBeTruthy();
     });
 
     it('contains NewsList and ArticleDetail inside the News tab, not in the root stack', async () => {
@@ -418,39 +406,21 @@ describe('News navigation', () => {
     });
   });
 
-  describe('user flow (real presses, no navigation dispatch)', () => {
-    const demoItem = () =>
-      screen.getByRole('button', { name: en['news.list.openDemo'] });
+  describe('user flow (real presses on feed cards, no navigation dispatch)', () => {
+    const card = (title: string) =>
+      screen.findByRole('button', { name: new RegExp(`^${title}`) });
 
-    it('shows an accessible, labelled placeholder item on the News List', async () => {
+    it("pressing a feed card opens ArticleDetail with that post's WordPress id", async () => {
       const user = await launch();
       await user.press(bottomTab('News'));
-
-      expect(demoItem()).toBeOnTheScreen();
-      expect(demoItem().props.accessibilityHint).toBe(
-        en['news.list.openDemoHint'],
-      );
-      // It is clearly a demo, not news.
-      expect(screen.getByText(en['news.list.demoItemTitle'])).toBeOnTheScreen();
-      expect(screen.getByText(en['news.list.demoItemNote'])).toBeOnTheScreen();
-    });
-
-    it('pressing the item opens ArticleDetail with the numeric placeholder id', async () => {
-      const user = await launch();
-      await user.press(bottomTab('News'));
-      await user.press(demoItem());
+      await user.press(await card(FEED_POST_TITLE));
 
       expect(navigationRef.getCurrentRoute()?.name).toBe('ArticleDetail');
       const params = currentNewsRoute()?.params as { articleId: unknown };
-      expect(params).toEqual({ articleId: PLACEHOLDER_ARTICLE_ID });
+      expect(params).toEqual({ articleId: FEED_POST_ID });
       expect(typeof params.articleId).toBe('number');
       expect(
-        screen.getByText(en['news.article.placeholder'], { exact: false }),
-      ).toBeOnTheScreen();
-      expect(
-        screen.getByText(`Placeholder article ID: ${PLACEHOLDER_ARTICLE_ID}`, {
-          exact: false,
-        }),
+        screen.getByText(`Article ID: ${FEED_POST_ID}`, { exact: false }),
       ).toBeOnTheScreen();
       // Still inside the tabs: four tabs, News focused.
       expect(
@@ -458,45 +428,55 @@ describe('News navigation', () => {
       ).toHaveLength(4);
     });
 
-    it('the visible Back button returns to the News List', async () => {
+    it('a different card passes its own id', async () => {
       const user = await launch();
       await user.press(bottomTab('News'));
-      await user.press(demoItem());
+      await user.press(await card('Fixture headline two'));
+
+      expect(currentNewsRoute()?.params).toEqual({ articleId: 502 });
+    });
+
+    it('the visible Back button returns to the feed', async () => {
+      const user = await launch();
+      await user.press(bottomTab('News'));
+      await user.press(await card(FEED_POST_TITLE));
       await user.press(
         screen.getByRole('button', { name: en['news.article.backToList'] }),
       );
 
       expect(navigationRef.getCurrentRoute()?.name).toBe('NewsList');
-      expect(demoItem()).toBeOnTheScreen();
+      expect(await card(FEED_POST_TITLE)).toBeOnTheScreen();
     });
 
     it('keeps the opened article when switching tabs and returning', async () => {
       const user = await launch();
       await user.press(bottomTab('News'));
-      await user.press(demoItem());
+      await user.press(await card(FEED_POST_TITLE));
       await user.press(bottomTab('Home'));
       await user.press(bottomTab('News'));
 
       expect(navigationRef.getCurrentRoute()?.name).toBe('ArticleDetail');
-      expect(currentNewsRoute()?.params).toEqual({
-        articleId: PLACEHOLDER_ARTICLE_ID,
-      });
+      expect(currentNewsRoute()?.params).toEqual({ articleId: FEED_POST_ID });
     });
 
-    it('shows the item and the Back button in Nepali with Devanagari digits', async () => {
+    it('uses Nepali labels and Devanagari digits while the article title stays as published', async () => {
       const user = await launch();
       await user.press(bottomTab('News'));
+      await card(FEED_POST_TITLE);
       await user.press(
         screen.getAllByRole('button', { name: /Change language/ })[0],
       );
       await user.press(screen.getByRole('radio', { name: 'नेपाली' }));
 
-      await user.press(
-        screen.getByRole('button', { name: np['news.list.openDemo'] }),
+      // The WordPress title is not translated; the date and hint follow the app language.
+      const nepaliCard = await card(FEED_POST_TITLE);
+      expect(nepaliCard.props.accessibilityHint).toBe(
+        np['news.feed.openArticleHint'],
       );
+      await user.press(nepaliCard);
       expect(navigationRef.getCurrentRoute()?.name).toBe('ArticleDetail');
       expect(
-        screen.getByText('नमुना लेखको ID: १', { exact: false }),
+        screen.getByText('लेखको ID: ५०१', { exact: false }),
       ).toBeOnTheScreen();
       await user.press(
         screen.getByRole('button', { name: np['news.article.backToList'] }),
@@ -540,17 +520,19 @@ describe('News navigation', () => {
       });
     });
 
-    it('has English and Nepali values for every new News string', () => {
-      const keys = [
-        'news.list.title',
-        'news.article.title',
-        'news.article.placeholder',
-      ] as const;
+    it('has English and Nepali values for every News string', () => {
+      const keys = (Object.keys(en) as (keyof typeof en)[]).filter(key =>
+        key.startsWith('news.'),
+      );
+      expect(keys.length).toBeGreaterThan(10);
       for (const key of keys) {
         expect(en[key].length).toBeGreaterThan(0);
         expect(np[key].length).toBeGreaterThan(0);
-        expect(np[key]).not.toBe(en[key]);
       }
+      // Titles and messages are translated; the placeholders keep their {id} slot.
+      expect(np['news.list.title']).not.toBe(en['news.list.title']);
+      expect(np['news.article.idLabel']).toContain('{id}');
+      expect(en['news.article.idLabel']).toContain('{id}');
     });
   });
 });

@@ -1,0 +1,101 @@
+/**
+ * Test-only stand-in for the Madheshi.com WordPress REST API. Tests install it
+ * on `fetch`; nothing here ships in the app and none of it is real news.
+ */
+
+export interface FakeWordPressPostOptions {
+  title?: string;
+  excerpt?: string;
+  date?: string;
+  imageUrl?: string | null;
+}
+
+/** A post in the WordPress REST shape (`_embed=wp:featuredmedia`, `_fields=...`). */
+export function makeWordPressPost(
+  id: number,
+  {
+    title = `Test headline ${id}`,
+    excerpt = `<p>Test summary ${id}</p>\n`,
+    date = '2026-11-20T09:30:00',
+    imageUrl = `https://example.test/images/${id}.jpg`,
+  }: FakeWordPressPostOptions = {},
+) {
+  return {
+    id,
+    date,
+    link: `https://example.test/post-${id}/`,
+    title: { rendered: title },
+    excerpt: { rendered: excerpt, protected: false },
+    featured_media: imageUrl ? id * 10 : 0,
+    _links: {},
+    ...(imageUrl
+      ? {
+          _embedded: {
+            'wp:featuredmedia': [
+              {
+                id: id * 10,
+                source_url: imageUrl,
+                media_details: {
+                  sizes: { medium_large: { source_url: imageUrl } },
+                },
+              },
+            ],
+          },
+        }
+      : {}),
+  };
+}
+
+export type FakeWordPressReply =
+  | { status?: number; body?: unknown; totalPages?: number | null }
+  | 'network-error';
+
+export interface FakeWordPressRequest {
+  url: URL;
+  page: number;
+  perPage: number;
+}
+
+/**
+ * Replaces `global.fetch`. `respond` decides each reply; the returned mock lists
+ * every request made (`mock.calls`). Restore with `jest.restoreAllMocks()`.
+ */
+export function installFakeWordPress(
+  respond: (
+    request: FakeWordPressRequest,
+  ) => FakeWordPressReply | Promise<FakeWordPressReply>,
+) {
+  return jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (input: RequestInfo | URL) => {
+      const raw =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+          ? input.href
+          : input.url;
+      const url = new URL(raw);
+      const reply = await respond({
+        url,
+        page: Number(url.searchParams.get('page') ?? '1'),
+        perPage: Number(url.searchParams.get('per_page') ?? '10'),
+      });
+      if (reply === 'network-error') {
+        throw new TypeError('Network request failed');
+      }
+      const headers = new Headers({ 'Content-Type': 'application/json' });
+      if (reply.totalPages !== null && reply.totalPages !== undefined) {
+        headers.set('X-WP-TotalPages', String(reply.totalPages));
+      }
+      return new Response(JSON.stringify(reply.body ?? []), {
+        status: reply.status ?? 200,
+        headers,
+      });
+    });
+}
+
+/** `count` posts with consecutive IDs starting at `firstId`. */
+export const makeWordPressPosts = (firstId: number, count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    makeWordPressPost(firstId + index),
+  );

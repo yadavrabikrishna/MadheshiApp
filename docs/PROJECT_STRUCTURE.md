@@ -18,6 +18,10 @@ src/
                                inset + scroll-into-view hook)
     header/                    Top-right header controls (theme, language)
   features/                  One folder per feature: Redux slice, selectors, tests
+    news/                      newsApi.ts = RTK Query infinite query on the Madheshi.com WordPress REST API
+                               (page-at-a-time, fields limited, featured image embedded); wordpress.ts = maps a
+                               WordPress post and decodes its HTML title/excerpt (text is never translated);
+                               formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders
     preferences/               Theme + language state and persistence thunks
     calculators/               Which calculators are enabled + the active one (saved state),
                                calculatorModel.ts = pure navigation/fallback rules
@@ -61,8 +65,10 @@ src/
                                stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
                                whose own tab header is hidden so the stack draws the single header
   screens/                   One folder per screen (Home, News, Calculator, Settings)
-    News/                      NewsListScreen (placeholder + one labelled demo item) and ArticleDetailScreen
-                               (placeholder + Back button); placeholderArticle.ts = the demo article id, removed when the feed exists
+    News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
+                               empty, pull-to-refresh, load more), NewsCard = one post (image or placeholder,
+                               title, date, excerpt), ArticleDetailScreen (placeholder + Back button until
+                               the full-article issue)
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
                                settings in Redux and sets the header title (calculatorLabels.ts),
                                CalculatorGroupView = a group's selector (only when 2+ are enabled),
@@ -85,7 +91,8 @@ src/
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories
   store/                     Redux store factory and typed hooks
-  test-utils/                Jest helpers (real SQLite via node:sqlite, fakeClipboard); not shipped
+  test-utils/                Jest helpers (real SQLite via node:sqlite, fakeClipboard, fakeWordPress = fake
+                               WordPress API + fixtures, launchApp = the real app on a test database); not shipped
   theme/                     Color tokens, light/dark themes, navigation theme, hooks
   types/                     Shared domain types and constants
 ```

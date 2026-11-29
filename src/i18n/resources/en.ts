@@ -7,19 +7,26 @@ export const en = {
 
   'screens.home.description':
     'Your Madheshi App home screen will be implemented in a later task.',
-  'screens.news.description':
-    'News content will be implemented in a later task.',
   'news.list.title': 'News',
   'news.article.title': 'Article',
   'news.article.placeholder':
-    'Article details will appear here once the news feed is available.',
+    'The full article will appear here in a later update.',
 
-  'news.list.demoItemTitle': 'Placeholder article',
-  'news.list.demoItemNote':
-    'Demo item for navigation only. Real news arrives with the news feed.',
-  'news.list.openDemo': 'Open placeholder article',
-  'news.list.openDemoHint': 'Opens the placeholder article screen',
-  'news.article.idLabel': 'Placeholder article ID: {id}',
+  'news.article.idLabel': 'Article ID: {id}',
+  'news.feed.loading': 'Loading news…',
+  'news.feed.error.title': 'Could not load news',
+  'news.feed.error.network': 'Check your internet connection and try again.',
+  'news.feed.error.server':
+    'The news service is not responding right now. Please try again.',
+  'news.feed.retry': 'Try again',
+  'news.feed.empty.title': 'No news yet',
+  'news.feed.empty.description':
+    'There are no published articles to show right now. Pull down to refresh.',
+  'news.feed.loadingMore': 'Loading more news…',
+  'news.feed.loadMoreFailed': 'Could not load more news.',
+  'news.feed.endOfFeed': 'You have reached the end.',
+  'news.feed.openArticleHint': 'Opens the article',
+  'news.feed.untitled': '(No title)',
   'news.article.backToList': 'Back to News',
   'calculator.tabs.label': 'Calculator type',
   'calculator.tabs.interest': 'Interest',
