@@ -61,7 +61,8 @@ src/
                                stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
                                whose own tab header is hidden so the stack draws the single header
   screens/                   One folder per screen (Home, News, Calculator, Settings)
-    News/                      NewsListScreen and ArticleDetailScreen (placeholders until the news feed exists)
+    News/                      NewsListScreen (placeholder + one labelled demo item) and ArticleDetailScreen
+                               (placeholder + Back button); placeholderArticle.ts = the demo article id, removed when the feed exists
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
                                settings in Redux and sets the header title (calculatorLabels.ts),
                                CalculatorGroupView = a group's selector (only when 2+ are enabled),

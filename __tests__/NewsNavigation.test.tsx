@@ -28,6 +28,7 @@ import {
   createRawTestDatabase,
   createTestDatabase,
 } from '../src/test-utils/createTestDatabase';
+import { PLACEHOLDER_ARTICLE_ID } from '../src/screens/News/placeholderArticle';
 import { getNavigationTheme, themes } from '../src/theme';
 
 jest.mock(
@@ -246,7 +247,9 @@ describe('News navigation', () => {
       expect(typeof (route?.params as { articleId: number }).articleId).toBe(
         'number',
       );
-      expect(screen.getByText(en['news.article.placeholder'])).toBeTruthy();
+      expect(
+        screen.getByText(en['news.article.placeholder'], { exact: false }),
+      ).toBeTruthy();
     });
 
     it('passes a different id to a different article', async () => {
@@ -412,6 +415,93 @@ describe('News navigation', () => {
 
       await user.press(bottomTab('Settings'));
       expect(headings()).toEqual([en['tabs.settings']]);
+    });
+  });
+
+  describe('user flow (real presses, no navigation dispatch)', () => {
+    const demoItem = () =>
+      screen.getByRole('button', { name: en['news.list.openDemo'] });
+
+    it('shows an accessible, labelled placeholder item on the News List', async () => {
+      const user = await launch();
+      await user.press(bottomTab('News'));
+
+      expect(demoItem()).toBeOnTheScreen();
+      expect(demoItem().props.accessibilityHint).toBe(
+        en['news.list.openDemoHint'],
+      );
+      // It is clearly a demo, not news.
+      expect(screen.getByText(en['news.list.demoItemTitle'])).toBeOnTheScreen();
+      expect(screen.getByText(en['news.list.demoItemNote'])).toBeOnTheScreen();
+    });
+
+    it('pressing the item opens ArticleDetail with the numeric placeholder id', async () => {
+      const user = await launch();
+      await user.press(bottomTab('News'));
+      await user.press(demoItem());
+
+      expect(navigationRef.getCurrentRoute()?.name).toBe('ArticleDetail');
+      const params = currentNewsRoute()?.params as { articleId: unknown };
+      expect(params).toEqual({ articleId: PLACEHOLDER_ARTICLE_ID });
+      expect(typeof params.articleId).toBe('number');
+      expect(
+        screen.getByText(en['news.article.placeholder'], { exact: false }),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText(`Placeholder article ID: ${PLACEHOLDER_ARTICLE_ID}`, {
+          exact: false,
+        }),
+      ).toBeOnTheScreen();
+      // Still inside the tabs: four tabs, News focused.
+      expect(
+        screen.getAllByRole('button', { name: /, tab, \d of \d/ }),
+      ).toHaveLength(4);
+    });
+
+    it('the visible Back button returns to the News List', async () => {
+      const user = await launch();
+      await user.press(bottomTab('News'));
+      await user.press(demoItem());
+      await user.press(
+        screen.getByRole('button', { name: en['news.article.backToList'] }),
+      );
+
+      expect(navigationRef.getCurrentRoute()?.name).toBe('NewsList');
+      expect(demoItem()).toBeOnTheScreen();
+    });
+
+    it('keeps the opened article when switching tabs and returning', async () => {
+      const user = await launch();
+      await user.press(bottomTab('News'));
+      await user.press(demoItem());
+      await user.press(bottomTab('Home'));
+      await user.press(bottomTab('News'));
+
+      expect(navigationRef.getCurrentRoute()?.name).toBe('ArticleDetail');
+      expect(currentNewsRoute()?.params).toEqual({
+        articleId: PLACEHOLDER_ARTICLE_ID,
+      });
+    });
+
+    it('shows the item and the Back button in Nepali with Devanagari digits', async () => {
+      const user = await launch();
+      await user.press(bottomTab('News'));
+      await user.press(
+        screen.getAllByRole('button', { name: /Change language/ })[0],
+      );
+      await user.press(screen.getByRole('radio', { name: 'नेपाली' }));
+
+      await user.press(
+        screen.getByRole('button', { name: np['news.list.openDemo'] }),
+      );
+      expect(navigationRef.getCurrentRoute()?.name).toBe('ArticleDetail');
+      expect(
+        screen.getByText('नमुना लेखको ID: १', { exact: false }),
+      ).toBeOnTheScreen();
+      await user.press(
+        screen.getByRole('button', { name: np['news.article.backToList'] }),
+      );
+      expect(navigationRef.getCurrentRoute()?.name).toBe('NewsList');
     });
   });
 

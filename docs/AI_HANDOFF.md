@@ -143,7 +143,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Handoff status:** Issue #86 (News tab and article navigation flow) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and Android device testing
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-29 (follow-up)
 
 **Task**
 
@@ -173,7 +173,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Next action**
 
-- Owner review, then Android manual checks: hardware Back from ArticleDetail, one header on both News screens, tab bar visible, Nepali titles. Article selection cannot be tested until the production feed exists.
+- Owner review, then Android manual checks: hardware Back from ArticleDetail, one header on both News screens, tab bar visible, Nepali titles. Real article selection cannot be tested until the production feed exists; use the demo item.
 
 ## Handoff quality checklist
 

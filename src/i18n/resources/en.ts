@@ -14,6 +14,13 @@ export const en = {
   'news.article.placeholder':
     'Article details will appear here once the news feed is available.',
 
+  'news.list.demoItemTitle': 'Placeholder article',
+  'news.list.demoItemNote':
+    'Demo item for navigation only. Real news arrives with the news feed.',
+  'news.list.openDemo': 'Open placeholder article',
+  'news.list.openDemoHint': 'Opens the placeholder article screen',
+  'news.article.idLabel': 'Placeholder article ID: {id}',
+  'news.article.backToList': 'Back to News',
   'calculator.tabs.label': 'Calculator type',
   'calculator.tabs.interest': 'Interest',
   'calculator.tabs.age': 'Age',
