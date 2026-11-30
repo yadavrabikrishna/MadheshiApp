@@ -12,7 +12,8 @@ export type PreferenceKey =
   | 'theme'
   | 'language'
   | 'showThemeShortcut'
-  | 'showLanguageShortcut';
+  | 'showLanguageShortcut'
+  | 'showBookmarksShortcut';
 
 export interface PreferencesState {
   /** False until saved preferences are loaded; the app UI waits for this. */
@@ -22,6 +23,8 @@ export interface PreferencesState {
   /** Whether the theme / language buttons appear in the top-right header. */
   showThemeShortcut: boolean;
   showLanguageShortcut: boolean;
+  /** Whether the bookmarks icon appears in the News header. */
+  showBookmarksShortcut: boolean;
   /**
    * Set when the latest value of a preference could not be written to SQLite.
    * The new value still applies for this session, but it is NOT durable.
@@ -55,6 +58,7 @@ export const hydratePreferences = createAsyncThunk<
     language: Language;
     showThemeShortcut: boolean;
     showLanguageShortcut: boolean;
+    showBookmarksShortcut: boolean;
     loadError: string | null;
   },
   void,
@@ -68,6 +72,8 @@ export const hydratePreferences = createAsyncThunk<
       showThemeShortcut: stored.showThemeShortcut ?? DEFAULT_SHORTCUT_VISIBLE,
       showLanguageShortcut:
         stored.showLanguageShortcut ?? DEFAULT_SHORTCUT_VISIBLE,
+      showBookmarksShortcut:
+        stored.showBookmarksShortcut ?? DEFAULT_SHORTCUT_VISIBLE,
       loadError: null,
     };
   } catch (error) {
@@ -76,6 +82,7 @@ export const hydratePreferences = createAsyncThunk<
       language: DEFAULT_LANGUAGE,
       showThemeShortcut: DEFAULT_SHORTCUT_VISIBLE,
       showLanguageShortcut: DEFAULT_SHORTCUT_VISIBLE,
+      showBookmarksShortcut: DEFAULT_SHORTCUT_VISIBLE,
       loadError:
         error instanceof Error ? error.message : 'Unknown storage error',
     };
@@ -116,17 +123,27 @@ export const setLanguageShortcutVisible = createAsyncThunk<
   await extra.preferencesRepository.saveShowLanguageShortcut(visible);
 });
 
+export const setBookmarksShortcutVisible = createAsyncThunk<
+  void,
+  boolean,
+  ThunkConfig
+>('preferences/setBookmarksShortcutVisible', async (visible, { extra }) => {
+  await extra.preferencesRepository.saveShowBookmarksShortcut(visible);
+});
+
 const initialState: PreferencesState = {
   hydrated: false,
   theme: 'light',
   language: DEFAULT_LANGUAGE,
   showThemeShortcut: DEFAULT_SHORTCUT_VISIBLE,
   showLanguageShortcut: DEFAULT_SHORTCUT_VISIBLE,
+  showBookmarksShortcut: DEFAULT_SHORTCUT_VISIBLE,
   saveErrors: {
     theme: null,
     language: null,
     showThemeShortcut: null,
     showLanguageShortcut: null,
+    showBookmarksShortcut: null,
   },
   loadError: null,
 };
@@ -142,6 +159,7 @@ const preferencesSlice = createSlice({
         state.language = action.payload.language;
         state.showThemeShortcut = action.payload.showThemeShortcut;
         state.showLanguageShortcut = action.payload.showLanguageShortcut;
+        state.showBookmarksShortcut = action.payload.showBookmarksShortcut;
         state.loadError = action.payload.loadError;
         state.hydrated = true;
       })
@@ -201,6 +219,20 @@ const preferencesSlice = createSlice({
       .addCase(setLanguageShortcutVisible.rejected, (state, action) => {
         if (state.showLanguageShortcut === action.meta.arg) {
           state.saveErrors.showLanguageShortcut = messageOf(action.error);
+        }
+      })
+
+      .addCase(setBookmarksShortcutVisible.pending, (state, action) => {
+        state.showBookmarksShortcut = action.meta.arg;
+      })
+      .addCase(setBookmarksShortcutVisible.fulfilled, (state, action) => {
+        if (state.showBookmarksShortcut === action.meta.arg) {
+          state.saveErrors.showBookmarksShortcut = null;
+        }
+      })
+      .addCase(setBookmarksShortcutVisible.rejected, (state, action) => {
+        if (state.showBookmarksShortcut === action.meta.arg) {
+          state.saveErrors.showBookmarksShortcut = messageOf(action.error);
         }
       });
   },

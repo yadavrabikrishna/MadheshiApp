@@ -141,37 +141,31 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #93 (Saved News screen with offline reading) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #97 (bookmarks header icon setting + Saved News entry in Settings) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-11-30
 
 **Task**
 
-- GitHub Issue: #93. Pull Request: against `develop` (`Closes #93`).
-- Objective: Saved News screen in the existing News stack listing SQLite bookmarks; open and read stored content with no network; remove from the list. Four tabs unchanged.
+- GitHub Issue: #97. Pull Request: against `develop` (`Closes #97`).
+- Objective: persistent Show/Hide bookmarks header icon setting (default shown) and a Settings entry opening the existing Saved Articles screen.
 
 **Repository state**
 
-- Branch: `feature/saved-articles-offline`, based on `develop` @ `a998a89` (includes #92)
-- Latest commit: the branch head, `feat(news): add saved articles screen with offline reading`
-- Working tree: clean after the commit; pushed to `origin/feature/saved-articles-offline`
+- Branch: `feature/bookmarks-header-setting`, based on `develop` @ `3fd4b2b` (includes #92, #93)
+- Working tree: clean after the commit; pushed to `origin/feature/bookmarks-header-setting`
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #93 checkpoint in `PROJECT_STATUS.md`.
-- In progress: none. Not started: sharing, news cache (later issues).
+- Completed and verified by Jest: see the Issue #97 checkpoint in `PROJECT_STATUS.md`. In progress: none.
 
 **Validation**
 
-- Commands run: `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__`, `npx jest --runInBand` (71 suites, 2005 tests passed).
-- Not run: real Nitro SQLite driver / Android build / on-device / real airplane mode.
+- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand` (72 suites, 2017 tests passed). Not run: device / real nitro-sqlite.
 
 **Known problems and decisions**
 
-- Blockers: none. Decisions: no new migration (reuse `article_bookmarks`); Article Detail gets a `fromSaved` route param that skips the WordPress query and reads the snapshot via `useSavedArticle`; list state lives in the #92 slice (`saved`), removal updates it immediately after SQLite succeeds.
-- Snapshots store image URLs only; no offline image cache exists.
-- Test note: unmount an app inside `act` before a second `launchApp` on the same database.
-- Constraints: no new dependencies, `docs/notion/` untouched.
+- Blockers: none. Decisions: new key in the existing `preferences` table (no migration); Settings entry navigates `Tabs > News > SavedArticles` with `initial: false`; in app tests toggle switches with `fireEvent(..., 'valueChange', v)`.
 
 **Next action**
 

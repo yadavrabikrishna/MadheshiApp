@@ -334,6 +334,11 @@ export const np: Translations = {
   'settings.headerShortcuts': 'हेडर सर्टकट',
   'settings.showThemeShortcut': 'हेडरमा थिम बटन देखाउनुहोस्',
   'settings.showLanguageShortcut': 'हेडरमा भाषा बटन देखाउनुहोस्',
+  'settings.showBookmarksShortcut': 'समाचार हेडरमा बुकमार्क आइकन देखाउनुहोस्',
+  'settings.savedNews.section': 'समाचार',
+  'settings.savedNews.title': 'सुरक्षित समाचार',
+  'settings.savedNews.description':
+    'तपाईंले सुरक्षित गरेका लेखहरू अफलाइन पनि पढ्नुहोस्',
   'settings.saveError':
     'यो सेटिङ यो उपकरणमा सुरक्षित गर्न सकिएन। एप बन्द गर्दा यो रिसेट हुन सक्छ।',
   'settings.loadError':

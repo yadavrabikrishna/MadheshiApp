@@ -26,7 +26,7 @@ src/
                                formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping and a dependency-free WordPress HTML -> blocks parser
-    preferences/               Theme + language state and persistence thunks
+    preferences/               Theme + language + header-shortcut (theme, language, bookmarks icon) state and persistence thunks
     calculators/               Which calculators are enabled + the active one (saved state),
                                calculatorModel.ts = pure navigation/fallback rules
     interestRateConfig/        Per-calculator (Simple / Compound) rate-entry configuration: state,
@@ -97,7 +97,7 @@ src/
       LandCalculator/            LandCalculatorView, TeraiLandView, HillMountainLandView
       BasicCalculator/           BasicCalculatorView (display + keypad; a feature of this app),
                                  CalculatorKeypad, keypadLayout.ts (key rows: C, DEL, mod, ÷ ...)
-    Settings/                  SettingsScreen, CalculatorSettingsScreen (draft until Save),
+    Settings/                  SettingsScreen (also: Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2)

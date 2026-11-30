@@ -13,9 +13,11 @@ import {
   selectLanguage,
   selectPreferencesHydrated,
   selectPreferencesLoadError,
+  selectShowBookmarksShortcut,
   selectShowLanguageShortcut,
   selectShowThemeShortcut,
   selectThemeMode,
+  setBookmarksShortcutVisible,
   setLanguage,
   setLanguageShortcutVisible,
   setTheme,
@@ -27,6 +29,7 @@ const NOTHING_SAVED = {
   language: null,
   showThemeShortcut: null,
   showLanguageShortcut: null,
+  showBookmarksShortcut: null,
 };
 
 function fakeRepository(
@@ -38,6 +41,7 @@ function fakeRepository(
     saveLanguage: jest.fn().mockResolvedValue(undefined),
     saveShowThemeShortcut: jest.fn().mockResolvedValue(undefined),
     saveShowLanguageShortcut: jest.fn().mockResolvedValue(undefined),
+    saveShowBookmarksShortcut: jest.fn().mockResolvedValue(undefined),
     loadCalculators: jest
       .fn()
       .mockResolvedValue({ enabled: null, active: null }),
@@ -363,5 +367,61 @@ describe('with a real SQLite database', () => {
     expect((await createPreferencesRepository(real).load()).language).toBe(
       'en',
     );
+  });
+});
+
+describe('bookmarks header icon setting', () => {
+  it('is shown by default, also when saved preferences cannot be loaded', async () => {
+    const fresh = setup(fakeRepository());
+    await fresh.dispatch(hydratePreferences());
+    expect(selectShowBookmarksShortcut(fresh.getState())).toBe(true);
+
+    const broken = setup(
+      fakeRepository({ load: jest.fn().mockRejectedValue(new Error('disk')) }),
+    );
+    await broken.dispatch(hydratePreferences());
+    expect(selectShowBookmarksShortcut(broken.getState())).toBe(true);
+  });
+
+  it('restores a saved hidden choice', async () => {
+    const store = setup(
+      fakeRepository({
+        load: jest
+          .fn()
+          .mockResolvedValue({
+            ...NOTHING_SAVED,
+            showBookmarksShortcut: false,
+          }),
+      }),
+    );
+    await store.dispatch(hydratePreferences());
+    expect(selectShowBookmarksShortcut(store.getState())).toBe(false);
+  });
+
+  it('applies at once, persists, and leaves the other shortcuts alone', async () => {
+    const repository = fakeRepository();
+    const store = setup(repository);
+    await store.dispatch(hydratePreferences());
+
+    const pending = store.dispatch(setBookmarksShortcutVisible(false));
+    expect(selectShowBookmarksShortcut(store.getState())).toBe(false);
+    await pending;
+    expect(repository.saveShowBookmarksShortcut).toHaveBeenCalledWith(false);
+    expect(selectShowThemeShortcut(store.getState())).toBe(true);
+    expect(selectShowLanguageShortcut(store.getState())).toBe(true);
+    expect(selectHasUnsavedPreferences(store.getState())).toBe(false);
+  });
+
+  it('keeps the choice but flags it unsaved when the write fails', async () => {
+    const store = setup(
+      fakeRepository({
+        saveShowBookmarksShortcut: jest
+          .fn()
+          .mockRejectedValue(new Error('disk full')),
+      }),
+    );
+    await store.dispatch(setBookmarksShortcutVisible(false));
+    expect(selectShowBookmarksShortcut(store.getState())).toBe(false);
+    expect(selectHasUnsavedPreferences(store.getState())).toBe(true);
   });
 });
