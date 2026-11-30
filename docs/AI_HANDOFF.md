@@ -141,39 +141,40 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #90 (full WordPress Article Detail screen) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and a live-API / device check
+**Handoff status:** Issue #92 (persistent article bookmarks) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and an on-device check of the migration
 
 **Last updated:** 2026-11-30
 
 **Task**
 
-- GitHub Issue: #90. Pull Request: against `develop` (`Closes #90`).
-- Objective: ArticleDetail fetches `posts/{id}` through RTK Query and shows image, title, author, date and the complete rendered content, with loading / error + retry / not-found / missing-data states, en/np labels and light/dark.
+- GitHub Issue: #92. Pull Request: against `develop` (`Closes #92`).
+- Objective: Save / Saved toggle on Article Detail, persisted in SQLite as a self-contained article snapshot plus first-saved timestamp, separate from any news cache. No Saved News screen, no sharing.
 
 **Repository state**
 
-- Branch: `feature/article-detail-wordpress`, based on `develop` @ `e09dc21` (includes #86 and #88)
-- Latest commit: the branch head, `feat(news): implement full WordPress Article Detail screen`
-- Working tree: clean after the commit; pushed to `origin/feature/article-detail-wordpress`
+- Branch: `feature/article-bookmarks`, based on `develop` @ `3f6ce64` (includes #86, #88, #90)
+- Latest commit: the branch head, `feat(news): add persistent article bookmarks`
+- Working tree: clean after the commit; pushed to `origin/feature/article-bookmarks`
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #90 checkpoint in `PROJECT_STATUS.md`.
-- In progress: none. Not started: live-API and device verification.
+- Completed and verified by Jest: see the Issue #92 checkpoint in `PROJECT_STATUS.md`.
+- In progress: none. Not started: Saved News screen, offline Article Detail from a snapshot, the news cache (later issues).
 
 **Validation**
 
 - Commands run: `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`. Results are in the PR description.
-- Not run: live Madheshi.com requests (blocked from the build environment), Android build / on-device.
+- Not run: real Nitro SQLite driver / Android build / on-device.
 
 **Known problems and decisions**
 
-- Blockers: none. Decisions: own dependency-free HTML -> blocks parser instead of a rendering library or WebView; unsafe link schemes dropped; 404/401/403/410 = "not available" (no retry); feed and News card untouched.
-- Constraints: no new dependencies (no Axios), `docs/notion/` untouched, ArticleDetail stays in the News stack, four tabs unchanged.
+- Blockers: none. Decisions: own table `article_bookmarks` (migration 2, never edit once released) with a JSON snapshot and `snapshot_version`; `saved_at` kept on re-save; pessimistic updates (Redux changes only after SQLite succeeds) with an inline error on failure; one shared database connection for all repositories (`initializeStorage`).
+- Test note: in app-level tests, unmount an app inside `act` before launching a second one on the same database (otherwise later launches in the file fail).
+- Constraints: no new dependencies, `docs/notion/` untouched, feed and four tabs unchanged.
 
 **Next action**
 
-- Owner review; run on a device with network access and check the items under "NOT verified" in the `PROJECT_STATUS.md` Issue #90 checkpoint.
+- Owner review; then the Saved News screen issue, which will list `article_bookmarks` and render snapshots.
 
 ## Handoff quality checklist
 
