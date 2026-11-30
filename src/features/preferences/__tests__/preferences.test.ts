@@ -386,12 +386,10 @@ describe('bookmarks header icon setting', () => {
   it('restores a saved hidden choice', async () => {
     const store = setup(
       fakeRepository({
-        load: jest
-          .fn()
-          .mockResolvedValue({
-            ...NOTHING_SAVED,
-            showBookmarksShortcut: false,
-          }),
+        load: jest.fn().mockResolvedValue({
+          ...NOTHING_SAVED,
+          showBookmarksShortcut: false,
+        }),
       }),
     );
     await store.dispatch(hydratePreferences());
