@@ -25,6 +25,14 @@ export const np: Translations = {
   'news.article.protected': 'यो लेख पासवर्डले सुरक्षित छ।',
   'news.article.byAuthor': 'लेखक: {author}',
   'news.article.openEmbed': 'जडान गरिएको सामग्री खोल्नुहोस्',
+  'news.bookmark.save': 'सुरक्षित गर्नुहोस्',
+  'news.bookmark.saved': 'सुरक्षित',
+  'news.bookmark.saveLabel': 'लेख सुरक्षित गर्नुहोस्',
+  'news.bookmark.removeLabel': 'सुरक्षित लेखहरूबाट हटाउनुहोस्',
+  'news.bookmark.error.save':
+    'यो लेख सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+  'news.bookmark.error.remove':
+    'यो लेख सुरक्षित लेखहरूबाट हटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
   'news.feed.loading': 'समाचार लोड हुँदैछ…',
   'news.feed.error.title': 'समाचार लोड गर्न सकिएन',
   'news.feed.error.network':

@@ -27,13 +27,13 @@ async function tableNames(db: SqlDatabase): Promise<string[]> {
 }
 
 describe('migrations', () => {
-  it('creates the preferences table on a fresh database', async () => {
+  it('creates the preferences and bookmarks tables on a fresh database', async () => {
     const db = createTestDatabase();
     expect(await getSchemaVersion(db)).toBe(0);
 
     expect(await runMigrations(db)).toBe(latestVersion(MIGRATIONS));
     expect(await getSchemaVersion(db)).toBe(latestVersion(MIGRATIONS));
-    expect(await tableNames(db)).toEqual(['preferences']);
+    expect(await tableNames(db)).toEqual(['article_bookmarks', 'preferences']);
   });
 
   it('is safe to run repeatedly', async () => {

@@ -6,7 +6,12 @@ import {
   DEFAULT_INTEREST_RATE_CONFIG,
   type InterestRateConfig,
 } from '../../types/interestRateConfig';
-import { getSchemaVersion, latestVersion, runMigrations } from '../migrations';
+import {
+  MIGRATIONS,
+  getSchemaVersion,
+  latestVersion,
+  runMigrations,
+} from '../migrations';
 import { createPreferencesRepository } from '../preferencesRepository';
 
 /** A brand-new database; `open()` is one "launch" of the app on it. */
@@ -53,10 +58,13 @@ describe('interest rate configuration storage (real SQLite)', () => {
     });
   });
 
-  it('needs no new migration', async () => {
+  it('needs no migration of its own (it reuses the preferences table)', async () => {
     const { db } = await newDevice().open();
     expect(await getSchemaVersion(db)).toBe(latestVersion());
-    expect(latestVersion()).toBe(1);
+    expect(MIGRATIONS.map(migration => migration.name)).toEqual([
+      'create_preferences',
+      'create_article_bookmarks',
+    ]);
   });
 
   it('restores both configurations after a restart', async () => {

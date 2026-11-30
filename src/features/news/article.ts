@@ -89,3 +89,64 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
     isProtected,
   };
 }
+
+const BLOCK_TYPES = new Set([
+  'paragraph',
+  'heading',
+  'list',
+  'quote',
+  'image',
+  'code',
+  'rule',
+  'embed',
+]);
+
+const text = (value: unknown): string =>
+  typeof value === 'string' ? value : '';
+
+/**
+ * Rebuilds an article from a saved snapshot (parsed JSON of unknown shape).
+ * Returns null when it is not a usable article, so a damaged saved record is
+ * ignored instead of crashing the screen. Optional fields that are missing or
+ * of the wrong type come out empty.
+ */
+export function restoreSavedArticle(raw: unknown): NewsArticle | null {
+  if (typeof raw !== 'object' || raw === null) {
+    return null;
+  }
+  const saved = raw as Record<string, unknown>;
+  if (
+    typeof saved.id !== 'number' ||
+    !Number.isInteger(saved.id) ||
+    saved.id <= 0 ||
+    !Array.isArray(saved.blocks) ||
+    !saved.blocks.every(
+      block =>
+        typeof block === 'object' &&
+        block !== null &&
+        BLOCK_TYPES.has((block as { type?: unknown }).type as string),
+    )
+  ) {
+    return null;
+  }
+  return {
+    id: saved.id,
+    title: text(saved.title),
+    date: text(saved.date),
+    link: text(saved.link),
+    author:
+      typeof saved.author === 'string' && saved.author ? saved.author : null,
+    categories: Array.isArray(saved.categories)
+      ? saved.categories.filter(
+          (name): name is string => typeof name === 'string',
+        )
+      : [],
+    imageUrl:
+      typeof saved.imageUrl === 'string' && saved.imageUrl
+        ? saved.imageUrl
+        : null,
+    imageAlt: text(saved.imageAlt),
+    blocks: saved.blocks as NewsArticle['blocks'],
+    isProtected: saved.isProtected === true,
+  };
+}

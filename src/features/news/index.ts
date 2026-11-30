@@ -1,4 +1,4 @@
-export { mapWordPressArticle } from './article';
+export { mapWordPressArticle, restoreSavedArticle } from './article';
 export { parseArticleHtml, safeHref } from './articleHtml';
 export type {
   ArticleErrorKind,

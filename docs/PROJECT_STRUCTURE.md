@@ -18,6 +18,8 @@ src/
                                inset + scroll-into-view hook)
     header/                    Top-right header controls (theme, language)
   features/                  One folder per feature: Redux slice, selectors, tests
+    bookmarks/                 bookmarksSlice (ids, pending, failed; hydrate / addBookmark / removeBookmark
+                               thunks) and selectors; Redux holds the live state, SQLite the durable one
     news/                      newsApi.ts = RTK Query infinite query on the Madheshi.com WordPress REST API
                                (page-at-a-time, fields limited, featured image embedded); wordpress.ts = maps a
                                WordPress post and decodes its HTML title/excerpt (text is never translated);
@@ -69,7 +71,8 @@ src/
   screens/                   One folder per screen (Home, News, Calculator, Settings)
     News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
                                empty, pull-to-refresh, load more), NewsCard = one post (image or placeholder,
-                               title, date, excerpt), ArticleDetailScreen = the full article for a post ID
+                               title, date, excerpt), BookmarkButton = Save / Saved toggle on the article,
+                               ArticleDetailScreen = the full article for a post ID
                                (image, title, author, date, categories, content; loading / error + retry /
                                not-found / no-content states), ArticleContent = renders the parsed blocks
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
@@ -92,7 +95,8 @@ src/
                                  CalculatorKeypad, keypadLayout.ts (key rows: C, DEL, mod, ÷ ...)
     Settings/                  SettingsScreen, CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
-  storage/                   SQLite: connection, versioned migrations, repositories
+  storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
+                               bookmarksRepository = table `article_bookmarks`, migration 2)
   store/                     Redux store factory and typed hooks
   test-utils/                Jest helpers (real SQLite via node:sqlite, fakeClipboard, fakeWordPress = fake
                                WordPress API + fixtures, launchApp = the real app on a test database); not shipped
@@ -108,6 +112,12 @@ src/
   Redux (shown in Settings) instead of being ignored.
 - **Preference writes are ordered.** The repository runs writes one after another in
   the order requested, so a slow older write can never overwrite a newer selection.
+- **Bookmarks are their own data domain.** `article_bookmarks` holds one row per saved
+  article: a complete JSON article snapshot (`snapshot`, versioned by `snapshot_version`)
+  and `saved_at`, the time it was FIRST saved (saving again refreshes the snapshot and
+  keeps it). It has no foreign key or trigger to any news cache, so automatic cache
+  cleanup can never delete a bookmark; only `remove` does. Bookmark writes are ordered
+  like preference writes. A damaged snapshot is read as "none" (and saving again repairs it).
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in
   `migrations.ts`; never edit a released migration.

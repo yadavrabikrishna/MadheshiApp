@@ -13,6 +13,7 @@ import type { NewsStackParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { fillTemplate } from '../../utils/fillTemplate';
 import { ArticleContent, ArticleImage } from './ArticleContent';
+import { BookmarkButton } from './BookmarkButton';
 
 type ArticleDetailScreenProps = NativeStackScreenProps<
   NewsStackParamList,
@@ -152,6 +153,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
             ))}
           </View>
         ) : null}
+        <BookmarkButton article={article} />
         <View style={styles.divider} />
         {article.blocks.length ? (
           <ArticleContent blocks={article.blocks} />
@@ -183,7 +185,7 @@ const createStyles = (theme: AppTheme) => ({
     fontWeight: '700' as const,
     color: theme.colors.text,
   },
-  meta: { 
+  meta: {
     marginTop: 10,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,

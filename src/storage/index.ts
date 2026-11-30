@@ -1,34 +1,64 @@
 import { openDatabase } from './database';
+import {
+  createBookmarksRepository,
+  type BookmarksRepository,
+} from './bookmarksRepository';
 import { runMigrations } from './migrations';
 import {
   createPreferencesRepository,
   type PreferencesRepository,
 } from './preferencesRepository';
 
-let repositoryPromise: Promise<PreferencesRepository> | null = null;
+export interface AppStorage {
+  preferences: PreferencesRepository;
+  bookmarks: BookmarksRepository;
+}
+
+let storagePromise: Promise<AppStorage> | null = null;
 
 /**
- * Open the database, migrate it, and return the preferences repository.
- * Call at app start. Repeated calls share one result; a failure is not cached,
- * so the next call retries.
+ * Open the database ONCE, migrate it, and build every repository on that single
+ * connection. Repeated calls share one result; a failure is not cached, so the
+ * next call retries.
  */
-export function initializePreferencesStorage(): Promise<PreferencesRepository> {
-  if (repositoryPromise === null) {
+export function initializeStorage(): Promise<AppStorage> {
+  if (storagePromise === null) {
     const pending = (async () => {
       const db = openDatabase();
       await runMigrations(db);
-      return createPreferencesRepository(db);
+      return {
+        preferences: createPreferencesRepository(db),
+        bookmarks: createBookmarksRepository(db),
+      };
     })();
     pending.catch(() => {
-      if (repositoryPromise === pending) {
-        repositoryPromise = null;
+      if (storagePromise === pending) {
+        storagePromise = null;
       }
     });
-    repositoryPromise = pending;
+    storagePromise = pending;
   }
-  return repositoryPromise;
+  return storagePromise;
 }
 
+/** The preferences repository, on the shared connection. Call at app start. */
+export async function initializePreferencesStorage(): Promise<PreferencesRepository> {
+  return (await initializeStorage()).preferences;
+}
+
+/** The bookmarks repository, on the same shared connection. */
+export async function initializeBookmarksStorage(): Promise<BookmarksRepository> {
+  return (await initializeStorage()).bookmarks;
+}
+
+export {
+  BOOKMARK_SNAPSHOT_VERSION,
+  createUnavailableBookmarksRepository,
+} from './bookmarksRepository';
+export type {
+  BookmarkedArticle,
+  BookmarksRepository,
+} from './bookmarksRepository';
 export type {
   PreferencesRepository,
   StoredCalculators,

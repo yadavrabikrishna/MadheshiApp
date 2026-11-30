@@ -8,7 +8,7 @@ export interface Migration {
 }
 
 /**
- * Append new migrations here (news cache, bookmarks, ...). The schema version is
+ * Append new migrations here (news cache, ...). The schema version is
  * stored in SQLite's `PRAGMA user_version`.
  */
 export const MIGRATIONS: Migration[] = [
@@ -21,6 +21,25 @@ export const MIGRATIONS: Migration[] = [
          value TEXT NOT NULL,
          updated_at INTEGER NOT NULL
        )`,
+    ],
+  },
+  {
+    version: 2,
+    name: 'create_article_bookmarks',
+    // Explicit user bookmarks. Deliberately its own table with no link to any
+    // news cache: each row holds a complete article snapshot (`snapshot`, JSON)
+    // and the time it was first saved, so automatic cache cleanup can never
+    // remove a bookmark and a saved article can be shown without a network.
+    statements: [
+      `CREATE TABLE article_bookmarks (
+         article_id INTEGER PRIMARY KEY NOT NULL,
+         title TEXT NOT NULL,
+         snapshot_version INTEGER NOT NULL,
+         snapshot TEXT NOT NULL,
+         saved_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX idx_article_bookmarks_saved_at
+         ON article_bookmarks (saved_at DESC)`,
     ],
   },
 ];

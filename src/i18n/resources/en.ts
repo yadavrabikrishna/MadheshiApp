@@ -22,6 +22,13 @@ export const en = {
   'news.article.protected': 'This article is password protected.',
   'news.article.byAuthor': 'By {author}',
   'news.article.openEmbed': 'Open embedded content',
+  'news.bookmark.save': 'Save',
+  'news.bookmark.saved': 'Saved',
+  'news.bookmark.saveLabel': 'Save article',
+  'news.bookmark.removeLabel': 'Remove from saved articles',
+  'news.bookmark.error.save': 'Could not save this article. Please try again.',
+  'news.bookmark.error.remove':
+    'Could not remove this article from saved articles. Please try again.',
   'news.feed.loading': 'Loading news…',
   'news.feed.error.title': 'Could not load news',
   'news.feed.error.network': 'Check your internet connection and try again.',

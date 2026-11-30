@@ -1,5 +1,9 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
+import {
+  bookmarksReducer,
+  type BookmarksThunkExtra,
+} from '../features/bookmarks';
 import { calculatorsReducer } from '../features/calculators';
 import { newsApi } from '../features/news';
 import { interestRateConfigReducer } from '../features/interestRateConfig';
@@ -12,6 +16,7 @@ const rootReducer = combineReducers({
   preferences: preferencesReducer,
   calculators: calculatorsReducer,
   interestRateConfig: interestRateConfigReducer,
+  bookmarks: bookmarksReducer,
   [newsApi.reducerPath]: newsApi.reducer,
 });
 
@@ -21,7 +26,9 @@ export type RootState = ReturnType<typeof rootReducer>;
  * Build the app store. Dependencies are injected (instead of imported) so the
  * store works with the real SQLite repository on device and a test database in Jest.
  */
-export function createAppStore(extra: PreferencesThunkExtra) {
+export function createAppStore(
+  extra: PreferencesThunkExtra & BookmarksThunkExtra,
+) {
   return configureStore({
     reducer: rootReducer,
     middleware: getDefaultMiddleware =>
