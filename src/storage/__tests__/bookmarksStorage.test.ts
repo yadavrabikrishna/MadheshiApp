@@ -138,6 +138,54 @@ describe('bookmarks storage (real SQLite)', () => {
     expect((await repository.get(9))?.article).toEqual(bare);
   });
 
+  describe('list (for the Saved News screen)', () => {
+    it('lists every saved article newest first, with its full snapshot', async () => {
+      let time = 0;
+      const { repository } = await openDevice(undefined, () => ++time);
+      const first = article(1, { title: 'One' });
+      const second = article(2, { title: 'Two', author: null });
+      await repository.add(first);
+      await repository.add(second);
+
+      expect(await repository.list()).toEqual([
+        { articleId: 2, title: 'Two', savedAt: 2, article: second },
+        { articleId: 1, title: 'One', savedAt: 1, article: first },
+      ]);
+    });
+
+    it('is empty when nothing is saved, and loses an article once it is removed', async () => {
+      const { repository } = await openDevice();
+      expect(await repository.list()).toEqual([]);
+      await repository.add(article(1));
+      await repository.remove(1);
+      expect(await repository.list()).toEqual([]);
+    });
+
+    it('still lists a row whose snapshot is damaged, using its stored title', async () => {
+      const { db, repository } = await openDevice();
+      await db.executeAsync(
+        'INSERT INTO article_bookmarks (article_id, title, snapshot_version, snapshot, saved_at) VALUES (?, ?, ?, ?, ?)',
+        [3, 'Damaged one', BOOKMARK_SNAPSHOT_VERSION, 'not json{', 7],
+      );
+      expect(await repository.list()).toEqual([
+        { articleId: 3, title: 'Damaged one', savedAt: 7, article: null },
+      ]);
+    });
+
+    it('survives a restart and works after the cache is dropped', async () => {
+      const first = await openDevice(undefined, () => 9);
+      await first.repository.add(article(4, { title: 'Offline copy' }));
+      await first.db.executeAsync('CREATE TABLE news_cache (id INTEGER)');
+      await first.db.executeAsync('DROP TABLE news_cache');
+
+      const second = await openDevice(first.raw);
+      const [entry] = await second.repository.list();
+      expect(entry).toMatchObject({ articleId: 4, savedAt: 9 });
+      expect(entry.article?.title).toBe('Offline copy');
+      expect(entry.article?.blocks.length).toBeGreaterThan(0);
+    });
+  });
+
   describe('separate from the news cache', () => {
     it('has no link to any other table (no foreign key, no trigger)', async () => {
       const { db } = await openDevice();
@@ -278,6 +326,7 @@ describe('bookmarks storage (real SQLite)', () => {
         new Error('no db'),
       );
       await expect(repository.loadIds()).rejects.toThrow('no db');
+      await expect(repository.list()).rejects.toThrow('no db');
       await expect(repository.get(1)).rejects.toThrow('no db');
       await expect(repository.add(article(1))).rejects.toThrow('no db');
       await expect(repository.remove(1)).rejects.toThrow('no db');

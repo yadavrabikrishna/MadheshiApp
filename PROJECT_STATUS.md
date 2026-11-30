@@ -107,6 +107,17 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #93: Saved News screen with offline reading, 2026-11-30 (branch `feature/saved-articles-offline` from `develop` @ `a998a89`, which includes #86 / #88 / #90 / #92; committed and pushed; PR to `develop` opened, not merged)
+
+- Completed: a bookmark icon in the News list header (next to the shared language/theme actions) opens a new `SavedArticles` screen inside the existing News stack. The four bottom tabs are unchanged. The list is read from SQLite (newest saved first) and shows image (or placeholder), title, author and publication date. Loading, empty, and error (localized, retry) states; raw exceptions are never shown. Each card has a remove button: the item leaves the list at once and the row is deleted from SQLite; if removal fails the item stays with an inline message.
+- Offline reading: opening a saved article navigates to `ArticleDetail { articleId, fromSaved: true }`, which skips the WordPress query entirely and renders the stored snapshot (full rich-text blocks, categories, image URL). A damaged snapshot is still listed (with a warning, removable); opening it shows a "not available" message.
+- Storage/state reuse (no new migration, no duplicate schema): `bookmarksRepository.list()` and Redux `saved` state (`loadSavedArticles`, `loadSavedArticle`, `selectSavedArticles`, `selectSavedArticlesStatus`) on the #92 slice. EN/NP keys `news.saved.*` in parity.
+- Files created: `src/screens/News/{SavedArticlesScreen,SavedArticleCard,SavedArticlesHeaderButton}.tsx`, `src/screens/News/useSavedArticle.ts`, `__tests__/SavedArticles.test.tsx`. Modified: `src/storage/{bookmarksRepository,index}.ts`, `src/features/bookmarks/{bookmarksSlice,bookmarksSelectors,index}.ts`, `src/navigation/{NewsNavigator.tsx,navigation.types.ts}`, `src/screens/News/ArticleDetailScreen.tsx`, `src/i18n/resources/{en,np}.ts`, storage and bookmarks tests, `docs/PROJECT_STRUCTURE.md`, `PROJECT_STATUS.md`, `docs/AI_HANDOFF.md`.
+- Checks run (2026-11-30): `npx tsc --noEmit` clean; `npm run lint` clean; `npx prettier --check src __tests__` clean; `npx jest --runInBand` 71 suites / 2005 tests passed.
+- NOT verified: the real `react-native-nitro-sqlite` driver, Android build, or a real airplane-mode run on a device (tests use Node SQLite and a fake WordPress API, and assert that no article request is made). Images are not downloaded: snapshots store image URLs only, so offline images show only if the platform image cache already has them.
+- Known limitation: Jest prints "Jest environment has been torn down" noise for app-level suites (also present in the #92 suite); all tests pass.
+- Next action: owner review of the PR.
+
 ### Checkpoint — Issue #92: persistent article bookmarks, 2026-11-30 (branch `feature/article-bookmarks` from `develop` @ `3f6ce64`, which includes #86 / #88 / #90; committed and pushed; PR to `develop` opened, not merged)
 
 - Completed: a "Save / Saved" button on Article Detail (under the author, date and categories) bookmarks the article being read and removes it again. The state is reflected when the article is reopened and after an app restart.

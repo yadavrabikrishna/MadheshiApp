@@ -12,6 +12,15 @@ export interface BookmarkedArticle {
   savedAt: number;
 }
 
+/** One saved row for the Saved News list; `article` is null when the snapshot is unreadable. */
+export interface SavedArticleEntry {
+  articleId: number;
+  /** The title column, available even when the snapshot is damaged. */
+  title: string;
+  savedAt: number;
+  article: NewsArticle | null;
+}
+
 /**
  * Durable storage for explicit article bookmarks. Redux owns the live state;
  * this only persists it. It is separate from any news cache: nothing here is
@@ -20,6 +29,8 @@ export interface BookmarkedArticle {
 export interface BookmarksRepository {
   /** IDs of all bookmarked articles, most recently saved first. */
   loadIds(): Promise<number[]>;
+  /** Every saved article, most recently saved first (unreadable snapshots included, with `article: null`). */
+  list(): Promise<SavedArticleEntry[]>;
   /** The saved snapshot, or null when not bookmarked (or the record is unreadable). */
   get(articleId: number): Promise<BookmarkedArticle | null>;
   /**
@@ -78,6 +89,21 @@ export function createBookmarksRepository(
       return result.rows._array.map(row => row.article_id);
     },
 
+    async list() {
+      const result = await db.executeAsync<
+        BookmarkRow & { article_id: number; title: string }
+      >(
+        `SELECT article_id, title, snapshot_version, snapshot, saved_at
+           FROM article_bookmarks ORDER BY saved_at DESC, article_id DESC`,
+      );
+      return result.rows._array.map(row => ({
+        articleId: row.article_id,
+        title: row.title,
+        savedAt: row.saved_at,
+        article: parseRow(row)?.article ?? null,
+      }));
+    },
+
     get: read,
 
     add(article) {
@@ -128,5 +154,5 @@ export function createUnavailableBookmarksRepository(
   const message =
     cause instanceof Error ? cause.message : 'Storage unavailable';
   const fail = () => Promise.reject(new Error(message));
-  return { loadIds: fail, get: fail, add: fail, remove: fail };
+  return { loadIds: fail, list: fail, get: fail, add: fail, remove: fail };
 }

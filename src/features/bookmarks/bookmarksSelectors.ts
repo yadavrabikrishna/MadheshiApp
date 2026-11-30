@@ -19,3 +19,9 @@ export const selectBookmarkFailure =
 
 export const selectBookmarksLoadError = (state: WithBookmarks) =>
   state.bookmarks.loadError;
+
+export const selectSavedArticles = (state: WithBookmarks) =>
+  state.bookmarks.saved.items;
+
+export const selectSavedArticlesStatus = (state: WithBookmarks) =>
+  state.bookmarks.saved.status;

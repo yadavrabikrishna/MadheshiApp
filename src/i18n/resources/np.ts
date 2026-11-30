@@ -33,6 +33,23 @@ export const np: Translations = {
     'यो लेख सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
   'news.bookmark.error.remove':
     'यो लेख सुरक्षित लेखहरूबाट हटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+  'news.saved.title': 'सुरक्षित लेखहरू',
+  'news.saved.entryLabel': 'सुरक्षित लेखहरू',
+  'news.saved.loading': 'सुरक्षित लेखहरू लोड हुँदैछन्…',
+  'news.saved.empty.title': 'कुनै सुरक्षित लेख छैन',
+  'news.saved.empty.description':
+    'तपाईंले सुरक्षित गरेका लेखहरू यो उपकरणमा राखिन्छन् र इन्टरनेट बिना पढ्न सकिन्छ।',
+  'news.saved.error.title': 'सुरक्षित लेखहरू लोड गर्न सकिएन',
+  'news.saved.error.description':
+    'तपाईंका सुरक्षित लेखहरू यो उपकरणबाट पढ्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
+  'news.saved.openHint': 'सुरक्षित लेख खोल्छ',
+  'news.saved.removeLabel': '{title} सुरक्षित लेखहरूबाट हटाउनुहोस्',
+  'news.saved.unreadableTitle': 'सुरक्षित लेख',
+  'news.saved.unreadableNote':
+    'यो सुरक्षित प्रति बिग्रिएको छ र खोल्न सकिँदैन। यसलाई हटाएर लेख फेरि सुरक्षित गर्नुहोस्।',
+  'news.saved.unavailable.title': 'सुरक्षित लेख उपलब्ध छैन',
+  'news.saved.unavailable.description':
+    'यो सुरक्षित प्रति खोल्न सकिएन। यो हटाइएको वा बिग्रिएको हुन सक्छ।',
   'news.feed.loading': 'समाचार लोड हुँदैछ…',
   'news.feed.error.title': 'समाचार लोड गर्न सकिएन',
   'news.feed.error.network':

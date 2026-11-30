@@ -3,8 +3,13 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 /** The stack inside the News tab (the tab bar stays visible on both screens). */
 export type NewsStackParamList = {
   NewsList: undefined;
-  /** `articleId` is the WordPress post ID. */
-  ArticleDetail: { articleId: number };
+  /** The articles the user bookmarked, readable without a network. */
+  SavedArticles: undefined;
+  /**
+   * `articleId` is the WordPress post ID. With `fromSaved` the article is read
+   * from its saved snapshot in SQLite and no WordPress request is made.
+   */
+  ArticleDetail: { articleId: number; fromSaved?: boolean };
 };
 
 export type RootTabParamList = {

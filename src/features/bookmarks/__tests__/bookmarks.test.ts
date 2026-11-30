@@ -12,7 +12,11 @@ import { createAppStore } from '../../../store';
 import {
   addBookmark,
   hydrateBookmarks,
+  loadSavedArticle,
+  loadSavedArticles,
   removeBookmark,
+  selectSavedArticles,
+  selectSavedArticlesStatus,
   selectBookmarkFailure,
   selectBookmarksLoadError,
   selectIsBookmarkPending,
@@ -156,5 +160,87 @@ describe('bookmarks state', () => {
     expect(selectBookmarkFailure(1)(store.getState())).toBe('save');
     await store.dispatch(hydrateBookmarks());
     expect(selectBookmarksLoadError(store.getState())).not.toBeNull();
+  });
+});
+
+describe('saved articles list state', () => {
+  it('loads summaries newest first (metadata only, no content)', async () => {
+    const { store, bookmarksRepository } = await makeStore();
+    await bookmarksRepository.add(article(1));
+    await bookmarksRepository.add(article(2));
+    expect(selectSavedArticlesStatus(store.getState())).toBe('idle');
+
+    await store.dispatch(loadSavedArticles());
+
+    expect(selectSavedArticlesStatus(store.getState())).toBe('ready');
+    const items = selectSavedArticles(store.getState());
+    expect(items.map(item => item.id)).toEqual([2, 1]);
+    expect(items[0]).toMatchObject({
+      title: 'Test headline 2',
+      author: 'Test Author',
+      readable: true,
+    });
+    expect(items[0]).not.toHaveProperty('blocks');
+  });
+
+  it('marks a damaged snapshot unreadable instead of dropping it', async () => {
+    const { store } = await makeStore({
+      list: async () => [
+        { articleId: 5, title: 'Stored title', savedAt: 1, article: null },
+      ],
+    });
+    await store.dispatch(loadSavedArticles());
+    expect(selectSavedArticles(store.getState())).toEqual([
+      {
+        id: 5,
+        title: 'Stored title',
+        author: null,
+        date: '',
+        imageUrl: null,
+        savedAt: 1,
+        readable: false,
+      },
+    ]);
+  });
+
+  it('removing a bookmark drops it from the list at once, and only that one', async () => {
+    const { store, bookmarksRepository } = await makeStore();
+    await store.dispatch(addBookmark(article(1)));
+    await store.dispatch(addBookmark(article(2)));
+    await store.dispatch(loadSavedArticles());
+
+    await store.dispatch(removeBookmark(1));
+    expect(selectSavedArticles(store.getState()).map(i => i.id)).toEqual([2]);
+    expect(await bookmarksRepository.loadIds()).toEqual([2]);
+  });
+
+  it('keeps the item in the list when removing fails', async () => {
+    const { store } = await makeStore({
+      remove: () => Promise.reject(new Error('locked')),
+    });
+    await store.dispatch(addBookmark(article(1)));
+    await store.dispatch(loadSavedArticles());
+    await store.dispatch(removeBookmark(1));
+
+    expect(selectSavedArticles(store.getState())).toHaveLength(1);
+    expect(selectBookmarkFailure(1)(store.getState())).toBe('remove');
+  });
+
+  it('reports a read failure as an error state', async () => {
+    const { store } = await makeStore({
+      list: () => Promise.reject(new Error('cannot read')),
+    });
+    await store.dispatch(loadSavedArticles());
+    expect(selectSavedArticlesStatus(store.getState())).toBe('error');
+    expect(selectSavedArticles(store.getState())).toEqual([]);
+  });
+
+  it('reads one saved snapshot, or null when it is not saved', async () => {
+    const { store, bookmarksRepository } = await makeStore();
+    await bookmarksRepository.add(article(7));
+
+    const found = await store.dispatch(loadSavedArticle(7)).unwrap();
+    expect(found?.id).toBe(7);
+    expect(await store.dispatch(loadSavedArticle(8)).unwrap()).toBeNull();
   });
 });
