@@ -141,25 +141,25 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #88 (News Feed UI and WordPress REST API integration) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and a device check against the live site
+**Handoff status:** Issue #90 (full WordPress Article Detail screen) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and a live-API / device check
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 
 **Task**
 
-- GitHub Issue: #88. Pull Request: against `develop` (`Closes #88`).
-- Objective: replace the placeholder News List with a real WordPress feed (RTK Query, cards, loading / error + retry / empty / pull-to-refresh / pagination), open Article Detail with the WordPress post ID, remove the navigation-only placeholder, en/np labels, light/dark.
+- GitHub Issue: #90. Pull Request: against `develop` (`Closes #90`).
+- Objective: ArticleDetail fetches `posts/{id}` through RTK Query and shows image, title, author, date and the complete rendered content, with loading / error + retry / not-found / missing-data states, en/np labels and light/dark.
 
 **Repository state**
 
-- Branch: `feature/news-feed-wordpress`, based on `develop` @ `0b70beb` (includes #86 / PR #87)
-- Latest commit: the branch head, `feat(news): add WordPress news feed with pagination and refresh`
-- Working tree: clean after the commit; pushed to `origin/feature/news-feed-wordpress`
+- Branch: `feature/article-detail-wordpress`, based on `develop` @ `e09dc21` (includes #86 and #88)
+- Latest commit: the branch head, `feat(news): implement full WordPress Article Detail screen`
+- Working tree: clean after the commit; pushed to `origin/feature/article-detail-wordpress`
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #88 checkpoint in `PROJECT_STATUS.md`.
-- In progress: none. Not started: live-API and device verification; offline cache, categories, search, sharing (separate issues).
+- Completed and verified by Jest: see the Issue #90 checkpoint in `PROJECT_STATUS.md`.
+- In progress: none. Not started: live-API and device verification.
 
 **Validation**
 
@@ -168,12 +168,12 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
-- Blockers: none. Decisions: RTK Query `infiniteQuery` with `queryFn` (a non-list 200 becomes a `PARSING_ERROR`, no unhandled-error log); 10 posts per page; `_fields` includes `_links,_embedded` so the featured image arrives with the page; HTML title/excerpt decoded, never translated.
+- Blockers: none. Decisions: own dependency-free HTML -> blocks parser instead of a rendering library or WebView; unsafe link schemes dropped; 404/401/403/410 = "not available" (no retry); feed and News card untouched.
 - Constraints: no new dependencies (no Axios), `docs/notion/` untouched, ArticleDetail stays in the News stack, four tabs unchanged.
 
 **Next action**
 
-- Owner review; run the app on a device with network access and check the items listed under "NOT verified" in the `PROJECT_STATUS.md` Issue #88 checkpoint.
+- Owner review; run on a device with network access and check the items under "NOT verified" in the `PROJECT_STATUS.md` Issue #90 checkpoint.
 
 ## Handoff quality checklist
 

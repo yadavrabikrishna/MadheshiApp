@@ -21,7 +21,9 @@ src/
     news/                      newsApi.ts = RTK Query infinite query on the Madheshi.com WordPress REST API
                                (page-at-a-time, fields limited, featured image embedded); wordpress.ts = maps a
                                WordPress post and decodes its HTML title/excerpt (text is never translated);
-                               formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders
+                               formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
+                               article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
+                               mapping and a dependency-free WordPress HTML -> blocks parser
     preferences/               Theme + language state and persistence thunks
     calculators/               Which calculators are enabled + the active one (saved state),
                                calculatorModel.ts = pure navigation/fallback rules
@@ -67,8 +69,9 @@ src/
   screens/                   One folder per screen (Home, News, Calculator, Settings)
     News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
                                empty, pull-to-refresh, load more), NewsCard = one post (image or placeholder,
-                               title, date, excerpt), ArticleDetailScreen (placeholder + Back button until
-                               the full-article issue)
+                               title, date, excerpt), ArticleDetailScreen = the full article for a post ID
+                               (image, title, author, date, categories, content; loading / error + retry /
+                               not-found / no-content states), ArticleContent = renders the parsed blocks
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
                                settings in Redux and sets the header title (calculatorLabels.ts),
                                CalculatorGroupView = a group's selector (only when 2+ are enabled),

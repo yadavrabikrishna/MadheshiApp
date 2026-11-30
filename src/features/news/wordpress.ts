@@ -34,39 +34,45 @@ const NAMED_ENTITIES: Record<string, string> = {
   copy: '©',
 };
 
+/** Decodes `&amp;`, `&#8211;`, `&#x2019;` and the common named entities; unknown ones stay as they are. */
+export function decodeEntities(text: string): string {
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi,
+    (match, entity: string) => {
+      if (entity[0] === '#') {
+        const code =
+          entity[1] === 'x' || entity[1] === 'X'
+            ? parseInt(entity.slice(2), 16)
+            : parseInt(entity.slice(1), 10);
+        try {
+          return String.fromCodePoint(code);
+        } catch {
+          return match;
+        }
+      }
+      return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
+    },
+  );
+}
+
 /**
  * WordPress sends `title.rendered` / `excerpt.rendered` as HTML (`<p>…</p>`,
  * `&#8211;`, `&hellip;`). Strip the tags and decode the entities so the card
  * shows the text. The wording is untouched.
  */
 export function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
-    .replace(/<br\s*\/?>/gi, ' ')
-    .replace(/<\/p>\s*<p[^>]*>/gi, ' ')
-    .replace(/<[^>]*>/g, '')
-    .replace(
-      /&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi,
-      (match, entity: string) => {
-        if (entity[0] === '#') {
-          const code =
-            entity[1] === 'x' || entity[1] === 'X'
-              ? parseInt(entity.slice(2), 16)
-              : parseInt(entity.slice(1), 10);
-          try {
-            return String.fromCodePoint(code);
-          } catch {
-            return match;
-          }
-        }
-        return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
-      },
-    )
+  return decodeEntities(
+    html
+      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<\/p>\s*<p[^>]*>/gi, ' ')
+      .replace(/<[^>]*>/g, ''),
+  )
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-function httpUrl(value: unknown): string | null {
+export function httpUrl(value: unknown): string | null {
   return typeof value === 'string' && /^https?:\/\//i.test(value)
     ? value
     : null;

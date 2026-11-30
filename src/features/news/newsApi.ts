@@ -1,5 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
+import { mapWordPressArticle } from './article';
+import type { ArticleErrorKind, NewsArticle } from './articleTypes';
 import type { NewsErrorKind, NewsPage } from './newsTypes';
 import { mapWordPressPost } from './wordpress';
 
@@ -15,6 +17,10 @@ export const NEWS_PAGE_SIZE = 10;
  */
 const POST_FIELDS =
   'id,date,link,title,excerpt,featured_media,_links,_embedded';
+
+/** `content` and the embedded author / image / categories for the detail screen. */
+const ARTICLE_FIELDS =
+  'id,date,link,title,content,featured_media,categories,author,_links,_embedded';
 
 export const newsApi = createApi({
   reducerPath: 'newsApi',
@@ -73,10 +79,38 @@ export const newsApi = createApi({
         };
       },
     }),
+
+    /** One full article by WordPress post ID (the Article Detail screen). */
+    getArticle: build.query<NewsArticle, number>({
+      queryFn: async (id, _api, _extraOptions, baseQuery) => {
+        const result = await baseQuery({
+          url: `posts/${id}`,
+          params: {
+            _embed: 'author,wp:featuredmedia,wp:term',
+            _fields: ARTICLE_FIELDS,
+          },
+        });
+        if (result.error) {
+          return { error: result.error };
+        }
+        const article = mapWordPressArticle(result.data);
+        if (!article) {
+          return {
+            error: {
+              status: 'PARSING_ERROR' as const,
+              originalStatus: result.meta?.response?.status ?? 200,
+              data: '',
+              error: 'Unexpected WordPress response',
+            },
+          };
+        }
+        return { data: article };
+      },
+    }),
   }),
 });
 
-export const { useGetPostsInfiniteQuery } = newsApi;
+export const { useGetPostsInfiniteQuery, useGetArticleQuery } = newsApi;
 
 /** Classifies a failed request for the UI; the raw error is never displayed. */
 export function getNewsErrorKind(error: unknown): NewsErrorKind {
@@ -84,6 +118,24 @@ export function getNewsErrorKind(error: unknown): NewsErrorKind {
     typeof error === 'object' && error !== null && 'status' in error
       ? (error as { status: unknown }).status
       : undefined;
+  return status === 'FETCH_ERROR' || status === 'TIMEOUT_ERROR'
+    ? 'network'
+    : 'server';
+}
+
+/**
+ * Classifies a failed article request: `notFound` for a missing, private or
+ * forbidden post (an invalid or unavailable ID), `network` when the server could
+ * not be reached, `server` for anything else.
+ */
+export function getArticleErrorKind(error: unknown): ArticleErrorKind {
+  const status =
+    typeof error === 'object' && error !== null && 'status' in error
+      ? (error as { status: unknown }).status
+      : undefined;
+  if (status === 404 || status === 401 || status === 403 || status === 410) {
+    return 'notFound';
+  }
   return status === 'FETCH_ERROR' || status === 'TIMEOUT_ERROR'
     ? 'network'
     : 'server';
