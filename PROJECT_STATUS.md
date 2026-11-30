@@ -107,6 +107,15 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #97: bookmarks header icon setting + Saved News entry in Settings, 2026-11-30 (branch `feature/bookmarks-header-setting` from `develop` @ `3fd4b2b`, which includes #92 / #93; committed and pushed; PR to `develop` opened, not merged)
+
+- Completed: Settings has a "Show bookmarks icon in News header" switch (default ON) in the Header shortcuts section, and a new "Saved News" entry that opens the EXISTING `SavedArticles` screen inside the News stack (`Tabs > News > SavedArticles`, `initial: false` so Back returns to the News list). The entry is independent of the switch. The News header icon renders only when the switch is on; the theme/language header actions are unchanged. Four tabs unchanged.
+- Persistence: preferences table key `showBookmarksShortcut` (`'true'`/`'false'`), same pattern as the other shortcuts; no migration, no new dependency, bookmark storage untouched. Missing/invalid value or unreadable preferences = shown. Redux: `showBookmarksShortcut`, `setBookmarksShortcutVisible` (applies at once, flags unsaved on write failure), `selectShowBookmarksShortcut`. EN/NP strings `settings.showBookmarksShortcut`, `settings.savedNews.*`.
+- Files created: `__tests__/BookmarksSettings.test.tsx`. Modified: `src/storage/{preferencesRepository,index}.ts`, `src/features/preferences/{preferencesSlice,preferencesSelectors,index}.ts`, `src/screens/Settings/SettingsScreen.tsx`, `src/screens/News/SavedArticlesHeaderButton.tsx`, `src/i18n/resources/{en,np}.ts`, preference fakes in existing tests, storage and preferences tests, docs.
+- Checks run: `npx tsc --noEmit` clean; `npm run lint` clean; `npx prettier --check` clean; `npx jest --runInBand` 72 suites / 2017 tests passed.
+- NOT verified: real nitro-sqlite driver / Android build / device.
+- Next action: owner review of the PR.
+
 ### Checkpoint — Issue #93: Saved News screen with offline reading, 2026-11-30 (branch `feature/saved-articles-offline` from `develop` @ `a998a89`, which includes #86 / #88 / #90 / #92; committed and pushed; PR to `develop` opened, not merged)
 
 - Completed: a bookmark icon in the News list header (next to the shared language/theme actions) opens a new `SavedArticles` screen inside the existing News stack. The four bottom tabs are unchanged. The list is read from SQLite (newest saved first) and shows image (or placeholder), title, author and publication date. Loading, empty, and error (localized, retry) states; raw exceptions are never shown. Each card has a remove button: the item leaves the list at once and the row is deleted from SQLite; if removal fails the item stays with an inline message.

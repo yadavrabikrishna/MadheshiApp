@@ -24,6 +24,8 @@ export interface StoredPreferences {
   /** Header shortcut visibility; `null` when never saved (default: shown). */
   showThemeShortcut: boolean | null;
   showLanguageShortcut: boolean | null;
+  /** News-header bookmarks icon; `null` when never saved (default: shown). */
+  showBookmarksShortcut: boolean | null;
 }
 
 /** What is saved for the Calculator; `null` / missing entries mean "never saved". */
@@ -46,6 +48,7 @@ export interface PreferencesRepository {
   saveLanguage(language: Language): Promise<void>;
   saveShowThemeShortcut(visible: boolean): Promise<void>;
   saveShowLanguageShortcut(visible: boolean): Promise<void>;
+  saveShowBookmarksShortcut(visible: boolean): Promise<void>;
   loadCalculators(): Promise<StoredCalculators>;
   /** Persist the complete enabled selection and the active calculator. */
   saveCalculatorSettings(settings: {
@@ -66,6 +69,7 @@ type PreferenceKey =
   | 'language'
   | 'showThemeShortcut'
   | 'showLanguageShortcut'
+  | 'showBookmarksShortcut'
   | 'calculatorsEnabled'
   | 'calculatorActive'
   | 'interestRateConfigSimple'
@@ -167,6 +171,9 @@ export function createPreferencesRepository(
         language: isLanguage(language) ? language : null,
         showThemeShortcut: parseBoolean(values.get('showThemeShortcut')),
         showLanguageShortcut: parseBoolean(values.get('showLanguageShortcut')),
+        showBookmarksShortcut: parseBoolean(
+          values.get('showBookmarksShortcut'),
+        ),
       };
     },
     saveTheme: theme => save('theme', theme),
@@ -175,6 +182,8 @@ export function createPreferencesRepository(
       save('showThemeShortcut', String(visible)),
     saveShowLanguageShortcut: visible =>
       save('showLanguageShortcut', String(visible)),
+    saveShowBookmarksShortcut: visible =>
+      save('showBookmarksShortcut', String(visible)),
     async loadCalculators() {
       const result = await db.executeAsync<{ key: string; value: string }>(
         'SELECT key, value FROM preferences',

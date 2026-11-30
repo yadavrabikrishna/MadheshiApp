@@ -17,6 +17,7 @@ const NOTHING_SAVED = {
   language: null,
   showThemeShortcut: null,
   showLanguageShortcut: null,
+  showBookmarksShortcut: null,
 };
 
 async function tableNames(db: SqlDatabase): Promise<string[]> {
@@ -222,6 +223,25 @@ describe('preferences repository', () => {
       showThemeShortcut: true,
       showLanguageShortcut: false,
     });
+  });
+
+  it('saves the bookmarks icon visibility (hidden too) and restores it after a restart', async () => {
+    const file = createRawTestDatabase();
+    const firstRun = createTestDatabase(file);
+    await runMigrations(firstRun);
+    const first = createPreferencesRepository(firstRun);
+    expect((await first.load()).showBookmarksShortcut).toBeNull();
+    await first.saveShowBookmarksShortcut(false);
+
+    const secondRun = createTestDatabase(file);
+    await runMigrations(secondRun);
+    const second = createPreferencesRepository(secondRun);
+    expect(await second.load()).toEqual({
+      ...NOTHING_SAVED,
+      showBookmarksShortcut: false,
+    });
+    await second.saveShowBookmarksShortcut(true);
+    expect((await second.load()).showBookmarksShortcut).toBe(true);
   });
 
   it('ignores a stored shortcut value that is not "true" or "false"', async () => {

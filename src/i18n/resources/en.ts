@@ -330,6 +330,10 @@ export const en = {
   'settings.headerShortcuts': 'Header shortcuts',
   'settings.showThemeShortcut': 'Show theme button in header',
   'settings.showLanguageShortcut': 'Show language button in header',
+  'settings.showBookmarksShortcut': 'Show bookmarks icon in News header',
+  'settings.savedNews.section': 'News',
+  'settings.savedNews.title': 'Saved News',
+  'settings.savedNews.description': 'Read the articles you saved, even offline',
   'settings.saveError':
     'This setting could not be saved on this device. It may reset when you close the app.',
   'settings.loadError':

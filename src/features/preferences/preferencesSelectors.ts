@@ -22,5 +22,8 @@ export const selectShowThemeShortcut = (state: WithPreferences) =>
 export const selectShowLanguageShortcut = (state: WithPreferences) =>
   state.preferences.showLanguageShortcut;
 
+export const selectShowBookmarksShortcut = (state: WithPreferences) =>
+  state.preferences.showBookmarksShortcut;
+
 export const selectPreferencesLoadError = (state: WithPreferences) =>
   state.preferences.loadError;

@@ -1,6 +1,7 @@
 export {
   hydratePreferences,
   preferencesReducer,
+  setBookmarksShortcutVisible,
   setLanguage,
   setLanguageShortcutVisible,
   setTheme,
@@ -13,6 +14,7 @@ export {
   selectLanguage,
   selectPreferencesHydrated,
   selectPreferencesLoadError,
+  selectShowBookmarksShortcut,
   selectShowLanguageShortcut,
   selectShowThemeShortcut,
   selectThemeMode,

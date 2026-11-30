@@ -31,11 +31,13 @@ function fakeRepository(
       language: null,
       showThemeShortcut: null,
       showLanguageShortcut: null,
+      showBookmarksShortcut: null,
     }),
     saveTheme: jest.fn().mockResolvedValue(undefined),
     saveLanguage: jest.fn().mockResolvedValue(undefined),
     saveShowThemeShortcut: jest.fn().mockResolvedValue(undefined),
     saveShowLanguageShortcut: jest.fn().mockResolvedValue(undefined),
+    saveShowBookmarksShortcut: jest.fn().mockResolvedValue(undefined),
     loadCalculators: jest
       .fn()
       .mockResolvedValue({ enabled: null, active: null }),

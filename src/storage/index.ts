@@ -85,6 +85,7 @@ export function createUnavailablePreferencesRepository(
     saveLanguage: fail,
     saveShowThemeShortcut: fail,
     saveShowLanguageShortcut: fail,
+    saveShowBookmarksShortcut: fail,
     loadCalculators: fail,
     saveCalculatorSettings: fail,
     saveActiveCalculator: fail,

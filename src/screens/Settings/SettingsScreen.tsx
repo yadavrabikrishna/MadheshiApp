@@ -9,9 +9,11 @@ import {
   selectHasUnsavedPreferences,
   selectLanguage,
   selectPreferencesLoadError,
+  selectShowBookmarksShortcut,
   selectShowLanguageShortcut,
   selectShowThemeShortcut,
   selectThemeMode,
+  setBookmarksShortcutVisible,
   setLanguage,
   setLanguageShortcutVisible,
   setTheme,
@@ -35,6 +37,7 @@ export function SettingsScreen() {
   const loadError = useAppSelector(selectPreferencesLoadError);
   const showThemeShortcut = useAppSelector(selectShowThemeShortcut);
   const showLanguageShortcut = useAppSelector(selectShowLanguageShortcut);
+  const showBookmarksShortcut = useAppSelector(selectShowBookmarksShortcut);
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -119,6 +122,37 @@ export function SettingsScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle} accessibilityRole="header">
+          {t('settings.savedNews.section')}
+        </Text>
+        <Pressable
+          style={styles.linkRow}
+          onPress={() =>
+            // `initial: false` keeps the News list underneath, so Back works.
+            navigation.navigate('Tabs', {
+              screen: 'News',
+              params: { screen: 'SavedArticles', initial: false },
+            })
+          }
+          accessibilityRole="button"
+          accessibilityLabel={t('settings.savedNews.title')}
+          accessibilityHint={t('settings.savedNews.description')}
+        >
+          <View style={styles.linkText}>
+            <Text style={styles.label}>{t('settings.savedNews.title')}</Text>
+            <Text style={styles.linkDescription}>
+              {t('settings.savedNews.description')}
+            </Text>
+          </View>
+          <Icon
+            name="chevron-forward"
+            size={20}
+            color={theme.colors.textSecondary}
+          />
+        </Pressable>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle} accessibilityRole="header">
           {t('settings.headerShortcuts')}
         </Text>
         <SwitchRow
@@ -131,6 +165,13 @@ export function SettingsScreen() {
           value={showLanguageShortcut}
           onValueChange={visible =>
             dispatch(setLanguageShortcutVisible(visible))
+          }
+        />
+        <SwitchRow
+          label={t('settings.showBookmarksShortcut')}
+          value={showBookmarksShortcut}
+          onValueChange={visible =>
+            dispatch(setBookmarksShortcutVisible(visible))
           }
         />
       </View>
