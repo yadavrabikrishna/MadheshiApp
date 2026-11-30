@@ -178,12 +178,18 @@ const createStyles = (theme: AppTheme) => ({
   },
   hero: { marginBottom: 16 },
   title: {
-    fontSize: 26,
+    fontSize: 24,
     lineHeight: 36,
     fontWeight: '700' as const,
     color: theme.colors.text,
   },
-  meta: { marginTop: 10, gap: 2 },
+  meta: { 
+    marginTop: 10,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    gap: 8,
+  },
   metaText: { fontSize: 14, color: theme.colors.textSecondary },
   categories: {
     flexDirection: 'row' as const,
