@@ -74,7 +74,11 @@ src/
                                title, date, excerpt), BookmarkButton = Save / Saved toggle on the article,
                                ArticleDetailScreen = the full article for a post ID
                                (image, title, author, date, categories, content; loading / error + retry /
-                               not-found / no-content states), ArticleContent = renders the parsed blocks
+                               not-found / no-content states), ArticleContent = renders the parsed blocks,
+                               SavedArticlesScreen + SavedArticleCard = the Saved News list (read from SQLite;
+                               loading / error + retry / empty; open, remove), SavedArticlesHeaderButton =
+                               bookmark icon in the News list header, useSavedArticle = reads one stored
+                               snapshot so Article Detail opens it with no network (route param `fromSaved`)
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
                                settings in Redux and sets the header title (calculatorLabels.ts),
                                CalculatorGroupView = a group's selector (only when 2+ are enabled),

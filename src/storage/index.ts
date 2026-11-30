@@ -58,6 +58,7 @@ export {
 export type {
   BookmarkedArticle,
   BookmarksRepository,
+  SavedArticleEntry,
 } from './bookmarksRepository';
 export type {
   PreferencesRepository,

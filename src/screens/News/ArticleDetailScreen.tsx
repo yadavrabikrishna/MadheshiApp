@@ -14,6 +14,7 @@ import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { fillTemplate } from '../../utils/fillTemplate';
 import { ArticleContent, ArticleImage } from './ArticleContent';
 import { BookmarkButton } from './BookmarkButton';
+import { useSavedArticle } from './useSavedArticle';
 
 type ArticleDetailScreenProps = NativeStackScreenProps<
   NewsStackParamList,
@@ -30,16 +31,19 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
   const { t, language } = useTranslation();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
-  const { articleId } = route.params;
+  const { articleId, fromSaved = false } = route.params;
   const isValidId = Number.isInteger(articleId) && articleId > 0;
 
+  // A saved article is read from its SQLite snapshot: no WordPress request.
   const {
-    data: article,
+    data: onlineArticle,
     error,
     isError,
     isFetching,
     refetch,
-  } = useGetArticleQuery(articleId, { skip: !isValidId });
+  } = useGetArticleQuery(articleId, { skip: !isValidId || fromSaved });
+  const saved = useSavedArticle(articleId, fromSaved && isValidId);
+  const article = fromSaved ? saved.article ?? undefined : onlineArticle;
 
   const renderMessage = (
     iconName: IconName,
@@ -72,6 +76,34 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
     );
   }
 
+  const loadingView = (
+    <View style={styles.screen}>
+      <View style={styles.message}>
+        <ActivityIndicator
+          size="large"
+          color={theme.colors.primary}
+          accessibilityLabel={t('news.article.loading')}
+        />
+        <Text style={styles.messageText}>{t('news.article.loading')}</Text>
+      </View>
+    </View>
+  );
+
+  if (fromSaved && !article) {
+    return saved.status === 'loading' ? (
+      loadingView
+    ) : (
+      <View style={styles.screen}>
+        {renderMessage(
+          'document-text-outline',
+          t('news.saved.unavailable.title'),
+          t('news.saved.unavailable.description'),
+          false,
+        )}
+      </View>
+    );
+  }
+
   if (!article) {
     if (isError && !isFetching) {
       const kind = getArticleErrorKind(error);
@@ -95,18 +127,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
         </View>
       );
     }
-    return (
-      <View style={styles.screen}>
-        <View style={styles.message}>
-          <ActivityIndicator
-            size="large"
-            color={theme.colors.primary}
-            accessibilityLabel={t('news.article.loading')}
-          />
-          <Text style={styles.messageText}>{t('news.article.loading')}</Text>
-        </View>
-      </View>
-    );
+    return loadingView;
   }
 
   const date = formatPostDate(article.date, language);

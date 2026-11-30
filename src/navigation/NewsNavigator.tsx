@@ -3,9 +3,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from '../i18n';
 import { ArticleDetailScreen } from '../screens/News/ArticleDetailScreen';
 import { NewsListScreen } from '../screens/News/NewsListScreen';
+import { NewsListHeaderRight } from '../screens/News/SavedArticlesHeaderButton';
+import { SavedArticlesScreen } from '../screens/News/SavedArticlesScreen';
 import { useAppTheme } from '../theme';
 import { getHeaderOptions } from './headerOptions';
 import type { NewsStackParamList } from './navigation.types';
+
+const renderNewsListHeaderRight = () => <NewsListHeaderRight />;
 
 const Stack = createNativeStackNavigator<NewsStackParamList>();
 
@@ -29,7 +33,15 @@ export function NewsNavigator() {
       <Stack.Screen
         name="NewsList"
         component={NewsListScreen}
-        options={{ title: t('news.list.title') }}
+        options={{
+          title: t('news.list.title'),
+          headerRight: renderNewsListHeaderRight,
+        }}
+      />
+      <Stack.Screen
+        name="SavedArticles"
+        component={SavedArticlesScreen}
+        options={{ title: t('news.saved.title') }}
       />
       <Stack.Screen
         name="ArticleDetail"

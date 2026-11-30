@@ -29,6 +29,23 @@ export const en = {
   'news.bookmark.error.save': 'Could not save this article. Please try again.',
   'news.bookmark.error.remove':
     'Could not remove this article from saved articles. Please try again.',
+  'news.saved.title': 'Saved articles',
+  'news.saved.entryLabel': 'Saved articles',
+  'news.saved.loading': 'Loading saved articles…',
+  'news.saved.empty.title': 'No saved articles',
+  'news.saved.empty.description':
+    'Articles you save are kept on this device and can be read without an internet connection.',
+  'news.saved.error.title': 'Could not load saved articles',
+  'news.saved.error.description':
+    'Your saved articles could not be read from this device. Please try again.',
+  'news.saved.openHint': 'Opens the saved article',
+  'news.saved.removeLabel': 'Remove {title} from saved articles',
+  'news.saved.unreadableTitle': 'Saved article',
+  'news.saved.unreadableNote':
+    'This saved copy is damaged and cannot be opened. Remove it and save the article again.',
+  'news.saved.unavailable.title': 'Saved article not available',
+  'news.saved.unavailable.description':
+    'This saved copy could not be opened. It may have been removed or damaged.',
   'news.feed.loading': 'Loading news…',
   'news.feed.error.title': 'Could not load news',
   'news.feed.error.network': 'Check your internet connection and try again.',
