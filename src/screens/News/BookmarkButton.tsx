@@ -82,7 +82,7 @@ export function BookmarkButton({ article }: BookmarkButtonProps) {
 }
 
 const createStyles = (theme: AppTheme) => ({
-  wrapper: { marginTop: 14, alignItems: 'flex-start' as const },
+  wrapper: { alignItems: 'flex-start' as const },
   button: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,

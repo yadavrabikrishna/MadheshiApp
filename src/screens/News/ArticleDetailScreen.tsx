@@ -14,6 +14,7 @@ import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { fillTemplate } from '../../utils/fillTemplate';
 import { ArticleContent, ArticleImage } from './ArticleContent';
 import { BookmarkButton } from './BookmarkButton';
+import { ShareButton } from './ShareButton';
 import { useSavedArticle } from './useSavedArticle';
 
 type ArticleDetailScreenProps = NativeStackScreenProps<
@@ -174,7 +175,10 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
             ))}
           </View>
         ) : null}
-        <BookmarkButton article={article} />
+        <View style={styles.actions}>
+          <BookmarkButton article={article} />
+          <ShareButton article={article} />
+        </View>
         <View style={styles.divider} />
         {article.blocks.length ? (
           <ArticleContent blocks={article.blocks} />
@@ -229,6 +233,13 @@ const createStyles = (theme: AppTheme) => ({
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 3,
+  },
+  actions: {
+    marginTop: 14,
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    alignItems: 'flex-start' as const,
+    gap: 12,
   },
   divider: {
     height: 1,

@@ -6,6 +6,12 @@ export type {
   InlineSpan,
   NewsArticle,
 } from './articleTypes';
+export {
+  buildShareContent,
+  getArticleShareUrl,
+  shareArticle,
+  type ShareOutcome,
+} from './shareArticle';
 export { formatPostDate } from './formatPostDate';
 export {
   NEWS_PAGE_SIZE,

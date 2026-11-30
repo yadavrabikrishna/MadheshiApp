@@ -141,31 +141,30 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #97 (bookmarks header icon setting + Saved News entry in Settings) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #94 (native article sharing) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-11-30
 
 **Task**
 
-- GitHub Issue: #97. Pull Request: against `develop` (`Closes #97`).
-- Objective: persistent Show/Hide bookmarks header icon setting (default shown) and a Settings entry opening the existing Saved Articles screen.
+- GitHub Issue: #94. Pull Request: against `develop` (`Closes #94`).
+- Objective: Share action on Article Detail using React Native `Share` with the canonical article URL and title.
 
 **Repository state**
 
-- Branch: `feature/bookmarks-header-setting`, based on `develop` @ `3fd4b2b` (includes #92, #93)
-- Working tree: clean after the commit; pushed to `origin/feature/bookmarks-header-setting`
+- Branch: `feature/article-share`, based on `develop` @ `60f5656`. Working tree clean after the commit; pushed to `origin/feature/article-share`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #97 checkpoint in `PROJECT_STATUS.md`. In progress: none.
+- Completed and verified by Jest: see the Issue #94 checkpoint in `PROJECT_STATUS.md`. In progress: none.
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand` (72 suites, 2017 tests passed). Not run: device / real nitro-sqlite.
+- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`; results in the PR. Not run: real Android share sheet.
 
 **Known problems and decisions**
 
-- Blockers: none. Decisions: new key in the existing `preferences` table (no migration); Settings entry navigates `Tabs > News > SavedArticles` with `initial: false`; in app tests toggle switches with `fireEvent(..., 'valueChange', v)`.
+- Blockers: none. Decisions: canonical URL = WordPress `link`, validated (http(s), host, no credentials); Share hidden when invalid; Android message carries the URL. Test note: do not override `Platform.OS` in app tests (it breaks the tab labels); unit-test the Android payload instead.
 
 **Next action**
 

@@ -107,6 +107,14 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #94: native article sharing, 2026-11-30 (branch `feature/article-share` from `develop` @ `60f5656`, which includes #92 / #93 / #97; committed and pushed; PR to `develop` opened, not merged)
+
+- Completed: a Share button next to Save on Article Detail opens the native share sheet through React Native's built-in `Share` (no new dependency). It shares the article title and the post's canonical Madheshi.com `link` (WordPress permalink). Android shows only `message`, so the message is `title\nurl`; iOS gets `url` plus the title as the message. A link that is missing, relative, not http(s), without a host, or with credentials is rejected: the button is then not shown and nothing is shared. Cancelling the sheet changes nothing; a failure shows a localized inline message (never raw error text). Works for saved (offline) articles too. EN/NP `news.share.*`. Four tabs, bookmarks and the feed are unchanged.
+- Files created: `src/features/news/shareArticle.ts`, `src/screens/News/ShareButton.tsx`, tests `src/features/news/__tests__/shareArticle.test.ts`, `__tests__/ArticleShare.test.tsx`. Modified: `src/features/news/index.ts`, `src/screens/News/{ArticleDetailScreen,BookmarkButton}.tsx` (actions row), `src/i18n/resources/{en,np}.ts`, docs.
+- Checks run: see the PR description / `docs/AI_HANDOFF.md` (tsc, lint, prettier, full Jest).
+- NOT verified: the real Android share sheet on a device or emulator (Jest spies on `Share.share`); behaviour of individual target apps.
+- Next action: owner review of the PR.
+
 ### Checkpoint — Issue #97: bookmarks header icon setting + Saved News entry in Settings, 2026-11-30 (branch `feature/bookmarks-header-setting` from `develop` @ `3fd4b2b`, which includes #92 / #93; committed and pushed; PR to `develop` opened, not merged)
 
 - Completed: Settings has a "Show bookmarks icon in News header" switch (default ON) in the Header shortcuts section, and a new "Saved News" entry that opens the EXISTING `SavedArticles` screen inside the News stack (`Tabs > News > SavedArticles`, `initial: false` so Back returns to the News list). The entry is independent of the switch. The News header icon renders only when the switch is on; the theme/language header actions are unchanged. Four tabs unchanged.
