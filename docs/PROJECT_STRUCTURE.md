@@ -71,7 +71,9 @@ src/
   screens/                   One folder per screen (Home, News, Calculator, Settings)
     News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
                                empty, pull-to-refresh, load more), NewsCard = one post (image or placeholder,
-                               title, date, excerpt), BookmarkButton = Save / Saved toggle on the article,
+                               title, date, excerpt), BookmarkButton = Save / Saved toggle on the article, ShareButton = native share
+                               sheet (React Native `Share`; title + canonical link from
+                               `features/news/shareArticle.ts`, hidden when the link is invalid),
                                ArticleDetailScreen = the full article for a post ID
                                (image, title, author, date, categories, content; loading / error + retry /
                                not-found / no-content states), ArticleContent = renders the parsed blocks,
