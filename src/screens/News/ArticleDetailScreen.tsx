@@ -175,10 +175,6 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
             ))}
           </View>
         ) : null}
-        <View style={styles.actions}>
-          <BookmarkButton article={article} />
-          <ShareButton article={article} />
-        </View>
         <View style={styles.divider} />
         {article.blocks.length ? (
           <ArticleContent blocks={article.blocks} />
@@ -189,6 +185,10 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
               : t('news.article.noContent')}
           </Text>
         )}
+        <View style={styles.actions}>
+          <BookmarkButton article={article} />
+          <ShareButton article={article} />
+        </View>
       </View>
     </ScrollView>
   );
@@ -235,9 +235,8 @@ const createStyles = (theme: AppTheme) => ({
     paddingVertical: 3,
   },
   actions: {
-    marginTop: 14,
+    marginTop: 24,
     flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
     alignItems: 'flex-start' as const,
     gap: 12,
   },

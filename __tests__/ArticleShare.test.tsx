@@ -4,7 +4,7 @@
  * opens in Jest) and a FAKE WordPress API serving fixtures.
  */
 import { act, screen } from '@testing-library/react-native';
-import { Share } from 'react-native';
+import { Share, StyleSheet } from 'react-native';
 
 import { en } from '../src/i18n/resources/en';
 import { np } from '../src/i18n/resources/np';
@@ -139,6 +139,45 @@ describe('Share on Article Detail', () => {
     expect(
       await screen.findByRole('button', { name: np['news.share.label'] }),
     ).toBeOnTheScreen();
+  });
+
+  it('puts Save and Share below the article content, side by side at equal width', async () => {
+    const { user } = await launchApp();
+    await openArticle(user);
+
+    // Document order of the rendered tree (text and accessibility labels).
+    const order: string[] = [];
+    const walk = (node: unknown): void => {
+      if (typeof node === 'string') {
+        order.push(node);
+      } else if (node && typeof node === 'object') {
+        const { props, children } = node as {
+          props?: { accessibilityLabel?: string };
+          children?: unknown[] | null;
+        };
+        if (props?.accessibilityLabel) {
+          order.push(props.accessibilityLabel);
+        }
+        (children ?? []).forEach(walk);
+      }
+    };
+    walk(screen.toJSON());
+    const content = order.findIndex(entry =>
+      entry.includes('Full text of article 1'),
+    );
+    const save = order.indexOf(en['news.bookmark.saveLabel']);
+    const share = order.indexOf(en['news.share.label']);
+    expect(content).toBeGreaterThan(-1);
+    expect(save).toBeGreaterThan(content);
+    expect(share).toBeGreaterThan(save);
+
+    // Both fill an equal share of one row (flex: 1 each).
+    const flexOf = (label: string) =>
+      StyleSheet.flatten(
+        screen.getByRole('button', { name: label }).parent?.props.style,
+      )?.flex;
+    expect(flexOf(en['news.bookmark.saveLabel'])).toBe(1);
+    expect(flexOf(en['news.share.label'])).toBe(1);
   });
 
   it('keeps the four tabs', async () => {
