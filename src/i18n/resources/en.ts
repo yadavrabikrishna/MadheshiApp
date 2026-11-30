@@ -9,10 +9,19 @@ export const en = {
     'Your Madheshi App home screen will be implemented in a later task.',
   'news.list.title': 'News',
   'news.article.title': 'Article',
-  'news.article.placeholder':
-    'The full article will appear here in a later update.',
 
-  'news.article.idLabel': 'Article ID: {id}',
+  'news.article.loading': 'Loading article…',
+  'news.article.error.title': 'Could not load the article',
+  'news.article.error.network': 'Check your internet connection and try again.',
+  'news.article.error.server':
+    'The news service is not responding right now. Please try again.',
+  'news.article.notFound.title': 'Article not available',
+  'news.article.notFound.description':
+    'This article may have been removed or is not public.',
+  'news.article.noContent': 'The text of this article is not available.',
+  'news.article.protected': 'This article is password protected.',
+  'news.article.byAuthor': 'By {author}',
+  'news.article.openEmbed': 'Open embedded content',
   'news.feed.loading': 'Loading news…',
   'news.feed.error.title': 'Could not load news',
   'news.feed.error.network': 'Check your internet connection and try again.',
@@ -27,7 +36,6 @@ export const en = {
   'news.feed.endOfFeed': 'You have reached the end.',
   'news.feed.openArticleHint': 'Opens the article',
   'news.feed.untitled': '(No title)',
-  'news.article.backToList': 'Back to News',
   'calculator.tabs.label': 'Calculator type',
   'calculator.tabs.interest': 'Interest',
   'calculator.tabs.age': 'Age',

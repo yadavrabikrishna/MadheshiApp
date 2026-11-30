@@ -11,9 +11,20 @@ export const np: Translations = {
     'तपाईंको मधेशी एपको गृहपृष्ठ पछिको कार्यमा तयार गरिनेछ।',
   'news.list.title': 'समाचार',
   'news.article.title': 'लेख',
-  'news.article.placeholder': 'पूरा लेख पछिको अपडेटमा यहाँ देखिनेछ।',
 
-  'news.article.idLabel': 'लेखको ID: {id}',
+  'news.article.loading': 'लेख लोड हुँदैछ…',
+  'news.article.error.title': 'लेख लोड गर्न सकिएन',
+  'news.article.error.network':
+    'इन्टरनेट जडान जाँच्नुहोस् र फेरि प्रयास गर्नुहोस्।',
+  'news.article.error.server':
+    'समाचार सेवाले अहिले प्रतिक्रिया दिइरहेको छैन। कृपया फेरि प्रयास गर्नुहोस्।',
+  'news.article.notFound.title': 'लेख उपलब्ध छैन',
+  'news.article.notFound.description':
+    'यो लेख हटाइएको हुन सक्छ वा सार्वजनिक छैन।',
+  'news.article.noContent': 'यस लेखको पाठ उपलब्ध छैन।',
+  'news.article.protected': 'यो लेख पासवर्डले सुरक्षित छ।',
+  'news.article.byAuthor': 'लेखक: {author}',
+  'news.article.openEmbed': 'जडान गरिएको सामग्री खोल्नुहोस्',
   'news.feed.loading': 'समाचार लोड हुँदैछ…',
   'news.feed.error.title': 'समाचार लोड गर्न सकिएन',
   'news.feed.error.network':
@@ -29,7 +40,6 @@ export const np: Translations = {
   'news.feed.endOfFeed': 'तपाईं अन्त्यमा पुग्नुभयो।',
   'news.feed.openArticleHint': 'लेख खोल्छ',
   'news.feed.untitled': '(शीर्षक छैन)',
-  'news.article.backToList': 'समाचारमा फर्कनुहोस्',
   'calculator.tabs.label': 'क्यालकुलेटरको प्रकार',
   'calculator.tabs.interest': 'ब्याज',
   'calculator.tabs.age': 'उमेर',

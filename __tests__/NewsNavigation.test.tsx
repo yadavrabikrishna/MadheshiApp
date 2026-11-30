@@ -21,6 +21,7 @@ import { np } from '../src/i18n/resources/np';
 import type { RootTabParamList } from '../src/navigation/navigation.types';
 import {
   installFakeWordPress,
+  makeWordPressArticle,
   makeWordPressPost,
 } from '../src/test-utils/fakeWordPress';
 import { launchApp } from '../src/test-utils/launchApp';
@@ -51,7 +52,11 @@ const FEED_POSTS = [
 ];
 
 beforeEach(() => {
-  installFakeWordPress(() => ({ body: FEED_POSTS, totalPages: 1 }));
+  installFakeWordPress(({ postId }) =>
+    postId === null
+      ? { body: FEED_POSTS, totalPages: 1 }
+      : { body: makeWordPressArticle(postId) },
+  );
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -236,7 +241,7 @@ describe('News navigation', () => {
         'number',
       );
       expect(
-        screen.getByText(en['news.article.placeholder'], { exact: false }),
+        await screen.findByText(`Full text of article ${FIXTURE_ARTICLE_ID}.`),
       ).toBeTruthy();
     });
 
@@ -419,8 +424,9 @@ describe('News navigation', () => {
       const params = currentNewsRoute()?.params as { articleId: unknown };
       expect(params).toEqual({ articleId: FEED_POST_ID });
       expect(typeof params.articleId).toBe('number');
+      // The article for THAT post is fetched and shown.
       expect(
-        screen.getByText(`Article ID: ${FEED_POST_ID}`, { exact: false }),
+        await screen.findByText(`Full text of article ${FEED_POST_ID}.`),
       ).toBeOnTheScreen();
       // Still inside the tabs: four tabs, News focused.
       expect(
@@ -436,13 +442,15 @@ describe('News navigation', () => {
       expect(currentNewsRoute()?.params).toEqual({ articleId: 502 });
     });
 
-    it('the visible Back button returns to the feed', async () => {
+    it('going back from an article returns to the feed with the tab bar visible', async () => {
       const user = await launch();
       await user.press(bottomTab('News'));
       await user.press(await card(FEED_POST_TITLE));
-      await user.press(
-        screen.getByRole('button', { name: en['news.article.backToList'] }),
-      );
+      await screen.findByText(`Full text of article ${FEED_POST_ID}.`);
+      expect(
+        screen.getAllByRole('button', { name: /, tab, \d of \d/ }),
+      ).toHaveLength(4);
+      await goBack();
 
       expect(navigationRef.getCurrentRoute()?.name).toBe('NewsList');
       expect(await card(FEED_POST_TITLE)).toBeOnTheScreen();
@@ -475,12 +483,12 @@ describe('News navigation', () => {
       );
       await user.press(nepaliCard);
       expect(navigationRef.getCurrentRoute()?.name).toBe('ArticleDetail');
+      // Labels follow the app language; the article text itself is as published.
+      expect(await screen.findByText('लेखक: Test Author')).toBeOnTheScreen();
       expect(
-        screen.getByText('लेखको ID: ५०१', { exact: false }),
+        screen.getByText(`Full text of article ${FEED_POST_ID}.`),
       ).toBeOnTheScreen();
-      await user.press(
-        screen.getByRole('button', { name: np['news.article.backToList'] }),
-      );
+      await goBack();
       expect(navigationRef.getCurrentRoute()?.name).toBe('NewsList');
     });
   });
@@ -529,10 +537,10 @@ describe('News navigation', () => {
         expect(en[key].length).toBeGreaterThan(0);
         expect(np[key].length).toBeGreaterThan(0);
       }
-      // Titles and messages are translated; the placeholders keep their {id} slot.
+      // Titles and messages are translated; the placeholders keep their {author} slot.
       expect(np['news.list.title']).not.toBe(en['news.list.title']);
-      expect(np['news.article.idLabel']).toContain('{id}');
-      expect(en['news.article.idLabel']).toContain('{id}');
+      expect(np['news.article.byAuthor']).toContain('{author}');
+      expect(en['news.article.byAuthor']).toContain('{author}');
     });
   });
 });

@@ -52,6 +52,8 @@ export type FakeWordPressReply =
 
 export interface FakeWordPressRequest {
   url: URL;
+  /** The post ID when the request is `posts/{id}` (an article), else null (the feed). */
+  postId: number | null;
   page: number;
   perPage: number;
 }
@@ -75,8 +77,10 @@ export function installFakeWordPress(
           ? input.href
           : input.url;
       const url = new URL(raw);
+      const idMatch = /\/posts\/(\d+)$/.exec(url.pathname);
       const reply = await respond({
         url,
+        postId: idMatch ? Number(idMatch[1]) : null,
         page: Number(url.searchParams.get('page') ?? '1'),
         perPage: Number(url.searchParams.get('per_page') ?? '10'),
       });
@@ -99,3 +103,67 @@ export const makeWordPressPosts = (firstId: number, count: number) =>
   Array.from({ length: count }, (_, index) =>
     makeWordPressPost(firstId + index),
   );
+
+export interface FakeWordPressArticleOptions {
+  title?: string;
+  /** `content.rendered` HTML exactly as WordPress would send it. */
+  contentHtml?: string;
+  date?: string;
+  author?: string | null;
+  imageUrl?: string | null;
+  imageAlt?: string;
+  categories?: string[];
+  isProtected?: boolean;
+}
+
+/** A single post in the WordPress REST shape (`_embed=author,wp:featuredmedia,wp:term`). */
+export function makeWordPressArticle(
+  id: number,
+  {
+    title = `Test headline ${id}`,
+    contentHtml = `<p>Full text of article ${id}.</p>`,
+    date = '2026-11-20T09:30:00',
+    author = 'Test Author',
+    imageUrl = `https://example.test/images/${id}-large.jpg`,
+    imageAlt = '',
+    categories = [],
+    isProtected = false,
+  }: FakeWordPressArticleOptions = {},
+) {
+  return {
+    id,
+    date,
+    link: `https://example.test/post-${id}/`,
+    title: { rendered: title },
+    content: { rendered: contentHtml, protected: isProtected },
+    author: 7,
+    featured_media: imageUrl ? id * 10 : 0,
+    categories: categories.map((_, index) => index + 1),
+    _links: {},
+    _embedded: {
+      ...(author ? { author: [{ id: 7, name: author }] } : {}),
+      ...(imageUrl
+        ? {
+            'wp:featuredmedia': [
+              {
+                id: id * 10,
+                alt_text: imageAlt,
+                source_url: imageUrl,
+                media_details: {
+                  sizes: { large: { source_url: imageUrl } },
+                },
+              },
+            ],
+          }
+        : {}),
+      'wp:term': [
+        categories.map((name, index) => ({
+          id: index + 1,
+          name,
+          taxonomy: 'category',
+        })),
+        [{ id: 99, name: 'a-tag', taxonomy: 'post_tag' }],
+      ],
+    },
+  };
+}

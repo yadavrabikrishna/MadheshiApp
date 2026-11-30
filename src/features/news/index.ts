@@ -1,9 +1,19 @@
+export { mapWordPressArticle } from './article';
+export { parseArticleHtml, safeHref } from './articleHtml';
+export type {
+  ArticleErrorKind,
+  ContentBlock,
+  InlineSpan,
+  NewsArticle,
+} from './articleTypes';
 export { formatPostDate } from './formatPostDate';
 export {
   NEWS_PAGE_SIZE,
   WORDPRESS_API_URL,
+  getArticleErrorKind,
   getNewsErrorKind,
   newsApi,
+  useGetArticleQuery,
   useGetPostsInfiniteQuery,
 } from './newsApi';
 export type { NewsErrorKind, NewsPage, NewsPost } from './newsTypes';
