@@ -20,3 +20,9 @@ jest.mock('react-native-share', () => ({
 jest.mock('@react-native-camera-roll/camera-roll', () => ({
   CameraRoll: { saveAsset: jest.fn() },
 }));
+
+// No test may reach the real network (the Home and News screens fetch on mount).
+// By default every request fails like an offline device; tests that need data
+// install a fake with `installFakeWordPress()`.
+// (A plain function, not a jest.fn, so spies installed over it start with fresh call counts.)
+global.fetch = () => Promise.reject(new TypeError('Network request failed'));

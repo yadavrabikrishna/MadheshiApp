@@ -75,10 +75,16 @@ src/
     Home/                      HomeScreen = the scrollable dashboard page (no second header; side safe-area
                                insets added to its padding), HomeGreeting = compact localized hello + subtitle,
                                HomeSection = a slot (`home-section-<id>`) that renders nothing until given
-                               children. Order: greeting, Featured News, Quick Tools, Latest News. Later Home
-                               issues fill a slot by passing its module as the section's children (a filled
-                               section shows its `accessibilityRole="header"` title, so the "single heading"
-                               assertions in Home/navigation tests must then allow for it)
+                               children, FeaturedNewsSection = the Featured News slot: ONE static `NewsCard`
+                               (`featured` variant: category above a larger title, no excerpt) for the first
+                               suitable post of the existing News feed (`useNewsFeed`, so the same RTK Query data
+                               and offline cache; `selectFeaturedPost` in `features/news/featured.ts`); compact
+                               loading line / error + Retry; nothing when the feed is empty; tapping opens
+                               `News > ArticleDetail { articleId }` with the News list kept underneath.
+                               Order: greeting, Featured News, Quick Tools, Latest News (the last two still empty
+                               slots for later issues). A filled section shows its title with the app's
+                               `accessibilityRole="header"` (like Settings); the tests that count `heading`
+                               roles (the navigation title) are unaffected
     News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
                                empty, pull-to-refresh, load more), NewsCard = one post (image or placeholder,
                                title, date, excerpt), BookmarkButton = Save / Saved toggle on the article, ShareButton = native share

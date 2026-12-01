@@ -49,6 +49,12 @@ function restorePost(raw: unknown): NewsPost | null {
     date: value.date,
     link: typeof value.link === 'string' ? value.link : '',
     imageUrl: typeof value.imageUrl === 'string' ? value.imageUrl : null,
+    // Rows cached before categories existed simply have none.
+    categories: Array.isArray(value.categories)
+      ? value.categories.filter(
+          (name): name is string => typeof name === 'string' && name !== '',
+        )
+      : [],
   };
 }
 

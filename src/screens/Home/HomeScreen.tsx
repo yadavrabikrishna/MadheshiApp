@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from '../../i18n';
 import { useThemedStyles, type AppTheme } from '../../theme';
 import { HomeGreeting } from './HomeGreeting';
+import { FeaturedNewsSection } from './FeaturedNewsSection';
 import { HomeSection } from './HomeSection';
 
 /** Horizontal and vertical page padding; side safe-area insets are added on top. */
@@ -36,7 +37,7 @@ export function HomeScreen() {
       ]}
     >
       <HomeGreeting />
-      <HomeSection id="featuredNews" title={t('home.sections.featuredNews')} />
+      <FeaturedNewsSection />
       <HomeSection id="quickTools" title={t('home.sections.quickTools')} />
       <HomeSection id="latestNews" title={t('home.sections.latestNews')} />
     </ScrollView>

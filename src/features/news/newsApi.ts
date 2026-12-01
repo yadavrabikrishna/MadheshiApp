@@ -12,11 +12,11 @@ export const WORDPRESS_API_URL = 'https://madheshi.com/wp-json/wp/v2/';
 export const NEWS_PAGE_SIZE = 10;
 
 /**
- * Only the fields the feed reads, plus `_embedded` so the featured image arrives
- * in the same request (`_links` is needed for `_embed` to work with `_fields`).
+ * Only the fields the feed reads, plus `_embedded` so the featured image and the
+ * category names arrive in the same request (`_links` is needed for `_embed` to work with `_fields`).
  */
 const POST_FIELDS =
-  'id,date,link,title,excerpt,featured_media,_links,_embedded';
+  'id,date,link,title,excerpt,featured_media,categories,_links,_embedded';
 
 /** `content` and the embedded author / image / categories for the detail screen. */
 const ARTICLE_FIELDS =
@@ -44,7 +44,7 @@ export const newsApi = createApi({
           params: {
             page: pageParam,
             per_page: NEWS_PAGE_SIZE,
-            _embed: 'wp:featuredmedia',
+            _embed: 'wp:featuredmedia,wp:term',
             _fields: POST_FIELDS,
           },
         });

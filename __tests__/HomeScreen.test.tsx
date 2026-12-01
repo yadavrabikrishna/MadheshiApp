@@ -9,6 +9,7 @@ import { StyleSheet } from 'react-native';
 
 import { en } from '../src/i18n/resources/en';
 import { np } from '../src/i18n/resources/np';
+import { installFakeWordPress } from '../src/test-utils/fakeWordPress';
 import { launchApp } from '../src/test-utils/launchApp';
 import { appColors } from '../src/theme/colors';
 
@@ -26,6 +27,14 @@ jest.mock('../src/storage/database', () => ({
 jest.setTimeout(60000);
 
 type App = Awaited<ReturnType<typeof launchApp>>;
+
+// An empty feed: nothing to feature, so the module slots stay empty here. The
+// Featured News card itself is covered in HomeFeatured.test.tsx.
+beforeEach(() => {
+  installFakeWordPress(() => ({ body: [], totalPages: 1 }));
+});
+
+afterEach(() => jest.restoreAllMocks());
 
 const tabButtons = () =>
   screen.getAllByRole('button', { name: /, tab, \d of \d/ });
@@ -103,7 +112,7 @@ describe('layout structure', () => {
     ]);
   });
 
-  it('shows no empty headings, dummy articles or placeholder cards yet', async () => {
+  it('shows no empty headings, dummy articles or placeholder cards when there is nothing to show', async () => {
     await launchApp();
     expect(screen.queryByText(en['home.sections.featuredNews'])).toBeNull();
     expect(screen.queryByText(en['home.sections.quickTools'])).toBeNull();

@@ -23,6 +23,7 @@ const post = (id: number, title = `Post ${id}`): NewsPost => ({
   date: '2026-11-20T09:30:00',
   link: `https://madheshi.com/post-${id}/`,
   imageUrl: id % 2 ? `https://example.test/${id}.jpg` : null,
+  categories: id % 2 ? ['Politics'] : [],
 });
 
 const article = (id: number): NewsArticle => {
@@ -81,6 +82,17 @@ describe('feed cache', () => {
     const stored = await cache.loadFeed();
     expect(stored).toHaveLength(NEWS_FEED_CACHE_LIMIT);
     expect(stored[0].id).toBe(1);
+  });
+
+  it('stores categories, and reads rows cached before categories existed as having none', async () => {
+    const { cache, file } = await openDevice();
+    await cache.replaceFeed([post(1), post(2)]);
+    expect((await cache.loadFeed())[0].categories).toEqual(['Politics']);
+
+    file.exec(
+      `UPDATE news_feed_cache SET snapshot = json_remove(snapshot, '$.categories') WHERE post_id = 1`,
+    );
+    expect((await cache.loadFeed())[0].categories).toEqual([]);
   });
 
   it('survives an app restart', async () => {

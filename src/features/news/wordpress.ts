@@ -12,7 +12,10 @@ interface WordPressPost {
   link?: unknown;
   title?: { rendered?: unknown };
   excerpt?: { rendered?: unknown };
-  _embedded?: { 'wp:featuredmedia'?: WordPressMedia[] };
+  _embedded?: {
+    'wp:featuredmedia'?: WordPressMedia[];
+    'wp:term'?: { taxonomy?: unknown; name?: unknown }[][];
+  };
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -78,6 +81,21 @@ export function httpUrl(value: unknown): string | null {
     : null;
 }
 
+/**
+ * Category names from `_embedded['wp:term']` (the `category` taxonomy only; tags
+ * are ignored), as published. Shared by the feed and the article mapping.
+ */
+export function categoryNames(
+  terms: { taxonomy?: unknown; name?: unknown }[][] | undefined,
+): string[] {
+  return (Array.isArray(terms) ? terms : [])
+    .flat()
+    .filter(term => term?.taxonomy === 'category')
+    .flatMap(term =>
+      typeof term.name === 'string' && term.name ? [htmlToText(term.name)] : [],
+    );
+}
+
 /** The featured image: a card-sized rendition when WordPress made one, else the original. */
 function featuredImageUrl(post: WordPressPost): string | null {
   const media = post._embedded?.['wp:featuredmedia']?.[0];
@@ -119,5 +137,6 @@ export function mapWordPressPost(raw: unknown): NewsPost | null {
     date: typeof post.date === 'string' ? post.date : '',
     link: typeof post.link === 'string' ? post.link : '',
     imageUrl: featuredImageUrl(post),
+    categories: categoryNames(post._embedded?.['wp:term']),
   };
 }

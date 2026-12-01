@@ -22,7 +22,7 @@ describe('HomeSection', () => {
     expect(screen.queryByRole('header')).toBeNull();
   });
 
-  it('a slot with a module shows its heading (as a header) above it', async () => {
+  it('a slot with a module shows its heading above it', async () => {
     await renderWithStore(
       <HomeSection id="latestNews" title="Latest News">
         <Text>module content</Text>

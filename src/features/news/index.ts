@@ -12,6 +12,7 @@ export {
   shareArticle,
   type ShareOutcome,
 } from './shareArticle';
+export { selectFeaturedPost } from './featured';
 export { formatPostDate } from './formatPostDate';
 export {
   NEWS_PAGE_SIZE,
@@ -24,4 +25,4 @@ export {
 } from './newsApi';
 export type { NewsErrorKind, NewsPage, NewsPost } from './newsTypes';
 export { useNewsFeed, type NewsFeed } from './useNewsFeed';
-export { htmlToText, mapWordPressPost } from './wordpress';
+export { categoryNames, htmlToText, mapWordPressPost } from './wordpress';
