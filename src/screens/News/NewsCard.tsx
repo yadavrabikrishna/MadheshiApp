@@ -9,6 +9,11 @@ import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 interface NewsCardProps {
   post: NewsPost;
   onPress: (post: NewsPost) => void;
+  /**
+   * The Home "featured" presentation: the first category above a larger title,
+   * and no excerpt. Image, fallback, date and accessibility are the same.
+   */
+  featured?: boolean;
 }
 
 /**
@@ -16,7 +21,7 @@ interface NewsCardProps {
  * fails to load), title, publication date and excerpt. The WordPress title and
  * excerpt are shown exactly as published (never translated).
  */
-function NewsCardComponent({ post, onPress }: NewsCardProps) {
+function NewsCardComponent({ post, onPress, featured = false }: NewsCardProps) {
   const { t, language } = useTranslation();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
@@ -25,12 +30,14 @@ function NewsCardComponent({ post, onPress }: NewsCardProps) {
   const title = post.title || t('news.feed.untitled');
   const date = formatPostDate(post.date, language);
   const showImage = post.imageUrl !== null && !imageFailed;
+  const category = featured ? post.categories[0] : undefined;
+  const label = [title, category, date].filter(Boolean).join(', ');
 
   return (
     <Pressable
       onPress={() => onPress(post)}
       accessibilityRole="button"
-      accessibilityLabel={date ? `${title}, ${date}` : title}
+      accessibilityLabel={label}
       accessibilityHint={t('news.feed.openArticleHint')}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
@@ -56,11 +63,23 @@ function NewsCardComponent({ post, onPress }: NewsCardProps) {
         </View>
       )}
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={3}>
+        {category ? (
+          <Text
+            style={styles.category}
+            numberOfLines={1}
+            testID="news-card-category"
+          >
+            {category}
+          </Text>
+        ) : null}
+        <Text
+          style={[styles.title, featured && styles.featuredTitle]}
+          numberOfLines={3}
+        >
           {title}
         </Text>
         {date ? <Text style={styles.date}>{date}</Text> : null}
-        {post.excerpt ? (
+        {post.excerpt && !featured ? (
           <Text style={styles.excerpt} numberOfLines={3}>
             {post.excerpt}
           </Text>
@@ -99,6 +118,13 @@ const createStyles = (theme: AppTheme) => ({
     fontWeight: '700' as const,
     color: theme.colors.text,
   },
+  category: {
+    marginBottom: 6,
+    fontSize: 12,
+    fontWeight: '700' as const,
+    color: theme.colors.primary,
+  },
+  featuredTitle: { fontSize: 20, lineHeight: 28 },
   date: {
     marginTop: 6,
     fontSize: 12,

@@ -86,20 +86,30 @@ async function openNews(user: App['user']) {
   await user.press(bottomTab('News'));
 }
 
-async function restart(app: App) {
+/**
+ * Restart the app on the same database. Home fetches the feed as soon as the app
+ * starts, so the network state for that first request is chosen HERE, before launch.
+ */
+async function restart(app: App, nextMode: typeof mode = 'online') {
   await act(async () => {
     screen.unmount();
   });
+  mode = nextMode;
   return launchApp({ database: app.database });
 }
 
-/** Browse online once so the feed is cached, then restart the app. */
-async function cacheFeedThenRestart() {
+/** Browse online once so the feed is cached; returns the running app. */
+async function cacheFeed() {
   const first = await launchApp();
   await openNews(first.user);
   await card('Second headline');
   await waitFor(() => expect(count(first.database, 'news_feed_cache')).toBe(2));
-  return restart(first);
+  return first;
+}
+
+/** Cache the feed online, then restart with the given network state. */
+async function cacheFeedThenRestart(nextMode: typeof mode = 'online') {
+  return restart(await cacheFeed(), nextMode);
 }
 
 describe('successful fetch updates the cache', () => {
@@ -148,8 +158,7 @@ describe('successful fetch updates the cache', () => {
 
 describe('offline startup with cached data', () => {
   it('shows the cached feed, with a notice, when the app starts offline', async () => {
-    const app = await cacheFeedThenRestart();
-    mode = 'offline';
+    const app = await cacheFeedThenRestart('offline');
     await openNews(app.user);
 
     expect(await card('Second headline')).toBeOnTheScreen();
@@ -163,15 +172,19 @@ describe('offline startup with cached data', () => {
   });
 
   it('shows the cached feed with no notice while the first request is still running', async () => {
-    const app = await cacheFeedThenRestart();
+    const first = await cacheFeed();
     let release: () => void = () => {};
     const gate = new Promise<void>(resolve => {
       release = resolve;
+    });
+    await act(async () => {
+      screen.unmount();
     });
     installFakeWordPress(async () => {
       await gate;
       return { body: FEED, totalPages: 1 };
     });
+    const app = await launchApp({ database: first.database });
     await openNews(app.user);
 
     expect(await card('Second headline')).toBeOnTheScreen();
@@ -180,8 +193,7 @@ describe('offline startup with cached data', () => {
   });
 
   it('does not try to load more pages from the cached copy', async () => {
-    const app = await cacheFeedThenRestart();
-    mode = 'offline';
+    const app = await cacheFeedThenRestart('offline');
     await openNews(app.user);
     await waitFor(() => expect(cachedNotice()).toBeOnTheScreen());
     const before = requests('feed').length;
@@ -193,8 +205,7 @@ describe('offline startup with cached data', () => {
   });
 
   it('shows the notice in Nepali', async () => {
-    const app = await cacheFeedThenRestart();
-    mode = 'offline';
+    const app = await cacheFeedThenRestart('offline');
     await openNews(app.user);
     await waitFor(() => expect(cachedNotice()).toBeOnTheScreen());
     await app.user.press(
@@ -207,8 +218,7 @@ describe('offline startup with cached data', () => {
   });
 
   it('goes back to live news (notice gone) when a refresh works again', async () => {
-    const app = await cacheFeedThenRestart();
-    mode = 'offline';
+    const app = await cacheFeedThenRestart('offline');
     await openNews(app.user);
     await waitFor(() => expect(cachedNotice()).toBeOnTheScreen());
 
@@ -223,8 +233,7 @@ describe('offline startup with cached data', () => {
 
 describe('request failure fallback', () => {
   it('falls back to the cached feed when WordPress answers with a server error', async () => {
-    const app = await cacheFeedThenRestart();
-    mode = 'down';
+    const app = await cacheFeedThenRestart('down');
     await openNews(app.user);
     expect(await card('Second headline')).toBeOnTheScreen();
     await waitFor(() => expect(cachedNotice()).toBeOnTheScreen());
@@ -272,9 +281,7 @@ describe('opening cached articles offline', () => {
     await waitFor(() =>
       expect(count(first.database, 'news_article_cache')).toBe(1),
     );
-    const app = await restart(first);
-
-    mode = 'offline';
+    const app = await restart(first, 'offline');
     await openNews(app.user);
     await app.user.press(await card('Second headline'));
     expect(await screen.findByText('Stored body 2')).toBeOnTheScreen();
@@ -283,8 +290,7 @@ describe('opening cached articles offline', () => {
   });
 
   it('an article never opened before shows the normal offline message', async () => {
-    const app = await cacheFeedThenRestart();
-    mode = 'offline';
+    const app = await cacheFeedThenRestart('offline');
     await openNews(app.user);
     await app.user.press(await card('First headline'));
     expect(
@@ -338,9 +344,7 @@ describe('bookmarks are independent of the cache', () => {
     await bookmarkArticleTwo(first);
     first.database.exec('DELETE FROM news_feed_cache');
     first.database.exec('DELETE FROM news_article_cache');
-    const app = await restart(first);
-
-    mode = 'offline';
+    const app = await restart(first, 'offline');
     await openNews(app.user);
     // Nothing cached any more: the feed shows its normal offline error ...
     expect(

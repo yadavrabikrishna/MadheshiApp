@@ -37,7 +37,28 @@ describe('mapWordPressPost', () => {
       date: '2026-11-20T09:30:00',
       link: 'https://example.test/post-42/',
       imageUrl: 'https://example.test/images/42.jpg',
+      categories: [],
     });
+  });
+
+  it('reads category names (not tags) from the embedded terms, as published', () => {
+    const raw = makeWordPressPost(1, {
+      categories: ['राजनीति', 'Sports &amp; Games'],
+    });
+    expect(mapWordPressPost(raw)?.categories).toEqual([
+      'राजनीति',
+      'Sports & Games',
+    ]);
+  });
+
+  it('has no categories when none are embedded or the terms are malformed', () => {
+    expect(mapWordPressPost(makeWordPressPost(1))?.categories).toEqual([]);
+    expect(
+      mapWordPressPost({
+        ...makeWordPressPost(1),
+        _embedded: { 'wp:term': 'x' },
+      })?.categories,
+    ).toEqual([]);
   });
 
   it('gives imageUrl null when there is no featured image', () => {
@@ -48,7 +69,7 @@ describe('mapWordPressPost', () => {
 
   it('ignores a non-http image URL and falls back to the original source', () => {
     const raw = makeWordPressPost(1);
-    const media = raw._embedded?.['wp:featuredmedia'][0] as {
+    const media = raw._embedded?.['wp:featuredmedia']?.[0] as {
       media_details: { sizes: Record<string, unknown> };
       source_url: string;
     };
@@ -77,6 +98,7 @@ describe('mapWordPressPost', () => {
       date: '',
       link: '',
       imageUrl: null,
+      categories: [],
     });
   });
 });

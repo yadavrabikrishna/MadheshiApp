@@ -14,6 +14,8 @@ export interface NewsPost {
   link: string;
   /** Featured image URL, or null when the post has none (or an unusable one). */
   imageUrl: string | null;
+  /** WordPress category names as published (never translated); empty when none. */
+  categories: string[];
 }
 
 /** One fetched page of the feed. */

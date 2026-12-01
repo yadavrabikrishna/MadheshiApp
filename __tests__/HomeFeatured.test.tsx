@@ -1,0 +1,267 @@
+/**
+ * Issue #104: the Featured News card on Home. It reuses the News feed (same RTK
+ * Query data and offline cache), shows the LATEST suitable post with image (or the
+ * placeholder), category, title and date, and opens the existing Article Detail.
+ * A fake WordPress API serves fixtures; a Node SQLite database stands in for the device's.
+ */
+import { act, screen, waitFor, within } from '@testing-library/react-native';
+
+import { en } from '../src/i18n/resources/en';
+import {
+  installFakeWordPress,
+  makeWordPressArticle,
+  makeWordPressPost,
+  type FakeWordPressReply,
+} from '../src/test-utils/fakeWordPress';
+import { launchApp } from '../src/test-utils/launchApp';
+
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
+
+jest.mock('../src/storage/database', () => ({
+  openDatabase: () => {
+    throw new Error('The native database must not be used in tests');
+  },
+}));
+
+jest.setTimeout(60000);
+
+type App = Awaited<ReturnType<typeof launchApp>>;
+type Posts = ReturnType<typeof makeWordPressPost>[];
+
+let feed: Posts;
+let mode: 'online' | 'offline';
+let fetchMock: jest.SpyInstance;
+
+const NEPALI_TITLE = 'मधेशमा नयाँ विकास योजना घोषणा';
+
+beforeEach(() => {
+  mode = 'online';
+  feed = [
+    makeWordPressPost(30, {
+      title: NEPALI_TITLE,
+      date: '2026-11-25T08:00:00',
+      categories: ['राजनीति', 'Other'],
+    }),
+    makeWordPressPost(20, { title: 'Older headline' }),
+  ];
+  fetchMock = installFakeWordPress(({ postId }): FakeWordPressReply => {
+    if (mode === 'offline') {
+      return 'network-error';
+    }
+    return postId === null
+      ? { body: feed, totalPages: 1 }
+      : {
+          body: makeWordPressArticle(postId, {
+            title: `Article ${postId}`,
+            contentHtml: `<p>Full body ${postId}</p>`,
+          }),
+        };
+  });
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+const slot = () => screen.getByTestId('home-section-featuredNews');
+const featuredCard = () =>
+  screen.findByRole('button', { name: new RegExp(`^${NEPALI_TITLE}`) });
+const headings = () =>
+  screen.getAllByRole('heading').map(node => node.props.children);
+
+async function chooseNepali(user: App['user']) {
+  await user.press(
+    screen.getByRole('button', { name: en['header.changeLanguage'] }),
+  );
+  await user.press(screen.getByRole('radio', { name: 'नेपाली' }));
+}
+
+describe('data selection and rendering', () => {
+  it('features the latest post of the feed, with title, category and date', async () => {
+    await launchApp();
+    expect(await featuredCard()).toBeOnTheScreen();
+
+    expect(screen.getByText(NEPALI_TITLE)).toBeOnTheScreen();
+    expect(screen.getByTestId('news-card-category')).toHaveTextContent(
+      'राजनीति',
+    );
+    expect(screen.getByText('Nov 25, 2026')).toBeOnTheScreen();
+    // Only one card, and it is the newest post, not the older one.
+    expect(screen.queryByText('Older headline')).toBeNull();
+    expect(screen.getAllByTestId('news-card-image')).toHaveLength(1);
+  });
+
+  it('shows the Featured News section title, and the shared header stays the only page heading', async () => {
+    await launchApp();
+    await featuredCard();
+    expect(
+      within(slot()).getByRole('header', {
+        name: en['home.sections.featuredNews'],
+      }),
+    ).toBeOnTheScreen();
+    // Section titles use the app's `header` role (as Settings does); the
+    // navigation title is the one `heading`.
+    expect(headings()).toEqual(['Madheshi']);
+  });
+
+  it('skips a newest post that has no title and features the next suitable one', async () => {
+    feed.unshift(makeWordPressPost(40, { title: '' }));
+    await launchApp();
+    expect(await featuredCard()).toBeOnTheScreen();
+    expect(screen.queryByText(en['news.feed.untitled'])).toBeNull();
+  });
+
+  it('shows the placeholder (not a broken image) when the post has no image', async () => {
+    feed[0] = makeWordPressPost(30, { title: NEPALI_TITLE, imageUrl: null });
+    await launchApp();
+    await featuredCard();
+    expect(screen.getByTestId('news-card-image-placeholder')).toBeOnTheScreen();
+    expect(screen.queryByTestId('news-card-image')).toBeNull();
+  });
+
+  it('has no category line when the post has no category', async () => {
+    feed[0] = makeWordPressPost(30, { title: NEPALI_TITLE });
+    await launchApp();
+    await featuredCard();
+    expect(screen.queryByTestId('news-card-category')).toBeNull();
+  });
+
+  it('is a static card with no excerpt and no other news cards (not the Latest News list)', async () => {
+    await launchApp();
+    await featuredCard();
+    expect(screen.queryByText('Test summary 30')).toBeNull();
+    expect(screen.queryByTestId('home-section-latestNews')).toBeEmptyElement();
+    expect(screen.queryByTestId('home-section-quickTools')).toBeEmptyElement();
+  });
+});
+
+describe('language and theme', () => {
+  it('keeps the WordPress title and category exactly as published when the language changes, and localizes only the interface', async () => {
+    const { user } = await launchApp();
+    await featuredCard();
+    await chooseNepali(user);
+
+    expect(screen.getByText(NEPALI_TITLE)).toBeOnTheScreen();
+    expect(screen.getByTestId('news-card-category')).toHaveTextContent(
+      'राजनीति',
+    );
+    // Interface text and the date are localized...
+    expect(screen.getByText('विशेष समाचार')).toBeOnTheScreen();
+    expect(screen.getByText(/२०२६/)).toBeOnTheScreen();
+    // ...and the title is unchanged after switching back, too.
+    await user.press(
+      screen.getByRole('button', { name: /^(Change language|भाषा)/ }),
+    );
+    await user.press(screen.getByRole('radio', { name: 'English' }));
+    expect(screen.getByText(NEPALI_TITLE)).toBeOnTheScreen();
+  });
+
+  it('keeps the card readable in the dark theme', async () => {
+    const { user } = await launchApp();
+    await featuredCard();
+    await user.press(
+      screen.getByRole('button', { name: en['header.switchToDark'] }),
+    );
+    expect(screen.getByText(NEPALI_TITLE)).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: en['header.switchToLight'] }),
+    ).toBeOnTheScreen();
+  });
+});
+
+describe('navigation', () => {
+  it('opens the existing Article Detail for the correct post ID, and Back goes to the News list', async () => {
+    const { user, navigationRef } = await launchApp();
+    await user.press(await featuredCard());
+
+    expect(await screen.findByText('Full body 30')).toBeOnTheScreen();
+    expect(navigationRef.getCurrentRoute()).toMatchObject({
+      name: 'ArticleDetail',
+      params: { articleId: 30 },
+    });
+    expect(
+      screen.getAllByRole('button', { name: /, tab, \d of \d/ }),
+    ).toHaveLength(4);
+
+    await act(async () => {
+      navigationRef.goBack();
+    });
+    expect(navigationRef.getCurrentRoute()?.name).toBe('NewsList');
+  });
+
+  it('shares the one feed request with the News tab (no second fetch for the same page)', async () => {
+    const { user } = await launchApp();
+    await featuredCard();
+    const feedRequests = () =>
+      fetchMock.mock.calls.filter(call =>
+        /\/posts$/.test(new URL((call[0] as Request).url).pathname),
+      );
+    expect(feedRequests()).toHaveLength(1);
+
+    await user.press(screen.getByRole('button', { name: /^News, tab/ }));
+    expect(await screen.findAllByText(NEPALI_TITLE)).not.toHaveLength(0);
+    expect(feedRequests()).toHaveLength(1);
+  });
+});
+
+describe('loading, empty and error', () => {
+  it('shows a compact loading line while the first request runs', async () => {
+    let release: (reply: FakeWordPressReply) => void = () => {};
+    installFakeWordPress(
+      () =>
+        new Promise<FakeWordPressReply>(resolve => {
+          release = resolve;
+        }),
+    );
+    await launchApp();
+    expect(await screen.findByText(en['news.feed.loading'])).toBeOnTheScreen();
+
+    await act(async () => release({ body: feed, totalPages: 1 }));
+    expect(await featuredCard()).toBeOnTheScreen();
+    expect(screen.queryByText(en['news.feed.loading'])).toBeNull();
+  });
+
+  it('shows a short message with Retry when nothing can be loaded, and recovers', async () => {
+    mode = 'offline';
+    const { user } = await launchApp();
+    expect(
+      await screen.findByText(en['news.feed.error.title']),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(en['news.feed.error.network'])).toBeOnTheScreen();
+
+    mode = 'online';
+    await user.press(
+      screen.getByRole('button', { name: en['news.feed.retry'] }),
+    );
+    expect(await featuredCard()).toBeOnTheScreen();
+    expect(screen.queryByText(en['news.feed.error.title'])).toBeNull();
+  });
+
+  it('shows nothing (no heading) when the feed has no posts', async () => {
+    feed = [];
+    await launchApp();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await act(async () => {});
+    expect(slot()).toBeEmptyElement();
+    expect(headings()).toEqual(['Madheshi']);
+  });
+
+  it('keeps featuring the stored article when the app starts offline', async () => {
+    const first = await launchApp();
+    await featuredCard();
+    await waitFor(() => expect(first.database).toBeDefined());
+    // Let the feed be written to SQLite, then restart with no network.
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    });
+    await act(async () => {
+      screen.unmount();
+    });
+    mode = 'offline';
+    await launchApp({ database: first.database });
+
+    expect(await featuredCard()).toBeOnTheScreen();
+    expect(screen.queryByText(en['news.feed.error.title'])).toBeNull();
+  });
+});

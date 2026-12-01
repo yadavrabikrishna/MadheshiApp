@@ -1,6 +1,6 @@
 import { parseArticleHtml } from './articleHtml';
 import type { NewsArticle } from './articleTypes';
-import { htmlToText, httpUrl } from './wordpress';
+import { categoryNames, htmlToText, httpUrl } from './wordpress';
 
 interface WordPressMedia {
   source_url?: unknown;
@@ -58,12 +58,7 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
   const embedded = post._embedded;
   const authorName = embedded?.author?.[0]?.name;
   const image = articleImage(embedded?.['wp:featuredmedia']?.[0]);
-  const categories = (embedded?.['wp:term'] ?? [])
-    .flat()
-    .filter(term => term?.taxonomy === 'category')
-    .flatMap(term =>
-      typeof term.name === 'string' && term.name ? [htmlToText(term.name)] : [],
-    );
+  const categories = categoryNames(embedded?.['wp:term']);
   const isProtected = post.content?.protected === true;
   const html =
     !isProtected && typeof post.content?.rendered === 'string'

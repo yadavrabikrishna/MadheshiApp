@@ -8,6 +8,8 @@ export interface FakeWordPressPostOptions {
   excerpt?: string;
   date?: string;
   imageUrl?: string | null;
+  /** Category names to embed (`wp:term`); a tag is also embedded to prove tags are ignored. */
+  categories?: string[];
 }
 
 /** A post in the WordPress REST shape (`_embed=wp:featuredmedia`, `_fields=...`). */
@@ -18,6 +20,7 @@ export function makeWordPressPost(
     excerpt = `<p>Test summary ${id}</p>\n`,
     date = '2026-11-20T09:30:00',
     imageUrl = `https://example.test/images/${id}.jpg`,
+    categories = [],
   }: FakeWordPressPostOptions = {},
 ) {
   return {
@@ -28,18 +31,30 @@ export function makeWordPressPost(
     excerpt: { rendered: excerpt, protected: false },
     featured_media: imageUrl ? id * 10 : 0,
     _links: {},
-    ...(imageUrl
+    ...(imageUrl || categories.length > 0
       ? {
           _embedded: {
-            'wp:featuredmedia': [
-              {
-                id: id * 10,
-                source_url: imageUrl,
-                media_details: {
-                  sizes: { medium_large: { source_url: imageUrl } },
-                },
-              },
-            ],
+            ...(imageUrl
+              ? {
+                  'wp:featuredmedia': [
+                    {
+                      id: id * 10,
+                      source_url: imageUrl,
+                      media_details: {
+                        sizes: { medium_large: { source_url: imageUrl } },
+                      },
+                    },
+                  ],
+                }
+              : {}),
+            ...(categories.length > 0
+              ? {
+                  'wp:term': [
+                    categories.map(name => ({ taxonomy: 'category', name })),
+                    [{ taxonomy: 'post_tag', name: 'a-tag' }],
+                  ],
+                }
+              : {}),
           },
         }
       : {}),
