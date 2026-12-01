@@ -8,8 +8,11 @@ export const np: Translations = {
   'tabs.settings': 'सेटिङ',
 
   'screens.home.headerTitle': 'मधेशी',
-  'screens.home.description':
-    'तपाईंको मधेशी एपको गृहपृष्ठ पछिको कार्यमा तयार गरिनेछ।',
+  'home.greeting.title': 'नमस्कार!',
+  'home.greeting.subtitle': 'आजका समाचार र उपयोगी सेवाहरू',
+  'home.sections.featuredNews': 'विशेष समाचार',
+  'home.sections.quickTools': 'छिटो औजारहरू',
+  'home.sections.latestNews': 'ताजा समाचार',
   'news.list.title': 'समाचार',
   'news.article.title': 'लेख',
 
