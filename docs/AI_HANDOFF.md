@@ -141,30 +141,30 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #100 (offline News feed cache) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #102 (localized app name in the Home header) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-12-01
 
 **Task**
 
-- GitHub Issue: #100. Pull Request: against `develop` (`Closes #100`).
-- Objective: show previously fetched feed articles when offline / the request fails, reusing the SQLite architecture; bookmarks stay independent.
+- GitHub Issue: #102. Pull Request: against `develop` (`Closes #102`).
+- Objective: Home top header shows "Madheshi" / "मधेशी" by language; bottom Home tab label unchanged.
 
 **Repository state**
 
-- Branch: `fix/news-offline-cache`, based on `develop` @ `8d75d06`. Working tree clean after the commit; pushed to `origin/fix/news-offline-cache`.
+- Branch: `feature/home-header-app-name`, based on `develop` @ `2b1100b`. Working tree clean after the commit; pushed to `origin/feature/home-header-app-name`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #100 checkpoint in `PROJECT_STATUS.md`. In progress: none.
+- Completed and verified by Jest: see the Issue #102 checkpoint in `PROJECT_STATUS.md`. In progress: none.
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`; results in the PR. Not run: device / real nitro-sqlite / live API.
+- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`; results in the PR. Not run: Android device/emulator.
 
 **Known problems and decisions**
 
-- No news cache existed, so migration 3 adds `news_feed_cache` + `news_article_cache` (separate from `article_bookmarks`, no FK/trigger). Cache is best effort: failures never surface. Fallback to a cached article is skipped for 404/403 (not found). Do not run `prettier --write docs` (it reformats generated `docs/notion`).
+- The issue says `ne`; the approved internal Nepali code is `np` (AGENTS.md), so `np` was kept. Calculator's header shows the selected calculator name (existing behaviour), not "Calculator".
 
 **Next action**
 

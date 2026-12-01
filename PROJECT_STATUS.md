@@ -107,6 +107,15 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #102: localized app name in the Home header, 2026-12-01 (branch `feature/home-header-app-name` from `develop` @ `2b1100b`, which includes #101; committed and pushed; PR to `develop` opened, not merged)
+
+- Completed: the Home screen's top header shows "Madheshi" (English) / "मधेशी" (Nepali) via the new key `screens.home.headerTitle`, set as the Home tab's header `title` in `AppNavigator` (`headerTitleKey`). The bottom tab keeps `tabs.home` ("Home" / "गृह") as its label and accessibility name; other tabs, the shared header controls, Home icon/route/screen and navigation are unchanged. The title follows the app language immediately (it is read from the same translation hook).
+- Language code note: the issue says `ne`, but `AGENTS.md` fixes the internal Nepali code as `np` (`np.ts`, stored value `np`; `ne` is a retired stored value and `ne-NP` is only the formatting locale). I kept `np` rather than change the approved architecture; the visible behaviour is the same. If the owner wants the code renamed, that is a separate scoped change (storage values, resources, types).
+- Files created: `__tests__/HomeHeader.test.tsx`. Modified: `src/navigation/AppNavigator.tsx`, `src/i18n/resources/{en,np}.ts`, two tests that pinned the old Home header text (`__tests__/CalculatorTabs.test.tsx`, `__tests__/NewsNavigation.test.tsx`), `docs/PROJECT_STRUCTURE.md`, `PROJECT_STATUS.md`, `docs/AI_HANDOFF.md`.
+- Checks run: see the PR description / `docs/AI_HANDOFF.md`.
+- NOT verified: Android device / emulator (automated Jest only). The News tab's native header is not queryable in Jest, so its title is not asserted.
+- Next action: owner review of the PR.
+
 ### Checkpoint — Issue #100: offline News feed cache, 2026-12-01 (branch `fix/news-offline-cache` from `develop` @ `8d75d06`, which includes #92 / #93 / #94 / #97; committed and pushed; PR to `develop` opened, not merged)
 
 - Finding: the issue assumed an existing SQLite news-cache; there was none (only the migration 2 comment). The cache is therefore NEW here (migration 3, two tables, no dependency); bookmark storage and the Saved Articles screen are untouched.

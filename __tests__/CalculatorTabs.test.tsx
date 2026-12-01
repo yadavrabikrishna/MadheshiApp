@@ -665,7 +665,8 @@ describe('Calculator header title', () => {
     expect(headerTitle()).toBe('Land (Hill / Mountain)');
 
     await user.press(screen.getByRole('button', { name: /^Home, tab/ }));
-    expect(headerTitle()).toBe('Home');
+    // Home's header shows the app name; its tab label stays "Home" (Issue #102).
+    expect(headerTitle()).toBe('Madheshi');
 
     await user.press(screen.getByRole('button', { name: /^Calculator, tab/ }));
     expect(headerTitle()).toBe('Land (Hill / Mountain)');

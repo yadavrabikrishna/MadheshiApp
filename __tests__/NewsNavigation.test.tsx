@@ -401,7 +401,7 @@ describe('News navigation', () => {
       const user = await launch();
 
       await user.press(bottomTab('Home'));
-      expect(headings()).toEqual([en['tabs.home']]);
+      expect(headings()).toEqual([en['screens.home.headerTitle']]);
 
       await user.press(bottomTab('Calculator'));
       expect(headings()).toHaveLength(1);
