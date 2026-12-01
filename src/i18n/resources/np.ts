@@ -13,6 +13,7 @@ export const np: Translations = {
   'home.sections.featuredNews': 'विशेष समाचार',
   'home.sections.quickTools': 'छिटो औजारहरू',
   'home.sections.latestNews': 'ताजा समाचार',
+  'home.news.empty.description': 'अहिले देखाउन प्रकाशित लेखहरू छैनन्।',
   'home.latestNews.seeAll': 'सबै हेर्नुहोस्',
   'home.latestNews.seeAllHint': 'समाचार सूची खोल्छ',
   'home.quickTools.interest': 'ब्याज गणना',

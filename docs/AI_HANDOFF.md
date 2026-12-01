@@ -141,22 +141,22 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #106 (Latest News preview on Home) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #107 (Home news loading/empty/offline states) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-12-01
 
 **Task**
 
-- GitHub Issue: #106. Pull Request: against `develop` (`Closes #106`).
-- Objective: compact Latest News preview (up to 5, excluding the featured post) on Home, with article and See All navigation.
+- GitHub Issue: #107. Pull Request: against `develop` (`Closes #107`).
+- Objective: reliable Home news states (skeleton, saved-copy notice, error/empty with Retry) on the existing feed and cache.
 
 **Repository state**
 
-- Branch: `feature/home-latest-news`, based on `develop` @ `9727830`. Working tree clean after the commit; pushed to `origin/feature/home-latest-news`.
+- Branch: `feature/home-news-states`, based on `develop` @ `cd9821e`. Working tree clean after the commit; pushed to `origin/feature/home-news-states`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #106 checkpoint in `PROJECT_STATUS.md`. In progress: none. Next: #107 (remaining Home states).
+- Completed and verified by Jest: see the Issue #107 checkpoint in `PROJECT_STATUS.md`. In progress: none. This completes the Home issues #103-#107.
 
 **Validation**
 
@@ -164,7 +164,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
-- Latest uses the same feed as Featured (first page only); it shows nothing while loading/failed because the Featured slot already shows those states. See All goes to the News tab's list; Back from an article returns to the News list, not Home.
+- Status UI lives only in `FeaturedNewsSection`; Latest News must not add its own states. The saved-copy notice appears above the featured card (Quick Tools sit between it and the previews). A saved copy is shown without notice while the first request is still running (same as the News list).
 
 **Next action**
 

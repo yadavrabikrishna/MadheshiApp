@@ -79,7 +79,12 @@ src/
                                (`featured` variant: category above a larger title, no excerpt) for the first
                                suitable post of the existing News feed (`useNewsFeed`, so the same RTK Query data
                                and offline cache; `selectFeaturedPost` in `features/news/featured.ts`); compact
-                               loading line / error + Retry; nothing when the feed is empty; tapping opens
+                               skeleton card while loading; it also OWNS the news status for all of Home
+                               (Latest News stays silent, so each state has one message and one Retry): a saved
+                               copy shown after a failed refresh gets a "saved on this device, may be out of
+                               date" notice (`news.feed.cachedNotice`) with Try again; no data and no cache gives
+                               a friendly error + Try again; an empty feed a "No news yet" message + Try again
+                               (test IDs `news-state-*`); tapping opens
                                `News > ArticleDetail { articleId }` with the News list kept underneath.
                                QuickToolsSection = the Quick Tools slot: a two-column wrapping grid (cards 48%
                                wide, theme tokens, Ionicons via `Icon`) of four shortcuts in the order Interest,
