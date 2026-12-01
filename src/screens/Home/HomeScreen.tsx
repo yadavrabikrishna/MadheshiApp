@@ -1,11 +1,10 @@
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTranslation } from '../../i18n';
 import { useThemedStyles, type AppTheme } from '../../theme';
 import { HomeGreeting } from './HomeGreeting';
 import { FeaturedNewsSection } from './FeaturedNewsSection';
-import { HomeSection } from './HomeSection';
+import { LatestNewsSection } from './LatestNewsSection';
 import { QuickToolsSection } from './QuickToolsSection';
 
 /** Horizontal and vertical page padding; side safe-area insets are added on top. */
@@ -21,7 +20,6 @@ const PAGE_PADDING = 16;
  * module as the section's children without changing this layout.
  */
 export function HomeScreen() {
-  const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
 
@@ -40,7 +38,7 @@ export function HomeScreen() {
       <HomeGreeting />
       <FeaturedNewsSection />
       <QuickToolsSection />
-      <HomeSection id="latestNews" title={t('home.sections.latestNews')} />
+      <LatestNewsSection />
     </ScrollView>
   );
 }
