@@ -107,6 +107,15 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #103: Home dashboard structure and greeting, 2026-12-01 (branch `feature/home-dashboard-structure` from `develop` @ `69e98cf`, which includes #102; committed and pushed; PR to `develop` opened, not merged)
+
+- Completed: the Home placeholder is replaced by a scrollable page (`HomeScreen`) under the existing shared header and above the tab bar. It shows a compact greeting (`नमस्कार!` / `Hello!` with the subtitle `आजका समाचार र उपयोगी सेवाहरू` / "Today's news and useful services") and three empty slots, in order: Featured News, Quick Tools, Latest News (`HomeSection`, test IDs `home-section-featuredNews|quickTools|latestNews`). An empty slot renders nothing visible (no empty headings, no dummy data); a later issue passes its module as the slot's children and gets the heading and spacing for free. Theme tokens only (light/dark), left/right safe-area insets respected, no hero, carousel or animation. The shared header, localized app name, theme/language controls and the four tabs are unchanged. Removed the now unused `screens.home.description` string.
+- Not done by design: Featured News (#104-), Quick Tools, Latest News content.
+- Files created: `src/screens/Home/{HomeGreeting,HomeSection}.tsx`, `src/screens/Home/__tests__/HomeSection.test.tsx`, `__tests__/HomeScreen.test.tsx`. Modified: `src/screens/Home/HomeScreen.tsx`, `src/i18n/resources/{en,np}.ts`, docs.
+- Checks run: see the PR description / `docs/AI_HANDOFF.md`.
+- NOT verified: Android device / emulator, small-screen rendering on a device (Jest cannot measure layout; the page is a ScrollView with flexible content).
+- Next action: owner review of the PR.
+
 ### Checkpoint — Issue #102: localized app name in the Home header, 2026-12-01 (branch `feature/home-header-app-name` from `develop` @ `2b1100b`, which includes #101; committed and pushed; PR to `develop` opened, not merged)
 
 - Completed: the Home screen's top header shows "Madheshi" (English) / "मधेशी" (Nepali) via the new key `screens.home.headerTitle`, set as the Home tab's header `title` in `AppNavigator` (`headerTitleKey`). The bottom tab keeps `tabs.home` ("Home" / "गृह") as its label and accessibility name; other tabs, the shared header controls, Home icon/route/screen and navigation are unchanged. The title follows the app language immediately (it is read from the same translation hook).

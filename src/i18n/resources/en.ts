@@ -6,8 +6,11 @@ export const en = {
   'tabs.settings': 'Settings',
 
   'screens.home.headerTitle': 'Madheshi',
-  'screens.home.description':
-    'Your Madheshi App home screen will be implemented in a later task.',
+  'home.greeting.title': 'Hello!',
+  'home.greeting.subtitle': "Today's news and useful services",
+  'home.sections.featuredNews': 'Featured News',
+  'home.sections.quickTools': 'Quick Tools',
+  'home.sections.latestNews': 'Latest News',
   'news.list.title': 'News',
   'news.article.title': 'Article',
 

@@ -72,6 +72,13 @@ src/
                                stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
                                whose own tab header is hidden so the stack draws the single header
   screens/                   One folder per screen (Home, News, Calculator, Settings)
+    Home/                      HomeScreen = the scrollable dashboard page (no second header; side safe-area
+                               insets added to its padding), HomeGreeting = compact localized hello + subtitle,
+                               HomeSection = a slot (`home-section-<id>`) that renders nothing until given
+                               children. Order: greeting, Featured News, Quick Tools, Latest News. Later Home
+                               issues fill a slot by passing its module as the section's children (a filled
+                               section shows its `accessibilityRole="header"` title, so the "single heading"
+                               assertions in Home/navigation tests must then allow for it)
     News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
                                empty, pull-to-refresh, load more), NewsCard = one post (image or placeholder,
                                title, date, excerpt), BookmarkButton = Save / Saved toggle on the article, ShareButton = native share

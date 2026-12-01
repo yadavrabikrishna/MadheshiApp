@@ -141,22 +141,22 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #102 (localized app name in the Home header) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #103 (Home dashboard structure and greeting) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-12-01
 
 **Task**
 
-- GitHub Issue: #102. Pull Request: against `develop` (`Closes #102`).
-- Objective: Home top header shows "Madheshi" / "मधेशी" by language; bottom Home tab label unchanged.
+- GitHub Issue: #103. Pull Request: against `develop` (`Closes #103`).
+- Objective: scrollable Home page with greeting and ordered empty slots for Featured News, Quick Tools, Latest News; no content modules yet.
 
 **Repository state**
 
-- Branch: `feature/home-header-app-name`, based on `develop` @ `2b1100b`. Working tree clean after the commit; pushed to `origin/feature/home-header-app-name`.
+- Branch: `feature/home-dashboard-structure`, based on `develop` @ `69e98cf`. Working tree clean after the commit; pushed to `origin/feature/home-dashboard-structure`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #102 checkpoint in `PROJECT_STATUS.md`. In progress: none.
+- Completed and verified by Jest: see the Issue #103 checkpoint in `PROJECT_STATUS.md`. In progress: none. Next Home issues (#104-#107) add modules as children of the `HomeSection` slots in `HomeScreen.tsx`.
 
 **Validation**
 
@@ -164,7 +164,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
-- The issue says `ne`; the approved internal Nepali code is `np` (AGENTS.md), so `np` was kept. Calculator's header shows the selected calculator name (existing behaviour), not "Calculator".
+- Empty slots render nothing (no placeholder UI). A filled slot's title is a header-role heading, so tests that assert Home has exactly one heading (`HomeScreen.test.tsx`, `NewsNavigation.test.tsx`) must be adjusted by the issue that fills a slot. Do not run `prettier --write docs` (it reformats generated `docs/notion`).
 
 **Next action**
 
