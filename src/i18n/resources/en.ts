@@ -11,6 +11,8 @@ export const en = {
   'home.sections.featuredNews': 'Featured News',
   'home.sections.quickTools': 'Quick Tools',
   'home.sections.latestNews': 'Latest News',
+  'home.news.empty.description':
+    'There are no published articles to show right now.',
   'home.latestNews.seeAll': 'See All',
   'home.latestNews.seeAllHint': 'Opens the News list',
   'home.quickTools.interest': 'Interest Calculator',

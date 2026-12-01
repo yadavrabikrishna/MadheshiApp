@@ -219,7 +219,7 @@ describe('navigation', () => {
 });
 
 describe('loading, empty and error', () => {
-  it('shows a compact loading line while the first request runs', async () => {
+  it('shows a skeleton card (no spinner text, no raw errors) while the first request runs', async () => {
     let release: (reply: FakeWordPressReply) => void = () => {};
     installFakeWordPress(
       () =>
@@ -228,11 +228,16 @@ describe('loading, empty and error', () => {
         }),
     );
     await launchApp();
-    expect(await screen.findByText(en['news.feed.loading'])).toBeOnTheScreen();
+    expect(await screen.findByTestId('news-state-skeleton')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('progressbar', { name: en['news.feed.loading'] }),
+    ).toBeOnTheScreen();
+    // Quick Tools stay usable while the news loads.
+    expect(screen.getByTestId('quick-tool-saved')).toBeOnTheScreen();
 
     await act(async () => release({ body: feed, totalPages: 1 }));
     expect(await featuredCard()).toBeOnTheScreen();
-    expect(screen.queryByText(en['news.feed.loading'])).toBeNull();
+    expect(screen.queryByTestId('news-state-skeleton')).toBeNull();
   });
 
   it('shows a short message with Retry when nothing can be loaded, and recovers', async () => {
@@ -251,13 +256,23 @@ describe('loading, empty and error', () => {
     expect(screen.queryByText(en['news.feed.error.title'])).toBeNull();
   });
 
-  it('shows nothing (no heading) when the feed has no posts', async () => {
+  it('shows a friendly empty state with Try again when the feed has no posts, and recovers', async () => {
     feed = [];
-    await launchApp();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    await act(async () => {});
-    expect(slot()).toBeEmptyElement();
+    const { user } = await launchApp();
+    expect(
+      await screen.findByText(en['news.feed.empty.title']),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(en['home.news.empty.description']),
+    ).toBeOnTheScreen();
     expect(headings()).toEqual(['Madheshi']);
+
+    feed = [makeWordPressPost(30, { title: NEPALI_TITLE })];
+    await user.press(
+      screen.getByRole('button', { name: en['news.feed.retry'] }),
+    );
+    expect(await featuredCard()).toBeOnTheScreen();
+    expect(screen.queryByTestId('news-state-empty')).toBeNull();
   });
 
   it('keeps featuring the stored article when the app starts offline', async () => {

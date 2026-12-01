@@ -88,6 +88,7 @@ describe('layout structure', () => {
 
   it('has the Featured News, Quick Tools and Latest News slots in that order after the greeting', async () => {
     await launchApp();
+    await screen.findByText(en['news.feed.empty.title']);
     const order: string[] = [];
     const walk = (node: unknown): void => {
       if (node && typeof node === 'object') {
@@ -114,8 +115,14 @@ describe('layout structure', () => {
 
   it('shows no empty headings, dummy articles or placeholder cards for sections with nothing to show', async () => {
     await launchApp();
-    expect(screen.queryByText(en['home.sections.featuredNews'])).toBeNull();
+    // An empty feed: Featured carries the friendly empty state; Latest adds
+    // nothing (no heading, no cards, no second message).
+    expect(
+      await screen.findByText(en['news.feed.empty.title']),
+    ).toBeOnTheScreen();
     expect(screen.queryByText(en['home.sections.latestNews'])).toBeNull();
+    expect(screen.queryByTestId('news-card-image')).toBeNull();
+    expect(screen.queryByTestId('news-preview-image')).toBeNull();
   });
 
   it('keeps the shared header controls and the four tabs in order (tab bar still visible)', async () => {
