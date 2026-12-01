@@ -4,6 +4,10 @@ import {
   bookmarksReducer,
   type BookmarksThunkExtra,
 } from '../features/bookmarks';
+import {
+  newsCacheReducer,
+  type NewsCacheThunkExtra,
+} from '../features/newsCache';
 import { calculatorsReducer } from '../features/calculators';
 import { newsApi } from '../features/news';
 import { interestRateConfigReducer } from '../features/interestRateConfig';
@@ -17,6 +21,7 @@ const rootReducer = combineReducers({
   calculators: calculatorsReducer,
   interestRateConfig: interestRateConfigReducer,
   bookmarks: bookmarksReducer,
+  newsCache: newsCacheReducer,
   [newsApi.reducerPath]: newsApi.reducer,
 });
 
@@ -27,7 +32,7 @@ export type RootState = ReturnType<typeof rootReducer>;
  * store works with the real SQLite repository on device and a test database in Jest.
  */
 export function createAppStore(
-  extra: PreferencesThunkExtra & BookmarksThunkExtra,
+  extra: PreferencesThunkExtra & BookmarksThunkExtra & NewsCacheThunkExtra,
 ) {
   return configureStore({
     reducer: rootReducer,

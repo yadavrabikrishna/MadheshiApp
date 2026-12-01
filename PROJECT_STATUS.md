@@ -107,6 +107,15 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #100: offline News feed cache, 2026-12-01 (branch `fix/news-offline-cache` from `develop` @ `8d75d06`, which includes #92 / #93 / #94 / #97; committed and pushed; PR to `develop` opened, not merged)
+
+- Finding: the issue assumed an existing SQLite news-cache; there was none (only the migration 2 comment). The cache is therefore NEW here (migration 3, two tables, no dependency); bookmark storage and the Saved Articles screen are untouched.
+- Completed: successful feed fetches are stored in SQLite (`news_feed_cache`, up to 50 posts, replaced atomically); opened articles are stored in `news_article_cache` (30 most recent). The News list shows the stored feed while the first request runs and when the request fails (offline or server error), with a small notice only after a failure; no paging from the stored copy; pull-to-refresh/Retry go back to live data. Article Detail shows a stored article when the request fails with a network/server error (never for 404/403). The normal error state is unchanged when nothing is stored. Saved News and bookmarks do not use the cache and keep working when it is empty. EN/NP `news.feed.cachedNotice`. Four tabs, UI and navigation otherwise unchanged.
+- Files created: `src/storage/newsCacheRepository.ts`, `src/features/newsCache/*`, `src/screens/News/useCachedArticle.ts`, tests `src/storage/__tests__/newsCacheStorage.test.ts`, `src/features/newsCache/__tests__/newsCache.test.ts`, `__tests__/NewsOffline.test.tsx`. Modified: `src/storage/{migrations,index}.ts`, `src/store/store.ts`, `src/app/AppBootstrap.tsx`, `src/test-utils/launchApp.tsx`, `src/features/news/useNewsFeed.ts`, `src/screens/News/{NewsListScreen,ArticleDetailScreen}.tsx`, `src/i18n/resources/{en,np}.ts`, two schema-version tests, docs.
+- Checks run: see the PR description / `docs/AI_HANDOFF.md`.
+- NOT verified: real nitro-sqlite driver, Android build, a real device in airplane mode, the live Madheshi.com API. Feed articles never opened online cannot be read offline (the feed only carries an excerpt); images are not cached (URLs only).
+- Next action: owner review of the PR.
+
 ### Checkpoint — Issue #94: native article sharing, 2026-11-30 (branch `feature/article-share` from `develop` @ `60f5656`, which includes #92 / #93 / #97; committed and pushed; PR to `develop` opened, not merged)
 
 - Completed: a Share button next to Save on Article Detail opens the native share sheet through React Native's built-in `Share` (no new dependency). It shares the article title and the post's canonical Madheshi.com `link` (WordPress permalink). Android shows only `message`, so the message is `title\nurl`; iOS gets `url` plus the title as the message. A link that is missing, relative, not http(s), without a host, or with credentials is rejected: the button is then not shown and nothing is shared. Cancelling the sheet changes nothing; a failure shows a localized inline message (never raw error text). Works for saved (offline) articles too. EN/NP `news.share.*`. Four tabs, bookmarks and the feed are unchanged.

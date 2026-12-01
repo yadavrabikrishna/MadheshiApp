@@ -56,6 +56,8 @@ export const en = {
   'news.feed.error.server':
     'The news service is not responding right now. Please try again.',
   'news.feed.retry': 'Try again',
+  'news.feed.cachedNotice':
+    'Could not refresh. Showing news saved on this device; it may be out of date.',
   'news.feed.empty.title': 'No news yet',
   'news.feed.empty.description':
     'There are no published articles to show right now. Pull down to refresh.',

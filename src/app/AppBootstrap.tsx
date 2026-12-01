@@ -16,8 +16,11 @@ import {
   createUnavailableBookmarksRepository,
   createUnavailablePreferencesRepository,
   initializeBookmarksStorage,
+  initializeNewsCacheStorage,
+  createUnavailableNewsCacheRepository,
   initializePreferencesStorage,
   type BookmarksRepository,
+  type NewsCacheRepository,
   type PreferencesRepository,
 } from '../storage';
 import { createAppStore, type AppStore } from '../store';
@@ -38,12 +41,15 @@ interface AppBootstrapProps {
   initializeStorage?: () => Promise<PreferencesRepository>;
   /** Opens bookmark storage on the same connection. Defaults to the real database. */
   initializeBookmarks?: () => Promise<BookmarksRepository>;
+  /** Opens the offline news cache on the same connection. Defaults to the real database. */
+  initializeNewsCache?: () => Promise<NewsCacheRepository>;
 }
 
 export function AppBootstrap({
   children,
   initializeStorage = initializePreferencesStorage,
   initializeBookmarks = initializeBookmarksStorage,
+  initializeNewsCache = initializeNewsCacheStorage,
 }: AppBootstrapProps) {
   const [store, setStore] = useState<AppStore | null>(null);
   const systemMode = useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -64,9 +70,16 @@ export function AppBootstrap({
       } catch (error) {
         bookmarksRepository = createUnavailableBookmarksRepository(error);
       }
+      let newsCacheRepository;
+      try {
+        newsCacheRepository = await initializeNewsCache();
+      } catch (error) {
+        newsCacheRepository = createUnavailableNewsCacheRepository(error);
+      }
       const appStore = createAppStore({
         preferencesRepository,
         bookmarksRepository,
+        newsCacheRepository,
         getSystemTheme,
       });
       // Both are loaded before anything renders, so the Calculator navigation is
@@ -86,7 +99,7 @@ export function AppBootstrap({
     return () => {
       cancelled = true;
     };
-  }, [initializeStorage, initializeBookmarks]);
+  }, [initializeStorage, initializeBookmarks, initializeNewsCache]);
 
   if (store === null) {
     const waiting = themes[systemMode];

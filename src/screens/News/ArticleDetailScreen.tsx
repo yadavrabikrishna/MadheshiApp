@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { Button, Icon, type IconName } from '../../components';
@@ -8,13 +8,16 @@ import {
   getArticleErrorKind,
   useGetArticleQuery,
 } from '../../features/news';
+import { saveCachedArticle } from '../../features/newsCache';
 import { useTranslation } from '../../i18n';
 import type { NewsStackParamList } from '../../navigation/navigation.types';
+import { useAppDispatch } from '../../store';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { fillTemplate } from '../../utils/fillTemplate';
 import { ArticleContent, ArticleImage } from './ArticleContent';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
+import { useCachedArticle } from './useCachedArticle';
 import { useSavedArticle } from './useSavedArticle';
 
 type ArticleDetailScreenProps = NativeStackScreenProps<
@@ -44,7 +47,23 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
     refetch,
   } = useGetArticleQuery(articleId, { skip: !isValidId || fromSaved });
   const saved = useSavedArticle(articleId, fromSaved && isValidId);
-  const article = fromSaved ? saved.article ?? undefined : onlineArticle;
+
+  // Each successfully fetched article is kept for offline reading; when the
+  // request fails (offline / server error, not "not found") the kept copy is shown.
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    if (onlineArticle) {
+      dispatch(saveCachedArticle(onlineArticle));
+    }
+  }, [dispatch, onlineArticle]);
+  const requestFailed = isError && !isFetching && !onlineArticle;
+  const canUseCache =
+    requestFailed && getArticleErrorKind(error) !== 'notFound' && !fromSaved;
+  const cached = useCachedArticle(articleId, canUseCache);
+
+  const article = fromSaved
+    ? saved.article ?? undefined
+    : onlineArticle ?? cached.article ?? undefined;
 
   const renderMessage = (
     iconName: IconName,
@@ -106,6 +125,9 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
   }
 
   if (!article) {
+    if (canUseCache && cached.status === 'loading') {
+      return loadingView;
+    }
     if (isError && !isFetching) {
       const kind = getArticleErrorKind(error);
       return (

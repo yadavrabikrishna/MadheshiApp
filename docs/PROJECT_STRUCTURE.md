@@ -26,6 +26,7 @@ src/
                                formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping and a dependency-free WordPress HTML -> blocks parser
+    newsCache/                 Offline news cache state + thunks (feed and opened articles)
     preferences/               Theme + language + header-shortcut (theme, language, bookmarks icon) state and persistence thunks
     calculators/               Which calculators are enabled + the active one (saved state),
                                calculatorModel.ts = pure navigation/fallback rules
@@ -102,7 +103,8 @@ src/
     Settings/                  SettingsScreen (also: Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
-                               bookmarksRepository = table `article_bookmarks`, migration 2)
+                               bookmarksRepository = table `article_bookmarks`, migration 2;
+                               newsCacheRepository = tables `news_feed_cache` + `news_article_cache`, migration 3)
   store/                     Redux store factory and typed hooks
   test-utils/                Jest helpers (real SQLite via node:sqlite, fakeClipboard, fakeWordPress = fake
                                WordPress API + fixtures, launchApp = the real app on a test database); not shipped
@@ -124,6 +126,16 @@ src/
   keeps it). It has no foreign key or trigger to any news cache, so automatic cache
   cleanup can never delete a bookmark; only `remove` does. Bookmark writes are ordered
   like preference writes. A damaged snapshot is read as "none" (and saving again repairs it).
+- **The offline news cache is separate and evictable** (migration 3). `news_feed_cache`
+  holds the last fetched feed posts in feed order (replaced in one transaction on every
+  successful fetch, at most 50); `news_article_cache` holds each article that was opened
+  (full snapshot, the 30 most recent kept). Neither table references `article_bookmarks`.
+  Cache writes are best effort and ordered; a cache read/write failure is never shown as
+  an error. `src/features/newsCache` is the Redux side (`loadCachedFeed`, `saveCachedFeed`,
+  `loadCachedArticle`, `saveCachedArticle`). `useNewsFeed` shows the cached feed while the
+  first request runs or when it fails (with a "could not refresh" notice only when the
+  request failed); Article Detail falls back to the cached article on a network/server
+  error (never on "not found"). Saved News never reads this cache.
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in
   `migrations.ts`; never edit a released migration.

@@ -119,6 +119,21 @@ export function NewsListScreen() {
     );
   }
 
+  const notice = feed.cacheNotice ? (
+    <View
+      style={styles.notice}
+      accessibilityRole="alert"
+      testID="news-cached-notice"
+    >
+      <Icon
+        name="cloud-offline-outline"
+        size={18}
+        color={theme.colors.textSecondary}
+      />
+      <Text style={styles.noticeText}>{t('news.feed.cachedNotice')}</Text>
+    </View>
+  ) : undefined;
+
   return (
     <FlatList
       testID="news-feed-list"
@@ -129,6 +144,7 @@ export function NewsListScreen() {
       data={feed.posts}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
+      ListHeaderComponent={notice}
       ListEmptyComponent={empty}
       ListFooterComponent={footer}
       refreshControl={
@@ -170,6 +186,23 @@ const createStyles = (theme: AppTheme) => ({
     textAlign: 'center' as const,
   },
   retry: { marginTop: 20, minWidth: 160 },
+  notice: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 8,
+    marginBottom: 12,
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+  },
+  noticeText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 19,
+    color: theme.colors.textSecondary,
+  },
   footer: { alignItems: 'center' as const, paddingVertical: 16, gap: 8 },
   footerText: { fontSize: 13, color: theme.colors.textSecondary },
 });

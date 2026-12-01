@@ -5,6 +5,10 @@ import {
 } from './bookmarksRepository';
 import { runMigrations } from './migrations';
 import {
+  createNewsCacheRepository,
+  type NewsCacheRepository,
+} from './newsCacheRepository';
+import {
   createPreferencesRepository,
   type PreferencesRepository,
 } from './preferencesRepository';
@@ -12,6 +16,7 @@ import {
 export interface AppStorage {
   preferences: PreferencesRepository;
   bookmarks: BookmarksRepository;
+  newsCache: NewsCacheRepository;
 }
 
 let storagePromise: Promise<AppStorage> | null = null;
@@ -29,6 +34,7 @@ export function initializeStorage(): Promise<AppStorage> {
       return {
         preferences: createPreferencesRepository(db),
         bookmarks: createBookmarksRepository(db),
+        newsCache: createNewsCacheRepository(db),
       };
     })();
     pending.catch(() => {
@@ -46,6 +52,11 @@ export async function initializePreferencesStorage(): Promise<PreferencesReposit
   return (await initializeStorage()).preferences;
 }
 
+/** The news cache repository, on the same shared connection. */
+export async function initializeNewsCacheStorage(): Promise<NewsCacheRepository> {
+  return (await initializeStorage()).newsCache;
+}
+
 /** The bookmarks repository, on the same shared connection. */
 export async function initializeBookmarksStorage(): Promise<BookmarksRepository> {
   return (await initializeStorage()).bookmarks;
@@ -55,6 +66,12 @@ export {
   BOOKMARK_SNAPSHOT_VERSION,
   createUnavailableBookmarksRepository,
 } from './bookmarksRepository';
+export {
+  createUnavailableNewsCacheRepository,
+  NEWS_ARTICLE_CACHE_LIMIT,
+  NEWS_FEED_CACHE_LIMIT,
+} from './newsCacheRepository';
+export type { NewsCacheRepository } from './newsCacheRepository';
 export type {
   BookmarkedArticle,
   BookmarksRepository,
