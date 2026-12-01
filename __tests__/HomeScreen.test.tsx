@@ -112,10 +112,9 @@ describe('layout structure', () => {
     ]);
   });
 
-  it('shows no empty headings, dummy articles or placeholder cards when there is nothing to show', async () => {
+  it('shows no empty headings, dummy articles or placeholder cards for sections with nothing to show', async () => {
     await launchApp();
     expect(screen.queryByText(en['home.sections.featuredNews'])).toBeNull();
-    expect(screen.queryByText(en['home.sections.quickTools'])).toBeNull();
     expect(screen.queryByText(en['home.sections.latestNews'])).toBeNull();
   });
 

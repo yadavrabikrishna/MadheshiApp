@@ -6,6 +6,7 @@ import { useThemedStyles, type AppTheme } from '../../theme';
 import { HomeGreeting } from './HomeGreeting';
 import { FeaturedNewsSection } from './FeaturedNewsSection';
 import { HomeSection } from './HomeSection';
+import { QuickToolsSection } from './QuickToolsSection';
 
 /** Horizontal and vertical page padding; side safe-area insets are added on top. */
 const PAGE_PADDING = 16;
@@ -38,7 +39,7 @@ export function HomeScreen() {
     >
       <HomeGreeting />
       <FeaturedNewsSection />
-      <HomeSection id="quickTools" title={t('home.sections.quickTools')} />
+      <QuickToolsSection />
       <HomeSection id="latestNews" title={t('home.sections.latestNews')} />
     </ScrollView>
   );

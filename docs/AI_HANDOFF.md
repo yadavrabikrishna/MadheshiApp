@@ -141,30 +141,30 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #104 (Featured News card on Home) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #105 (Home Quick Tools grid and shortcut navigation) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-12-01
 
 **Task**
 
-- GitHub Issue: #104. Pull Request: against `develop` (`Closes #104`).
-- Objective: one static featured article card on Home from the existing News feed, opening Article Detail.
+- GitHub Issue: #105. Pull Request: against `develop` (`Closes #105`).
+- Objective: two-column Quick Tools grid on Home (Interest, Age, Land, Saved News) that opens the matching calculator or Saved Articles through the existing state and navigation.
 
 **Repository state**
 
-- Branch: `feature/home-featured-news`, based on `develop` @ `5d15441`. Working tree clean after the commit; pushed to `origin/feature/home-featured-news`.
+- Branch: `feature/home-quick-tools`, based on `develop` @ `47d9883`. Working tree clean after the commit; pushed to `origin/feature/home-quick-tools`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #104 checkpoint in `PROJECT_STATUS.md`. In progress: none. Next: #105-#107 fill the Quick Tools and Latest News slots (children of `HomeSection`).
+- Completed and verified by Jest: see the Issue #105 checkpoint in `PROJECT_STATUS.md`. In progress: none. Next: #106-#107 (Latest News slot).
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`; results in the PR. Not run: Android device/emulator, live API.
+- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md jest.setup.js`, `npx jest --runInBand`; results in the PR. Not run: Android device/emulator.
 
 **Known problems and decisions**
 
-- Home now fetches the feed at app start (shared with the News tab). Tests: the default `fetch` fails offline-style (`jest.setup.js`); set the network state BEFORE `launchApp` when a test restarts the app. Section titles use `accessibilityRole="header"`; heading-count tests (`role` heading) are unaffected. Back from the article goes to the News list, not Home. Latest News (#107) must not repeat the featured post without deciding how to dedupe.
+- Shortcuts reuse `setActiveCalculator`; a fully disabled calculator group hides its card. Saved News Back returns to the News list (same as the Settings entry). Tests that asserted an empty Quick Tools slot were updated to the new content.
 
 **Next action**
 

@@ -81,8 +81,16 @@ src/
                                and offline cache; `selectFeaturedPost` in `features/news/featured.ts`); compact
                                loading line / error + Retry; nothing when the feed is empty; tapping opens
                                `News > ArticleDetail { articleId }` with the News list kept underneath.
-                               Order: greeting, Featured News, Quick Tools, Latest News (the last two still empty
-                               slots for later issues). A filled section shows its title with the app's
+                               QuickToolsSection = the Quick Tools slot: a two-column wrapping grid (cards 48%
+                               wide, theme tokens, Ionicons via `Icon`) of four shortcuts in the order Interest,
+                               Age, Land, Saved News (`quick-tool-<id>`). Interest/Age/Land dispatch the existing
+                               `setActiveCalculator` (keeping the open calculator when it is already in that
+                               group, else `pickCalculatorForGroup`'s default) and navigate to the Calculator tab;
+                               a group turned off in Calculator Settings hides its card. Saved News navigates to
+                               `News > SavedArticles` with `initial: false` (News list kept underneath). No new
+                               screen, tab or storage.
+                               Order: greeting, Featured News, Quick Tools, Latest News (the last is still an
+                               empty slot for a later issue). A filled section shows its title with the app's
                                `accessibilityRole="header"` (like Settings); the tests that count `heading`
                                roles (the navigation title) are unaffected
     News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
