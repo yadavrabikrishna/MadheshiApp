@@ -11,6 +11,7 @@ import { AppNavigator } from '../navigation/AppNavigator';
 import type { RootTabParamList } from '../navigation/navigation.types';
 import { runMigrations } from '../storage/migrations';
 import { createBookmarksRepository } from '../storage/bookmarksRepository';
+import { createNewsCacheRepository } from '../storage/newsCacheRepository';
 import { createPreferencesRepository } from '../storage/preferencesRepository';
 import { getNavigationTheme, themes } from '../theme';
 import {
@@ -45,6 +46,11 @@ export async function launchApp({
           const db = createTestDatabase(file);
           await runMigrations(db);
           return createBookmarksRepository(db);
+        }}
+        initializeNewsCache={async () => {
+          const db = createTestDatabase(file);
+          await runMigrations(db);
+          return createNewsCacheRepository(db);
         }}
       >
         <NavigationContainer

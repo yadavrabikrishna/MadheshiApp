@@ -8,7 +8,7 @@ export interface Migration {
 }
 
 /**
- * Append new migrations here (news cache, ...). The schema version is
+ * Append new migrations here. The schema version is
  * stored in SQLite's `PRAGMA user_version`.
  */
 export const MIGRATIONS: Migration[] = [
@@ -40,6 +40,29 @@ export const MIGRATIONS: Migration[] = [
        )`,
       `CREATE INDEX idx_article_bookmarks_saved_at
          ON article_bookmarks (saved_at DESC)`,
+    ],
+  },
+  {
+    version: 3,
+    name: 'create_news_cache',
+    // The evictable offline cache for the News feed and for articles that were
+    // opened. Separate from `article_bookmarks` (no link of any kind): trimming
+    // or clearing these tables never touches a saved article.
+    statements: [
+      `CREATE TABLE news_feed_cache (
+         post_id INTEGER PRIMARY KEY NOT NULL,
+         position INTEGER NOT NULL,
+         snapshot TEXT NOT NULL,
+         cached_at INTEGER NOT NULL
+       )`,
+      `CREATE TABLE news_article_cache (
+         article_id INTEGER PRIMARY KEY NOT NULL,
+         snapshot_version INTEGER NOT NULL,
+         snapshot TEXT NOT NULL,
+         cached_at INTEGER NOT NULL
+       )`,
+      `CREATE INDEX idx_news_article_cache_cached_at
+         ON news_article_cache (cached_at DESC)`,
     ],
   },
 ];

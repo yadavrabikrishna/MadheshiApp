@@ -1,4 +1,12 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+
+import {
+  loadCachedFeed,
+  saveCachedFeed,
+  selectCachedFeed,
+  selectCachedFeedStatus,
+} from '../newsCache';
+import { useAppDispatch, useAppSelector } from '../../store';
 
 import { getNewsErrorKind, useGetPostsInfiniteQuery } from './newsApi';
 import type { NewsErrorKind, NewsPost } from './newsTypes';
@@ -8,6 +16,13 @@ export interface NewsFeed {
   status: 'loading' | 'error' | 'empty' | 'ready';
   posts: NewsPost[];
   errorKind: NewsErrorKind;
+  /**
+   * The posts shown come from the copy saved on this device, because nothing was
+   * fetched yet this session (still loading) or the request failed.
+   */
+  isFromCache: boolean;
+  /** Cached posts are shown AND the last request failed (offline / server error). */
+  cacheNotice: boolean;
   /** A pull-to-refresh is running (not the first load, not loading more). */
   isRefreshing: boolean;
   isLoadingMore: boolean;
@@ -22,6 +37,9 @@ export interface NewsFeed {
 
 /** The News feed state for the UI, on top of the RTK Query infinite query. */
 export function useNewsFeed(): NewsFeed {
+  const dispatch = useAppDispatch();
+  const cachedPosts = useAppSelector(selectCachedFeed);
+  const cacheStatus = useAppSelector(selectCachedFeedStatus);
   const query = useGetPostsInfiniteQuery();
   const {
     data,
@@ -49,12 +67,31 @@ export function useNewsFeed(): NewsFeed {
     return unique;
   }, [data]);
 
+  // Read what was last stored on this device (once per app run).
+  useEffect(() => {
+    dispatch(loadCachedFeed());
+  }, [dispatch]);
+
+  // Every successful fetch refreshes the stored copy (best effort).
+  useEffect(() => {
+    if (posts.length > 0) {
+      dispatch(saveCachedFeed(posts));
+    }
+  }, [dispatch, posts]);
+
   const hasData = data !== undefined;
+  const isFromCache = !hasData && cachedPosts.length > 0;
+  const requestFailed = isError && !isFetching;
   let status: NewsFeed['status'];
-  if (!hasData) {
-    status = isError && !isFetching ? 'error' : 'loading';
-  } else {
+  if (hasData) {
     status = posts.length === 0 ? 'empty' : 'ready';
+  } else if (isFromCache) {
+    status = 'ready';
+  } else if (requestFailed && cacheStatus === 'ready') {
+    status = 'error';
+  } else {
+    // First request running, or it failed while the stored copy is still being read.
+    status = 'loading';
   }
 
   const refresh = useCallback(() => {
@@ -62,27 +99,29 @@ export function useNewsFeed(): NewsFeed {
   }, [refetch]);
 
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetching && !isError) {
+    if (hasData && hasNextPage && !isFetching && !isError) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetching, isError, fetchNextPage]);
+  }, [hasData, hasNextPage, isFetching, isError, fetchNextPage]);
 
   const retry = useCallback(() => {
-    if (hasData) {
+    if (hasData && !isFromCache) {
       fetchNextPage();
     } else {
       refetch();
     }
-  }, [hasData, fetchNextPage, refetch]);
+  }, [hasData, isFromCache, fetchNextPage, refetch]);
 
   return {
     status,
-    posts,
+    posts: isFromCache ? cachedPosts : posts,
     errorKind: getNewsErrorKind(error),
-    isRefreshing: hasData && isFetching && !isFetchingNextPage,
+    isFromCache,
+    cacheNotice: isFromCache && requestFailed,
+    isRefreshing: (hasData || isFromCache) && isFetching && !isFetchingNextPage,
     isLoadingMore: isFetchingNextPage,
-    hasMore: hasNextPage,
-    loadMoreFailed: hasData && isError && !isFetching,
+    hasMore: isFromCache ? false : hasNextPage,
+    loadMoreFailed: hasData && requestFailed,
     refresh,
     loadMore,
     retry,

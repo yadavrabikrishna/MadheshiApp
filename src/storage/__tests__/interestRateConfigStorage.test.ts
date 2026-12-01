@@ -64,6 +64,7 @@ describe('interest rate configuration storage (real SQLite)', () => {
     expect(MIGRATIONS.map(migration => migration.name)).toEqual([
       'create_preferences',
       'create_article_bookmarks',
+      'create_news_cache',
     ]);
   });
 

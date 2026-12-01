@@ -141,30 +141,30 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #94 (native article sharing) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #100 (offline News feed cache) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 
 **Task**
 
-- GitHub Issue: #94. Pull Request: against `develop` (`Closes #94`).
-- Objective: Share action on Article Detail using React Native `Share` with the canonical article URL and title.
+- GitHub Issue: #100. Pull Request: against `develop` (`Closes #100`).
+- Objective: show previously fetched feed articles when offline / the request fails, reusing the SQLite architecture; bookmarks stay independent.
 
 **Repository state**
 
-- Branch: `feature/article-share`, based on `develop` @ `60f5656`. Working tree clean after the commit; pushed to `origin/feature/article-share`.
+- Branch: `fix/news-offline-cache`, based on `develop` @ `8d75d06`. Working tree clean after the commit; pushed to `origin/fix/news-offline-cache`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #94 checkpoint in `PROJECT_STATUS.md`. In progress: none.
+- Completed and verified by Jest: see the Issue #100 checkpoint in `PROJECT_STATUS.md`. In progress: none.
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`; results in the PR. Not run: real Android share sheet.
+- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md`, `npx jest --runInBand`; results in the PR. Not run: device / real nitro-sqlite / live API.
 
 **Known problems and decisions**
 
-- Blockers: none. Decisions: canonical URL = WordPress `link`, validated (http(s), host, no credentials); Share hidden when invalid; Android message carries the URL. Test note: do not override `Platform.OS` in app tests (it breaks the tab labels); unit-test the Android payload instead.
+- No news cache existed, so migration 3 adds `news_feed_cache` + `news_article_cache` (separate from `article_bookmarks`, no FK/trigger). Cache is best effort: failures never surface. Fallback to a cached article is skipped for 404/403 (not found). Do not run `prettier --write docs` (it reformats generated `docs/notion`).
 
 **Next action**
 
