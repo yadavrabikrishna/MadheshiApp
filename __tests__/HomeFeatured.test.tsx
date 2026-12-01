@@ -88,7 +88,7 @@ describe('data selection and rendering', () => {
     );
     expect(screen.getByText('Nov 25, 2026')).toBeOnTheScreen();
     // Only one card, and it is the newest post, not the older one.
-    expect(screen.queryByText('Older headline')).toBeNull();
+    expect(within(slot()).queryByText('Older headline')).toBeNull();
     expect(screen.getAllByTestId('news-card-image')).toHaveLength(1);
   });
 
@@ -127,11 +127,16 @@ describe('data selection and rendering', () => {
     expect(screen.queryByTestId('news-card-category')).toBeNull();
   });
 
-  it('is a static card with no excerpt and no other news cards (not the Latest News list)', async () => {
+  it('is a static card with no excerpt (the Latest News slot holds only compact previews)', async () => {
     await launchApp();
     await featuredCard();
     expect(screen.queryByText('Test summary 30')).toBeNull();
-    expect(screen.queryByTestId('home-section-latestNews')).toBeEmptyElement();
+    // Latest News (Issue #106) shows compact previews, not featured-size cards.
+    expect(
+      within(screen.getByTestId('home-section-latestNews')).queryByTestId(
+        'news-card-image',
+      ),
+    ).toBeNull();
     // Quick Tools (Issue #105) holds only its four shortcuts, never news cards.
     expect(
       screen.getAllByTestId(/^quick-tool-/).map(node => node.props.testID),
@@ -156,7 +161,7 @@ describe('language and theme', () => {
     );
     // Interface text and the date are localized...
     expect(screen.getByText('विशेष समाचार')).toBeOnTheScreen();
-    expect(screen.getByText(/२०२६/)).toBeOnTheScreen();
+    expect(within(slot()).getByText(/२०२६/)).toBeOnTheScreen();
     // ...and the title is unchanged after switching back, too.
     await user.press(
       screen.getByRole('button', { name: /^(Change language|भाषा)/ }),

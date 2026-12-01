@@ -14,6 +14,11 @@ interface NewsCardProps {
    * and no excerpt. Image, fallback, date and accessibility are the same.
    */
   featured?: boolean;
+  /**
+   * The Home "latest" preview row: a small thumbnail beside the first category,
+   * title and date; no excerpt. Same image fallback, date and accessibility.
+   */
+  compact?: boolean;
 }
 
 /**
@@ -21,7 +26,12 @@ interface NewsCardProps {
  * fails to load), title, publication date and excerpt. The WordPress title and
  * excerpt are shown exactly as published (never translated).
  */
-function NewsCardComponent({ post, onPress, featured = false }: NewsCardProps) {
+function NewsCardComponent({
+  post,
+  onPress,
+  featured = false,
+  compact = false,
+}: NewsCardProps) {
   const { t, language } = useTranslation();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
@@ -30,7 +40,9 @@ function NewsCardComponent({ post, onPress, featured = false }: NewsCardProps) {
   const title = post.title || t('news.feed.untitled');
   const date = formatPostDate(post.date, language);
   const showImage = post.imageUrl !== null && !imageFailed;
-  const category = featured ? post.categories[0] : undefined;
+  const category = featured || compact ? post.categories[0] : undefined;
+  // The compact row has its own test IDs, so it never clashes with a full card.
+  const prefix = compact ? 'news-preview' : 'news-card';
   const label = [title, category, date].filter(Boolean).join(', ');
 
   return (
@@ -39,47 +51,59 @@ function NewsCardComponent({ post, onPress, featured = false }: NewsCardProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={t('news.feed.openArticleHint')}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        compact && styles.compactCard,
+        pressed && styles.pressed,
+      ]}
+      testID={compact ? `news-preview-${post.id}` : undefined}
     >
       {showImage ? (
         <Image
-          testID="news-card-image"
+          testID={`${prefix}-image`}
           source={{ uri: post.imageUrl as string }}
-          style={styles.image}
+          style={compact ? styles.compactImage : styles.image}
           resizeMode="cover"
           onError={() => setImageFailed(true)}
           accessible={false}
         />
       ) : (
         <View
-          style={[styles.image, styles.imagePlaceholder]}
-          testID="news-card-image-placeholder"
+          style={[
+            compact ? styles.compactImage : styles.image,
+            styles.imagePlaceholder,
+          ]}
+          testID={`${prefix}-image-placeholder`}
         >
           <Icon
             name="image-outline"
-            size={40}
+            size={compact ? 24 : 40}
             color={theme.colors.textSecondary}
           />
         </View>
       )}
-      <View style={styles.body}>
+      <View style={[styles.body, compact && styles.compactBody]}>
         {category ? (
           <Text
             style={styles.category}
             numberOfLines={1}
-            testID="news-card-category"
+            testID={`${prefix}-category`}
           >
             {category}
           </Text>
         ) : null}
         <Text
-          style={[styles.title, featured && styles.featuredTitle]}
-          numberOfLines={3}
+          style={[
+            styles.title,
+            featured && styles.featuredTitle,
+            compact && styles.compactTitle,
+          ]}
+          numberOfLines={compact ? 2 : 3}
         >
           {title}
         </Text>
         {date ? <Text style={styles.date}>{date}</Text> : null}
-        {post.excerpt && !featured ? (
+        {post.excerpt && !featured && !compact ? (
           <Text style={styles.excerpt} numberOfLines={3}>
             {post.excerpt}
           </Text>
@@ -104,7 +128,11 @@ const createStyles = (theme: AppTheme) => ({
     backgroundColor: theme.colors.surface,
     overflow: 'hidden' as const,
   },
+  compactCard: { flexDirection: 'row' as const, marginBottom: 10 },
   pressed: { opacity: 0.85 },
+  compactImage: { width: 96, aspectRatio: 4 / 3 },
+  compactBody: { flex: 1, padding: 10, justifyContent: 'center' as const },
+  compactTitle: { fontSize: 15, lineHeight: 21 },
   image: { width: '100%' as const, aspectRatio: 16 / 9 },
   imagePlaceholder: {
     alignItems: 'center' as const,

@@ -8,6 +8,8 @@ interface HomeSectionProps {
   id: string;
   /** The section heading, shown only when the section has content. */
   title: string;
+  /** An optional action beside the heading (e.g. See All), shown with the content. */
+  action?: ReactNode;
   /** The module for this slot. Until it exists, the slot renders nothing visible. */
   children?: ReactNode;
 }
@@ -18,7 +20,7 @@ interface HomeSectionProps {
  * spacing and order are already set here. An empty slot takes no space, so Home
  * never shows an empty heading or invented placeholder content.
  */
-export function HomeSection({ id, title, children }: HomeSectionProps) {
+export function HomeSection({ id, title, action, children }: HomeSectionProps) {
   const styles = useThemedStyles(createStyles);
   const hasContent = children !== undefined && children !== null;
 
@@ -29,9 +31,12 @@ export function HomeSection({ id, title, children }: HomeSectionProps) {
     >
       {hasContent ? (
         <>
-          <Text style={styles.title} accessibilityRole="header">
-            {title}
-          </Text>
+          <View style={styles.heading}>
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
+            {action}
+          </View>
           {children}
         </>
       ) : null}
@@ -41,8 +46,14 @@ export function HomeSection({ id, title, children }: HomeSectionProps) {
 
 const createStyles = (theme: AppTheme) => ({
   section: { marginTop: 24 },
-  title: {
+  heading: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     marginBottom: 12,
+  },
+  title: {
+    flexShrink: 1,
     fontSize: 18,
     lineHeight: 26,
     fontWeight: '700' as const,

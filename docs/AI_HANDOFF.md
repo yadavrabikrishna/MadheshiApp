@@ -141,22 +141,22 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #105 (Home Quick Tools grid and shortcut navigation) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #106 (Latest News preview on Home) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-12-01
 
 **Task**
 
-- GitHub Issue: #105. Pull Request: against `develop` (`Closes #105`).
-- Objective: two-column Quick Tools grid on Home (Interest, Age, Land, Saved News) that opens the matching calculator or Saved Articles through the existing state and navigation.
+- GitHub Issue: #106. Pull Request: against `develop` (`Closes #106`).
+- Objective: compact Latest News preview (up to 5, excluding the featured post) on Home, with article and See All navigation.
 
 **Repository state**
 
-- Branch: `feature/home-quick-tools`, based on `develop` @ `47d9883`. Working tree clean after the commit; pushed to `origin/feature/home-quick-tools`.
+- Branch: `feature/home-latest-news`, based on `develop` @ `9727830`. Working tree clean after the commit; pushed to `origin/feature/home-latest-news`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #105 checkpoint in `PROJECT_STATUS.md`. In progress: none. Next: #106-#107 (Latest News slot).
+- Completed and verified by Jest: see the Issue #106 checkpoint in `PROJECT_STATUS.md`. In progress: none. Next: #107 (remaining Home states).
 
 **Validation**
 
@@ -164,7 +164,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
-- Shortcuts reuse `setActiveCalculator`; a fully disabled calculator group hides its card. Saved News Back returns to the News list (same as the Settings entry). Tests that asserted an empty Quick Tools slot were updated to the new content.
+- Latest uses the same feed as Featured (first page only); it shows nothing while loading/failed because the Featured slot already shows those states. See All goes to the News tab's list; Back from an article returns to the News list, not Home.
 
 **Next action**
 

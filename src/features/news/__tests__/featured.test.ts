@@ -1,4 +1,8 @@
-import { selectFeaturedPost } from '../featured';
+import {
+  HOME_LATEST_NEWS_LIMIT,
+  selectFeaturedPost,
+  selectLatestPosts,
+} from '../featured';
 import type { NewsPost } from '../newsTypes';
 
 const post = (id: number, overrides: Partial<NewsPost> = {}): NewsPost => ({
@@ -46,5 +50,39 @@ describe('selectFeaturedPost', () => {
     const copy = [...posts];
     expect(selectFeaturedPost(posts)?.title).toBe('मधेश');
     expect(posts).toEqual(copy);
+  });
+});
+
+describe('selectLatestPosts', () => {
+  const feed = [10, 9, 8, 7, 6, 5, 4].map(id => post(id));
+
+  it('takes the posts after the featured one, newest first, at most five', () => {
+    const featured = selectFeaturedPost(feed);
+    expect(selectLatestPosts(feed, featured).map(p => p.id)).toEqual([
+      9, 8, 7, 6, 5,
+    ]);
+    expect(HOME_LATEST_NEWS_LIMIT).toBe(5);
+  });
+
+  it('never includes the featured post, even when its ID repeats later in the feed', () => {
+    const posts = [post(3), post(2), post(3), post(1)];
+    expect(
+      selectLatestPosts(posts, selectFeaturedPost(posts)).map(p => p.id),
+    ).toEqual([2, 1]);
+  });
+
+  it('skips unsuitable posts and duplicate IDs, and honours a smaller limit', () => {
+    const posts = [post(5), post(0), post(4, { title: ' ' }), post(3), post(3)];
+    expect(
+      selectLatestPosts(posts, selectFeaturedPost(posts), 3).map(p => p.id),
+    ).toEqual([3]);
+    expect(
+      selectLatestPosts(feed, selectFeaturedPost(feed), 2).map(p => p.id),
+    ).toEqual([9, 8]);
+  });
+
+  it('is empty when there is only the featured post or no posts', () => {
+    expect(selectLatestPosts([post(1)], post(1))).toEqual([]);
+    expect(selectLatestPosts([], null)).toEqual([]);
   });
 });

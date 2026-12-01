@@ -89,8 +89,15 @@ src/
                                a group turned off in Calculator Settings hides its card. Saved News navigates to
                                `News > SavedArticles` with `initial: false` (News list kept underneath). No new
                                screen, tab or storage.
-                               Order: greeting, Featured News, Quick Tools, Latest News (the last is still an
-                               empty slot for a later issue). A filled section shows its title with the app's
+                               LatestNewsSection = the Latest News slot: up to 5 compact `NewsCard compact` rows
+                               (thumbnail or placeholder, first category, title, date; no excerpt) from the SAME
+                               `useNewsFeed` data as Featured News and the News tab (one request, same offline
+                               cache), chosen by `selectLatestPosts` (suitable posts after the featured one, no
+                               repeated ID, so the featured post is never listed twice). A row opens
+                               `News > ArticleDetail { articleId }` (`initial: false`); See All (`HomeSection`
+                               `action`) opens `News > NewsList`. It adds no loading/error text (the Featured slot
+                               carries those) and stays empty, with no heading, until it has posts.
+                               Order: greeting, Featured News, Quick Tools, Latest News. A filled section shows its title with the app's
                                `accessibilityRole="header"` (like Settings); the tests that count `heading`
                                roles (the navigation title) are unaffected
     News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,

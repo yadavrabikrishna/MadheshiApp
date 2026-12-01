@@ -12,7 +12,11 @@ export {
   shareArticle,
   type ShareOutcome,
 } from './shareArticle';
-export { selectFeaturedPost } from './featured';
+export {
+  HOME_LATEST_NEWS_LIMIT,
+  selectFeaturedPost,
+  selectLatestPosts,
+} from './featured';
 export { formatPostDate } from './formatPostDate';
 export {
   NEWS_PAGE_SIZE,
