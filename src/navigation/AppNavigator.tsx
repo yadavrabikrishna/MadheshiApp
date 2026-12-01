@@ -30,7 +30,10 @@ function createTabIcon(filled: IconName, outline: IconName) {
 
 const TABS: {
   name: keyof RootTabParamList;
+  /** The bottom-tab label (and accessibility name). */
   labelKey: TranslationKey;
+  /** The top header title when it differs from the tab label (Home shows the app name). */
+  headerTitleKey?: TranslationKey;
   component: () => React.JSX.Element;
   /** Extra tab options (the News tab hides its header: its stack draws them). */
   options?: { headerShown: boolean };
@@ -39,6 +42,7 @@ const TABS: {
   {
     name: 'Home',
     labelKey: 'tabs.home',
+    headerTitleKey: 'screens.home.headerTitle',
     component: HomeScreen,
     icon: createTabIcon('home', 'home-outline'),
   },
@@ -92,7 +96,7 @@ function TabNavigator() {
           name={tab.name}
           component={tab.component}
           options={{
-            title: t(tab.labelKey),
+            title: t(tab.headerTitleKey ?? tab.labelKey),
             tabBarLabel: t(tab.labelKey),
             tabBarIcon: tab.icon,
             ...tab.options,

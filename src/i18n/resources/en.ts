@@ -5,6 +5,7 @@ export const en = {
   'tabs.calculator': 'Calculator',
   'tabs.settings': 'Settings',
 
+  'screens.home.headerTitle': 'Madheshi',
   'screens.home.description':
     'Your Madheshi App home screen will be implemented in a later task.',
   'news.list.title': 'News',

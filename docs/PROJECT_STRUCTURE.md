@@ -65,7 +65,9 @@ src/
   i18n/                      Centralized translations (en, np) and useTranslation
     resources/                 en.ts defines the keys; np.ts must match
   navigation/                React Navigation setup and route types
-                               AppNavigator = root stack + bottom tabs; headerOptions.ts = the ONE shared
+                               AppNavigator = root stack + bottom tabs (each tab has a label key for the tab
+                               bar; Home also has `headerTitleKey` = the app name "Madheshi" / "मधेशी" for its
+                               top header only); headerOptions.ts = the ONE shared
                                header options (theme + language actions); NewsNavigator = the nested News
                                stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
                                whose own tab header is hidden so the stack draws the single header

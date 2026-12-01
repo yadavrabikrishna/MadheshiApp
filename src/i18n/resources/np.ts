@@ -7,6 +7,7 @@ export const np: Translations = {
   'tabs.calculator': 'क्यालकुलेटर',
   'tabs.settings': 'सेटिङ',
 
+  'screens.home.headerTitle': 'मधेशी',
   'screens.home.description':
     'तपाईंको मधेशी एपको गृहपृष्ठ पछिको कार्यमा तयार गरिनेछ।',
   'news.list.title': 'समाचार',
