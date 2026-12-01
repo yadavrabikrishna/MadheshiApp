@@ -11,6 +11,10 @@ export const en = {
   'home.sections.featuredNews': 'Featured News',
   'home.sections.quickTools': 'Quick Tools',
   'home.sections.latestNews': 'Latest News',
+  'home.quickTools.interest': 'Interest Calculator',
+  'home.quickTools.age': 'Age Calculator',
+  'home.quickTools.land': 'Land Calculator',
+  'home.quickTools.saved': 'Saved News',
   'news.list.title': 'News',
   'news.article.title': 'Article',
 

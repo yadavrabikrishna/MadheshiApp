@@ -132,7 +132,15 @@ describe('data selection and rendering', () => {
     await featuredCard();
     expect(screen.queryByText('Test summary 30')).toBeNull();
     expect(screen.queryByTestId('home-section-latestNews')).toBeEmptyElement();
-    expect(screen.queryByTestId('home-section-quickTools')).toBeEmptyElement();
+    // Quick Tools (Issue #105) holds only its four shortcuts, never news cards.
+    expect(
+      screen.getAllByTestId(/^quick-tool-/).map(node => node.props.testID),
+    ).toEqual([
+      'quick-tool-interest',
+      'quick-tool-age',
+      'quick-tool-land',
+      'quick-tool-saved',
+    ]);
   });
 });
 
