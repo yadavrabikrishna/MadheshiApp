@@ -4,6 +4,7 @@ export {
   setBookmarksShortcutVisible,
   setLanguage,
   setLanguageShortcutVisible,
+  setStartupScreen,
   setTheme,
   setThemeShortcutVisible,
   type PreferencesState,
@@ -17,5 +18,6 @@ export {
   selectShowBookmarksShortcut,
   selectShowLanguageShortcut,
   selectShowThemeShortcut,
+  selectStartupScreen,
   selectThemeMode,
 } from './preferencesSelectors';

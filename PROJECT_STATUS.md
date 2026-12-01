@@ -107,6 +107,14 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #114: Startup screen setting, 2026-12-01 (branch `feature/settings-startup-screen` from `develop` @ `1afa34f`, which includes #113; committed and pushed; PR to `develop` opened, not merged)
+
+- Completed: Settings has a "Startup screen" selector (exactly Home, News, Calculator; EN "Startup screen" / NP "सुरुवाती स्क्रिन" plus a short description, option labels reuse the tab labels). The choice is a new `startupScreen` row in the existing `preferences` table via `preferencesRepository` → Redux (`setStartupScreen`, applied at once, failed save reported through the existing "not saved" warning). `hydratePreferences` loads it before the UI renders; missing, invalid (e.g. `Settings`, nested screen names, garbage) or unreadable values fall back to Home, so installations without a saved preference keep opening Home. `TabNavigator` takes it as `initialRouteName` read once at first mount, so it applies on cold start only; tab switching, changing the setting while running and returning to the app never move the tab. Four bottom tabs unchanged. No new dependency, storage, migration or screen.
+- Files created: `__tests__/StartupScreen.test.tsx`. Modified: `src/types/preferences.ts`, `src/storage/{preferencesRepository,index}.ts`, `src/features/preferences/{preferencesSlice,preferencesSelectors,index}.ts`, `src/navigation/AppNavigator.tsx`, `src/screens/Settings/SettingsScreen.tsx`, `src/i18n/resources/{en,np}.ts`, repository fakes in `__tests__/App.test.tsx` and three feature tests, `src/storage/__tests__/storage.test.ts`, `src/features/preferences/__tests__/preferences.test.ts`, docs.
+- Checks run: see the PR description / `docs/AI_HANDOFF.md`.
+- NOT verified: Android device / emulator; a real process kill and relaunch (Jest simulates a cold start by unmounting and relaunching the app on the same SQLite database).
+- Next action: owner review of the PR.
+
 ### Checkpoint — Issue #107: Home news loading, empty and offline states, 2026-12-01 (branch `feature/home-news-states` from `develop` @ `cd9821e`, which includes #112; committed and pushed; PR to `develop` opened, not merged)
 
 - Reviewed first: Featured already showed saved articles from the existing cache and an error + Retry, but had a text-only loading line, no "saved copy" notice on Home, and showed nothing for an empty feed. Those working parts were kept.

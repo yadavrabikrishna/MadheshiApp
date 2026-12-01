@@ -141,22 +141,22 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #107 (Home news loading/empty/offline states) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #114 (Startup screen setting) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
 
 **Last updated:** 2026-12-01
 
 **Task**
 
-- GitHub Issue: #107. Pull Request: against `develop` (`Closes #107`).
-- Objective: reliable Home news states (skeleton, saved-copy notice, error/empty with Retry) on the existing feed and cache.
+- GitHub Issue: #114. Pull Request: against `develop` (`Closes #114`).
+- Objective: user-selectable startup tab (Home, News, Calculator) persisted through Redux + SQLite preferences, applied on cold start only.
 
 **Repository state**
 
-- Branch: `feature/home-news-states`, based on `develop` @ `cd9821e`. Working tree clean after the commit; pushed to `origin/feature/home-news-states`.
+- Branch: `feature/settings-startup-screen`, based on `develop` @ `1afa34f`. Working tree clean after the commit; pushed to `origin/feature/settings-startup-screen`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #107 checkpoint in `PROJECT_STATUS.md`. In progress: none. This completes the Home issues #103-#107.
+- Completed and verified by Jest: see the Issue #114 checkpoint in `PROJECT_STATUS.md`. In progress: none.
 
 **Validation**
 
@@ -164,7 +164,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
-- Status UI lives only in `FeaturedNewsSection`; Latest News must not add its own states. The saved-copy notice appears above the featured card (Quick Tools sit between it and the previews). A saved copy is shown without notice while the first request is still running (same as the News list).
+- The value is read once at navigator mount (`useRef`), which is what limits it to cold start; do not replace it with a live selector. Any new `PreferencesRepository` fake must include `saveStartupScreen` and `startupScreen` in `load()`. Back-button behaviour of the tab navigator is unchanged (not tied to the startup tab).
 
 **Next action**
 

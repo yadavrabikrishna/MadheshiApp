@@ -348,6 +348,8 @@ export const np: Translations = {
   'settings.theme.light': 'उज्यालो',
   'settings.theme.dark': 'अँध्यारो',
   'settings.language': 'भाषा',
+  'settings.startupScreen': 'सुरुवाती स्क्रिन',
+  'settings.startupScreen.description': 'एप सुरु गर्दा पहिले खुल्ने ट्याब।',
   'settings.headerShortcuts': 'हेडर सर्टकट',
   'settings.showThemeShortcut': 'हेडरमा थिम बटन देखाउनुहोस्',
   'settings.showLanguageShortcut': 'हेडरमा भाषा बटन देखाउनुहोस्',

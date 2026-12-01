@@ -16,10 +16,12 @@ import {
   selectShowBookmarksShortcut,
   selectShowLanguageShortcut,
   selectShowThemeShortcut,
+  selectStartupScreen,
   selectThemeMode,
   setBookmarksShortcutVisible,
   setLanguage,
   setLanguageShortcutVisible,
+  setStartupScreen,
   setTheme,
   setThemeShortcutVisible,
 } from '..';
@@ -30,6 +32,7 @@ const NOTHING_SAVED = {
   showThemeShortcut: null,
   showLanguageShortcut: null,
   showBookmarksShortcut: null,
+  startupScreen: null,
 };
 
 function fakeRepository(
@@ -42,6 +45,7 @@ function fakeRepository(
     saveShowThemeShortcut: jest.fn().mockResolvedValue(undefined),
     saveShowLanguageShortcut: jest.fn().mockResolvedValue(undefined),
     saveShowBookmarksShortcut: jest.fn().mockResolvedValue(undefined),
+    saveStartupScreen: jest.fn().mockResolvedValue(undefined),
     loadCalculators: jest
       .fn()
       .mockResolvedValue({ enabled: null, active: null }),
@@ -421,5 +425,51 @@ describe('bookmarks header icon setting', () => {
     await store.dispatch(setBookmarksShortcutVisible(false));
     expect(selectShowBookmarksShortcut(store.getState())).toBe(false);
     expect(selectHasUnsavedPreferences(store.getState())).toBe(true);
+  });
+});
+
+describe('startup screen preference', () => {
+  it('defaults to Home when nothing is saved', async () => {
+    const store = setup(fakeRepository());
+    await store.dispatch(hydratePreferences());
+    expect(selectStartupScreen(store.getState())).toBe('Home');
+  });
+
+  it('restores the saved screen', async () => {
+    const store = setup(
+      fakeRepository({
+        load: jest
+          .fn()
+          .mockResolvedValue({ ...NOTHING_SAVED, startupScreen: 'News' }),
+      }),
+    );
+    await store.dispatch(hydratePreferences());
+    expect(selectStartupScreen(store.getState())).toBe('News');
+  });
+
+  it('falls back to Home when saved preferences cannot be read', async () => {
+    const store = setup(
+      fakeRepository({ load: jest.fn().mockRejectedValue(new Error('nope')) }),
+    );
+    await store.dispatch(hydratePreferences());
+    expect(selectStartupScreen(store.getState())).toBe('Home');
+  });
+
+  it('applies a choice at once, saves it, and reports a failed save', async () => {
+    const saveStartupScreen = jest.fn().mockResolvedValue(undefined);
+    const store = setup(fakeRepository({ saveStartupScreen }));
+    await store.dispatch(setStartupScreen('Calculator'));
+    expect(selectStartupScreen(store.getState())).toBe('Calculator');
+    expect(saveStartupScreen).toHaveBeenCalledWith('Calculator');
+    expect(selectHasUnsavedPreferences(store.getState())).toBe(false);
+
+    const failing = setup(
+      fakeRepository({
+        saveStartupScreen: jest.fn().mockRejectedValue(new Error('disk full')),
+      }),
+    );
+    await failing.dispatch(setStartupScreen('News'));
+    expect(selectStartupScreen(failing.getState())).toBe('News');
+    expect(selectHasUnsavedPreferences(failing.getState())).toBe(true);
   });
 });
