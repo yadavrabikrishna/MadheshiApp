@@ -363,6 +363,53 @@ export const en = {
   'settings.support.privacy': 'Privacy Policy',
   'settings.support.privacy.description': 'How the app handles your data',
   'settings.support.comingSoon': 'Coming soon',
+  'about.title': 'About Madheshi',
+  'about.links.title': 'Website & social',
+  'about.links.hint': 'Opening a link needs an internet connection.',
+  'about.links.openHint': 'Opens in the app or your browser',
+  'about.link.copied':
+    'This link could not be opened here. It was copied, so you can paste it into a browser.',
+  'about.link.failed': 'This link could not be opened. Please try again later.',
+  'about.site.title': 'About Madheshi.com',
+  'about.site.p1':
+    'Madheshi is a digital news portal focused on news and information about Nepal and Nepali society. It publishes news, information and current-affairs content.',
+  'about.site.p2':
+    'Its purpose is to make useful, relevant and timely information easy to reach, in clear and simple language, across subjects such as the country and society, politics, the economy, education, health, technology, sports, entertainment and other current affairs.',
+  'about.site.p3':
+    'Material is prepared and edited using publicly available sources and information, along with submissions the portal receives. How an item is presented and edited depends on its nature and source.',
+  'about.site.p4':
+    'Reliability and accuracy are priorities. When a factual error is found, it is reviewed and corrected or updated where supporting information is available.',
+  'about.commitments.title': 'Our Commitments',
+  'about.commitments.1': 'Publish factual and relevant content.',
+  'about.commitments.2': 'Make sources and context clear where appropriate.',
+  'about.commitments.3': 'Correct factual errors.',
+  'about.commitments.4': 'Present information clearly.',
+  'about.commitments.5': 'Give priority to matters of public interest.',
+  'about.app.title': 'About the Madheshi app',
+  'about.app.intro':
+    'The Madheshi app brings news from Madheshi.com and a set of practical calculators together in one place. The calculators work entirely on your device and need no internet connection.',
+  'about.app.news.title': 'News',
+  'about.app.news.body':
+    'Browse the latest news from Madheshi.com, open and read articles, and share an article using its Madheshi.com link. You can save articles to read later. Recently loaded news and the articles you save stay on your device, so you can still read them without a connection.',
+  'about.app.interest.title': 'Interest Calculator',
+  'about.app.interest.body':
+    'Calculate Simple Interest or Compound Interest from the principal, the rate and the time period. Enter the rate as a percentage or as rupees per amount (per 100, per 1,000 or a custom amount), and choose in Calculator Settings whether it is yearly, half-yearly, quarterly, monthly, weekly or daily. Give the period as a start and end date, or directly in years, months and days.',
+  'about.app.interest.simple':
+    'Simple Interest is always calculated on the original principal: unpaid interest is never added to it.',
+  'about.app.interest.compound':
+    'Compound Interest adds (capitalizes) the interest to the balance after every completed rate period. The time left after the last completed period earns simple interest on the current balance and is not capitalized until its period is complete.',
+  'about.app.interest.time':
+    'Time is counted in a simplified way: every month is 30 days and every year is 12 months (360 days).',
+  'about.app.age.title': 'Age Calculator',
+  'about.app.age.body':
+    'Find the time between two dates in years, months and days, using either AD (Gregorian) or BS (Bikram Sambat) dates. The result is approximate: it is calculated in a simplified way, counting every month as 30 days and every year as 12 months, not by the real calendar.',
+  'about.app.land.title': 'Land Calculator',
+  'about.app.land.body':
+    'Convert land area between units. Terai units are Bigha, Kattha and Dhur; Hill / Mountain units are Ropani, Aana, Paisa and Daam. Enter one unit, or several together as a mixed-unit area (for example Bigha, Kattha and Dhur). The result also shows the area in other units such as square feet, square metres, hectares and acres.',
+  'about.app.basic':
+    'A simple Basic Calculator can also be turned on in Calculator Settings.',
+  'about.info.title': 'App information',
+  'about.info.version': 'Version',
   'settings.saveError':
     'This setting could not be saved on this device. It may reset when you close the app.',
   'settings.loadError':

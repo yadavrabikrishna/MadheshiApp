@@ -19,3 +19,4 @@ export {
   type MaskSelection,
   type MaskedEdit,
 } from './maskedInput';
+export { getAppVersion } from './appVersion';

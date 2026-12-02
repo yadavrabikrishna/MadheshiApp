@@ -86,28 +86,37 @@ describe('rendering', () => {
     );
   });
 
-  it('marks each entry as unavailable ("Coming soon") until its destination exists', async () => {
+  it('opens About Madheshi, and marks Help & FAQ and Privacy Policy "Coming soon" until they exist', async () => {
     await openSettings();
-    IDS.forEach(id => {
+    expect(entry('about').props.accessibilityState).toMatchObject({
+      disabled: false,
+    });
+    (['help', 'privacy'] as const).forEach(id =>
       expect(entry(id).props.accessibilityState).toMatchObject({
         disabled: true,
-      });
-    });
+      }),
+    );
     expect(
       within(group()).getAllByText(en['settings.support.comingSoon']),
-    ).toHaveLength(3);
+    ).toHaveLength(2);
   });
 });
 
 describe('navigation safety', () => {
-  it('pressing an entry neither navigates nor opens a link', async () => {
+  it('pressing an unavailable entry neither navigates nor opens a link', async () => {
     const openURL = jest.spyOn(Linking, 'openURL');
     const { user, navigationRef } = await openSettings();
-    for (const id of IDS) {
+    for (const id of ['help', 'privacy'] as const) {
       await user.press(entry(id));
     }
     expect(openURL).not.toHaveBeenCalled();
     expect(navigationRef.getCurrentRoute()?.name).toBe('Settings');
+  });
+
+  it('opens the About Madheshi screen from its entry', async () => {
+    const { user, navigationRef } = await openSettings();
+    await user.press(entry('about'));
+    expect(navigationRef.getCurrentRoute()?.name).toBe('About');
   });
 
   it('leaves the Saved News entry working', async () => {
@@ -144,7 +153,7 @@ describe('localization and theme', () => {
     );
     expect(
       within(group()).getAllByText(np['settings.support.comingSoon']),
-    ).toHaveLength(3);
+    ).toHaveLength(2);
     expect(within(group()).queryByText(EN[0])).toBeNull();
   });
 

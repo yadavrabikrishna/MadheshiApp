@@ -141,34 +141,36 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #116 (Settings About & Support group) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and a decision on the missing destinations
+**Handoff status:** Issue #117 (bilingual About Madheshi screen) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and decisions on Telegram/Viber icons and the version source
 
 **Last updated:** 2026-12-02
 
 **Task**
 
-- GitHub Issue: #116. Pull Request: against `develop` (`Closes #116`).
-- Objective: About & Support group in Settings (About Madheshi, Help & FAQ, Privacy Policy) without placeholder screens or broken routes.
+- GitHub Issue: #117. Pull Request: against `develop` (`Closes #117`).
+- Objective: About Madheshi screen (seven links, website description and commitments, app features, version) in English and Nepali, opened from Settings.
 
 **Repository state**
 
-- Branch: `feature/settings-about-support`, based on `develop` @ `04ca383`. Working tree clean after the commit; pushed to `origin/feature/settings-about-support`.
+- Branch: `feature/about-madheshi-screen`, based on `develop` @ `69b8504`. Working tree clean after the commit; pushed to `origin/feature/about-madheshi-screen`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #116 checkpoint in `PROJECT_STATUS.md`. In progress: none.
+- Completed and verified by Jest: see the Issue #117 checkpoint in `PROJECT_STATUS.md`. In progress: none.
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md jest.setup.js`, `npx jest --runInBand`; results in the PR. Not run: Android device/emulator.
+- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md jest.setup.js`, `npx jest --runInBand`; results in the PR. Not run: Android device/emulator, real app/browser link opening.
 
 **Known problems and decisions**
 
-- The three entries are disabled "Coming soon" rows because no destination exists (no screens, no official Privacy Policy URL). To enable one, add its opener in `useOpeners` (`AboutSupportSection.tsx`) with the new route or the owner-approved URL; the row then becomes pressable with a chevron. No "Check for Updates"/"App" section exists in Settings, so none was moved. Nepali labels are unreviewed.
+- Social platform labels are fixed English strings in `ABOUT_LINKS.label` (not in i18n; they must not change with the app language).
+- Social icons use official brand colors (`brandColor` in `src/features/about/links.ts`; TikTok white on dark; Instagram solid pink instead of its gradient).
+- Telegram/Viber use stand-in Ionicons glyphs (no brand icon in the installed set; no logos drawn by me, no new dependency). Version is read from `package.json` (`0.0.1`) while Android `versionName` is `"1.0"`. Nepali copy is unreviewed. `about.*` copy must stay limited to implemented features (re-check it when News categories/search or other features land). Help & FAQ and Privacy Policy rows remain disabled "Coming soon".
 
 **Next action**
 
-- Owner decision/review; then implement About Madheshi (with Website and Facebook links), Help & FAQ and Privacy Policy destinations.
+- Owner review; supply official Telegram/Viber artwork if wanted; decide the authoritative version source; then implement Help & FAQ and Privacy Policy.
 
 ## Handoff quality checklist
 
