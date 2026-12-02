@@ -107,6 +107,16 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #116: Settings About & Support group, 2026-12-02 (branch `feature/settings-about-support` from `develop` @ `04ca383`, which includes #115; committed and pushed; PR to `develop` opened, not merged)
+
+- Completed: Settings has an "About & Support" group (EN "About & Support" / NP "परिचय र सहयोग") at the bottom with About Madheshi, Help & FAQ and Privacy Policy, in that order, localized EN/NP, with the existing row look, theme tokens, 56px rows and accessible button labels. No Website/Facebook/social section or entry was added to Settings. Existing Settings sections (including Startup screen and Saved News) are untouched.
+- Important decision for the owner: none of the three destinations exists yet (no About, Help or Privacy screen in the navigation structure, and no official Privacy Policy URL in the code or specs, which I did not guess). So each row is shown disabled with "Coming soon" (`accessibilityState.disabled`, no navigation, no `Linking` call) until an opener is registered in `AboutSupportSection`'s `useOpeners` when its screen or official URL is delivered. This does not yet satisfy "each entry opens its destination".
+- Also not present: the issue mentions a "Check for Updates" entry under an existing "App" section; Settings has no such section or entry today, so nothing was added or moved (a test asserts Settings has no Check for Updates / Website / Facebook entry).
+- Files created: `src/screens/Settings/AboutSupportSection.tsx`, `__tests__/SettingsAboutSupport.test.tsx`. Modified: `src/screens/Settings/SettingsScreen.tsx`, `src/i18n/resources/{en,np}.ts`, docs.
+- Checks run: see the PR description / `docs/AI_HANDOFF.md`.
+- NOT verified: Android device / emulator. The Nepali wording is mine (the issue gave none) and should be reviewed.
+- Next action: owner review; then deliver the About, Help & FAQ screens and the official Privacy Policy URL and register their openers.
+
 ### Checkpoint — Issue #114: Startup screen setting, 2026-12-01 (branch `feature/settings-startup-screen` from `develop` @ `1afa34f`, which includes #113; committed and pushed; PR to `develop` opened, not merged)
 
 - Completed: Settings has a "Startup screen" selector (exactly Home, News, Calculator; EN "Startup screen" / NP "सुरुवाती स्क्रिन" plus a short description, option labels reuse the tab labels). The choice is a new `startupScreen` row in the existing `preferences` table via `preferencesRepository` → Redux (`setStartupScreen`, applied at once, failed save reported through the existing "not saved" warning). `hydratePreferences` loads it before the UI renders; missing, invalid (e.g. `Settings`, nested screen names, garbage) or unreadable values fall back to Home, so installations without a saved preference keep opening Home. `TabNavigator` takes it as `initialRouteName` read once at first mount, so it applies on cold start only; tab switching, changing the setting while running and returning to the app never move the tab. Four bottom tabs unchanged. No new dependency, storage, migration or screen.

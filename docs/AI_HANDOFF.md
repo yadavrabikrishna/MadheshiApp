@@ -141,22 +141,22 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #114 (Startup screen setting) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review
+**Handoff status:** Issue #116 (Settings About & Support group) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and a decision on the missing destinations
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 **Task**
 
-- GitHub Issue: #114. Pull Request: against `develop` (`Closes #114`).
-- Objective: user-selectable startup tab (Home, News, Calculator) persisted through Redux + SQLite preferences, applied on cold start only.
+- GitHub Issue: #116. Pull Request: against `develop` (`Closes #116`).
+- Objective: About & Support group in Settings (About Madheshi, Help & FAQ, Privacy Policy) without placeholder screens or broken routes.
 
 **Repository state**
 
-- Branch: `feature/settings-startup-screen`, based on `develop` @ `1afa34f`. Working tree clean after the commit; pushed to `origin/feature/settings-startup-screen`.
+- Branch: `feature/settings-about-support`, based on `develop` @ `04ca383`. Working tree clean after the commit; pushed to `origin/feature/settings-about-support`.
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #114 checkpoint in `PROJECT_STATUS.md`. In progress: none.
+- Completed and verified by Jest: see the Issue #116 checkpoint in `PROJECT_STATUS.md`. In progress: none.
 
 **Validation**
 
@@ -164,11 +164,11 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
-- The value is read once at navigator mount (`useRef`), which is what limits it to cold start; do not replace it with a live selector. Any new `PreferencesRepository` fake must include `saveStartupScreen` and `startupScreen` in `load()`. Back-button behaviour of the tab navigator is unchanged (not tied to the startup tab).
+- The three entries are disabled "Coming soon" rows because no destination exists (no screens, no official Privacy Policy URL). To enable one, add its opener in `useOpeners` (`AboutSupportSection.tsx`) with the new route or the owner-approved URL; the row then becomes pressable with a chevron. No "Check for Updates"/"App" section exists in Settings, so none was moved. Nepali labels are unreviewed.
 
 **Next action**
 
-- Owner review of the PR.
+- Owner decision/review; then implement About Madheshi (with Website and Facebook links), Help & FAQ and Privacy Policy destinations.
 
 ## Handoff quality checklist
 

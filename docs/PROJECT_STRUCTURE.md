@@ -135,7 +135,7 @@ src/
       LandCalculator/            LandCalculatorView, TeraiLandView, HillMountainLandView
       BasicCalculator/           BasicCalculatorView (display + keypad; a feature of this app),
                                  CalculatorKeypad, keypadLayout.ts (key rows: C, DEL, mod, ÷ ...)
-    Settings/                  SettingsScreen (also: "Startup screen" selector Home/News/Calculator; Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
+    Settings/                  SettingsScreen (also: "Startup screen" selector Home/News/Calculator; AboutSupportSection = the "About & Support" group at the bottom (About Madheshi, Help & FAQ, Privacy Policy; each row is disabled "Coming soon" until an opener is registered in `useOpeners`, so there are no placeholder screens, dead taps or guessed URLs; Website/Facebook links belong inside About Madheshi, not Settings); Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2;
