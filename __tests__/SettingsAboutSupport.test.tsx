@@ -1,7 +1,7 @@
 /**
- * Issue #116: the About & Support group in Settings. About Madheshi, Help & FAQ
- * and Privacy Policy have no destination yet, so each is a disabled "Coming soon"
- * row (no placeholder screen, no guessed link). Runs the real app on a Node SQLite
+ * Issue #116: the About & Support group in Settings. About Madheshi and Help & FAQ
+ * open their screens; Privacy Policy has no destination yet, so it is a disabled
+ * "Coming soon" row (no placeholder screen, no guessed link). Runs the real app on a Node SQLite
  * test database.
  */
 import { screen, within } from '@testing-library/react-native';
@@ -86,19 +86,19 @@ describe('rendering', () => {
     );
   });
 
-  it('opens About Madheshi, and marks Help & FAQ and Privacy Policy "Coming soon" until they exist', async () => {
+  it('opens About Madheshi and Help & FAQ, and marks Privacy Policy "Coming soon" until it exists', async () => {
     await openSettings();
-    expect(entry('about').props.accessibilityState).toMatchObject({
-      disabled: false,
-    });
-    (['help', 'privacy'] as const).forEach(id =>
+    (['about', 'help'] as const).forEach(id =>
       expect(entry(id).props.accessibilityState).toMatchObject({
-        disabled: true,
+        disabled: false,
       }),
     );
+    expect(entry('privacy').props.accessibilityState).toMatchObject({
+      disabled: true,
+    });
     expect(
       within(group()).getAllByText(en['settings.support.comingSoon']),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 });
 
@@ -106,9 +106,7 @@ describe('navigation safety', () => {
   it('pressing an unavailable entry neither navigates nor opens a link', async () => {
     const openURL = jest.spyOn(Linking, 'openURL');
     const { user, navigationRef } = await openSettings();
-    for (const id of ['help', 'privacy'] as const) {
-      await user.press(entry(id));
-    }
+    await user.press(entry('privacy'));
     expect(openURL).not.toHaveBeenCalled();
     expect(navigationRef.getCurrentRoute()?.name).toBe('Settings');
   });
@@ -117,6 +115,12 @@ describe('navigation safety', () => {
     const { user, navigationRef } = await openSettings();
     await user.press(entry('about'));
     expect(navigationRef.getCurrentRoute()?.name).toBe('About');
+  });
+
+  it('opens the Help & FAQ screen from its entry', async () => {
+    const { user, navigationRef } = await openSettings();
+    await user.press(entry('help'));
+    expect(navigationRef.getCurrentRoute()?.name).toBe('Help');
   });
 
   it('leaves the Saved News entry working', async () => {
@@ -153,7 +157,7 @@ describe('localization and theme', () => {
     );
     expect(
       within(group()).getAllByText(np['settings.support.comingSoon']),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(within(group()).queryByText(EN[0])).toBeNull();
   });
 

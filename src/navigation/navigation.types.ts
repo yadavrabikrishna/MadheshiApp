@@ -25,4 +25,6 @@ export type RootStackParamList = {
   CalculatorSettings: undefined;
   /** About Madheshi (opened from Settings > About & Support). */
   About: undefined;
+  /** Help & FAQ (opened from Settings > About & Support). */
+  Help: undefined;
 };

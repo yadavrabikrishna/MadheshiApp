@@ -26,6 +26,8 @@ src/
                                formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping and a dependency-free WordPress HTML -> blocks parser
+    help/                      `HELP_CATEGORIES` (content.ts): the Help & FAQ structure (ids and translation keys only; the
+                               wording is in `i18n/resources`). Tests recompute every worked example with the real engines.
     about/                     The seven website/social links (`ABOUT_LINKS`, URLs exactly as supplied, one icon each) and
                                `openExternalLink` (https only, system opens it, falls back to copying the address)
     newsCache/                 Offline news cache state + thunks (feed and opened articles)
@@ -74,8 +76,12 @@ src/
                                header options (theme + language actions); NewsNavigator = the nested News
                                stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
                                whose own tab header is hidden so the stack draws the single header.
-                               Root stack screens above the tabs: CalculatorSettings and About
+                               Root stack screens above the tabs: CalculatorSettings, About and Help
   screens/                   One folder per screen (Home, News, Calculator, Settings)
+    Help/                      HelpScreen (root stack route `Help`, opened from Settings > About & Support > Help & FAQ):
+                               five expandable categories (News, Interest, Age, Land, General) of questions with
+                               answers, step lists, formulas and worked examples, built from `features/help` and the
+                               `help.*` EN/NP keys. Bundled text only: no network. Uses the shared `ExpandableSection`.
     About/                     AboutScreen (root stack route `About`, opened from Settings > About & Support): the
                                seven website/social tiles first (two-column grid, platform icon + visible label,
                                `link` role), then the website's description and commitments, then what the app does
@@ -147,7 +153,7 @@ src/
       LandCalculator/            LandCalculatorView, TeraiLandView, HillMountainLandView
       BasicCalculator/           BasicCalculatorView (display + keypad; a feature of this app),
                                  CalculatorKeypad, keypadLayout.ts (key rows: C, DEL, mod, ÷ ...)
-    Settings/                  SettingsScreen (also: "Startup screen" selector Home/News/Calculator; AboutSupportSection = the "About & Support" group at the bottom (About Madheshi, Help & FAQ, Privacy Policy; each row is disabled "Coming soon" until an opener is registered in `useOpeners`, so there are no placeholder screens, dead taps or guessed URLs; Website/Facebook links belong inside About Madheshi, not Settings); Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
+    Settings/                  SettingsScreen (also: "Startup screen" selector Home/News/Calculator; AboutSupportSection = the "About & Support" group at the bottom (About Madheshi and Help & FAQ open their screens; Privacy Policy and any row without an opener is disabled "Coming soon" until an opener is registered in `useOpeners`, so there are no placeholder screens, dead taps or guessed URLs; Website/Facebook links belong inside About Madheshi, not Settings); Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2;

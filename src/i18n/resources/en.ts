@@ -410,6 +410,150 @@ export const en = {
     'A simple Basic Calculator can also be turned on in Calculator Settings.',
   'about.info.title': 'App information',
   'about.info.version': 'Version',
+  'help.title': 'Help & FAQ',
+  'help.intro':
+    'Answers and step-by-step guides for the app. Everything here is stored in the app and works without internet.',
+  'help.kind.formula': 'Formula',
+  'help.kind.example': 'Example',
+  'help.kind.steps': 'Steps',
+  'help.hint.show': 'Shows the questions',
+  'help.hint.hide': 'Hides the questions',
+  'help.hint.showAnswer': 'Shows the answer',
+  'help.hint.hideAnswer': 'Hides the answer',
+  'help.cat.news': 'News',
+  'help.cat.interest': 'Interest Calculator',
+  'help.cat.age': 'Age Calculator',
+  'help.cat.land': 'Land Calculator',
+  'help.cat.general': 'General App Questions',
+  'help.news.read.q': 'How do I read an article?',
+  'help.news.read.1':
+    'Open the News tab, or tap an article in the news preview on the Home tab. The article opens in full inside the app. Use the Share button to send its Madheshi.com link.',
+  'help.news.save.q': 'How do I save an article and find it again?',
+  'help.news.save.1':
+    '1. Open the article.\n2. Tap Save. The button changes to Saved.\n3. To remove it, tap Saved again.\n4. To find your saved articles, open Settings > Saved News, tap Saved News in the Home quick tools, or use the bookmarks icon in the News header (when it is turned on in Settings).',
+  'help.news.save.2':
+    'Saved articles are kept on this device and open without an internet connection.',
+  'help.news.refresh.q': 'How do I refresh or load more news?',
+  'help.news.refresh.1':
+    'Pull down on the news list to refresh it. Scroll to the bottom to load older articles automatically. When there are no more, you see "You have reached the end."',
+  'help.news.offline.q': 'What can I read without internet?',
+  'help.news.offline.1':
+    'Saved articles always open offline. News you loaded recently is also kept on your device: if the app cannot refresh, it shows that copy with a notice that it may be out of date.',
+  'help.news.offline.2':
+    'Loading new news needs an internet connection. If loading fails, check your connection and tap Try again.',
+  'help.interest.steps.q': 'Step by step: how do I calculate interest?',
+  'help.interest.steps.1':
+    '1. Open the Calculator tab and choose Interest.\n2. Choose the Interest type: Simple Interest or Compound Interest.\n3. Check how the rate is entered (Percentage or Rupees per amount) and its period under Settings > Calculator Settings > Interest rate entry.\n4. Enter the Principal amount and the Interest Rate.\n5. Choose Date range or Direct duration and enter the time.\n6. Tap Calculate. The result shows the interest and the Total Amount.',
+  'help.interest.types.q':
+    'What is the difference between Simple and Compound Interest?',
+  'help.interest.types.1':
+    'Simple Interest is always calculated on the original principal. It is never added to the balance, so it never earns interest itself.',
+  'help.interest.types.2':
+    'Compound Interest adds the interest to the balance at the end of each rate period (for example every year for a yearly rate). The next period then earns interest on the larger balance.',
+  'help.interest.rate.q': 'How do I enter the interest rate?',
+  'help.interest.rate.1':
+    'Under Settings > Calculator Settings > Interest rate entry, choose how the rate is entered for Simple and Compound Interest, then type the number in the Interest Rate field.',
+  'help.interest.rate.2':
+    'Percentage: type the rate as a percent. For example, 2 with Monthly means 2% per month.',
+  'help.interest.rate.3':
+    'Rupees per amount: type the rupees for every Per 100, Per 1,000 or a Custom amount. For example, 2 with Per 100 means Rs. 2 for every Rs. 100, which is the same as 2%.',
+  'help.interest.rate.4':
+    'The period says how often the rate applies: Yearly, Half-yearly, Quarterly, Monthly, Weekly or Daily.',
+  'help.interest.duration.q': 'How is the time period entered and counted?',
+  'help.interest.duration.1':
+    'Date range: type the Start Date and End Date as 8 digits (YYYYMMDD); the slashes are added for you. The time between them is found the same way as in the Age calculator.',
+  'help.interest.duration.2':
+    'Direct duration: type whole numbers of years, months and days. Months and days can be any size; they are converted automatically.',
+  'help.interest.duration.3':
+    "Both ways use the same simplified count: 1 month = 30 days and 1 year = 12 months = 360 days. Real month lengths and leap years are not used, so the result can differ slightly from a bank's. The end date cannot be earlier than the start date, and the duration must be greater than zero and under 10,000 years.",
+  'help.interest.simple.q': 'How is Simple Interest calculated?',
+  'help.interest.simple.1':
+    'Simple Interest = P × (r ÷ 100) × t\nTotal Amount = P + Simple Interest',
+  'help.interest.simple.2':
+    'P = principal amount in rupees.\nr = rate per month, in percent. A yearly rate is divided by 12, half-yearly by 6 and quarterly by 3; a monthly rate is used as it is; a weekly rate is multiplied by 30 ÷ 7 and a daily rate by 30. A rupees-per-amount rate is first turned into a percentage (rupees ÷ amount × 100).\nt = time in months = years × 12 + months + days ÷ 30.',
+  'help.interest.simple.3':
+    'Rs. 100,000 at 2% per month for 1 year 6 months 15 days.\nt = 12 + 6 + 15 ÷ 30 = 18.5 months.\nSimple Interest = 100,000 × 0.02 × 18.5 = Rs. 37,000.\nTotal Amount = Rs. 137,000.',
+  'help.interest.simple.4':
+    'A yearly rate of 12% is 1% per month. Rs. 50,000 for 27 months: 50,000 × 0.01 × 27 = Rs. 13,500.',
+  'help.interest.compound.q': 'How is Compound Interest calculated?',
+  'help.interest.compound.1':
+    'The rate is applied once for every complete rate period, and the interest is added to the balance each time. A period is counted in days: Yearly 360, Half-yearly 180, Quarterly 90, Monthly 30, Weekly 7, Daily 1. Leftover days that do not fill a period earn simple interest on the current balance; that part is not added to the balance.',
+  'help.interest.compound.2':
+    'Balance = P × (1 + i)^n\nRemainder interest = Balance × i × d ÷ D\nCompound Interest = (Balance − P) + Remainder interest\nTotal Amount = P + Compound Interest',
+  'help.interest.compound.3':
+    'P = principal amount.\ni = rate for one period, as a decimal (12% per year = 0.12).\nn = number of complete periods.\nd = leftover days that do not fill a period.\nD = days in one period (for example 360 for Yearly).',
+  'help.interest.compound.4':
+    'Rs. 100,000 at 12% Yearly for 2 years 6 months.\nn = 2 complete years, d = 180 days, D = 360.\nBalance = 100,000 × 1.12 × 1.12 = Rs. 125,440.\nRemainder interest = 125,440 × 0.12 × 180 ÷ 360 = Rs. 7,526.40.\nCompound Interest = 25,440 + 7,526.40 = Rs. 32,966.40.\nTotal Amount = Rs. 132,966.40.',
+  'help.interest.compound.5':
+    'Rs. 10,000 at 2% Monthly for 3 months: 10,000 × 1.02 × 1.02 × 1.02 = Rs. 10,612.08, so the Compound Interest is Rs. 612.08.',
+  'help.age.steps.q':
+    'Step by step: how do I find an age or the time between two dates?',
+  'help.age.steps.1':
+    '1. Open the Calculator tab and choose Age.\n2. Choose the Date system: AD (Gregorian) or BS (Bikram Sambat).\n3. Select the Year, Month and Day of the Start Date, for example a date of birth.\n4. Select the Year, Month and Day of the End Date.\n5. Tap Calculate. The result shows Years, Months and Days.',
+  'help.age.systems.q': 'What is the difference between AD and BS?',
+  'help.age.systems.1':
+    'Pick the date system that your two dates are in. AD months are shown as January to December and BS months as Baishakh to Chaitra. The Year lists run from 1900 to 2100.',
+  'help.age.systems.2':
+    'The app does not convert between AD and BS. Enter both dates in the same system. Both systems are calculated in exactly the same simplified way.',
+  'help.age.rules.q': 'How is the result worked out?',
+  'help.age.rules.1':
+    'Days = End day − Start day\nMonths = End month − Start month\nYears = End year − Start year',
+  'help.age.rules.2':
+    'Every month counts as 30 days and every year as 12 months. If the days come out negative, borrow one month: add 30 days and take 1 off the months. If the months then come out negative, borrow one year: add 12 months and take 1 off the years.',
+  'help.age.rules.3':
+    '2050/05/20 to 2082/08/15.\nDays: 15 − 20 = −5, so borrow a month: 25 days.\nMonths: 8 − 5 − 1 = 2.\nYears: 2082 − 2050 = 32.\nResult: 32 years 2 months 25 days.',
+  'help.age.rules.4':
+    '2000/10/10 to 2026/03/05.\nDays: 5 − 10 = −5, so borrow a month: 25 days.\nMonths: 3 − 10 − 1 = −8, so borrow a year: 4 months.\nYears: 2026 − 2000 − 1 = 25.\nResult: 25 years 4 months 25 days.',
+  'help.age.approx.q': 'Why is the result only approximate?',
+  'help.age.approx.1':
+    'Real months have different lengths, and AD has leap years. The app uses fixed 30-day months and 12-month years and does not look up the real calendar, so the result can differ by a few days from the true calendar difference.',
+  'help.age.approx.2':
+    'The end date cannot be earlier than the start date. The same age count is used for the Date range in the Interest calculators.',
+  'help.land.steps.q': 'Step by step: how do I convert land area?',
+  'help.land.steps.1':
+    '1. Open the Calculator tab and choose Land.\n2. Choose the Land type: Terai or Hill / Mountain.\n3. Choose the Input mode: Single Unit or Mixed Units.\n4. Single Unit: type the area, for example 2.5, and choose the Unit. Mixed Units: fill any of the fields; a blank field counts as zero, but at least one must be filled.\n5. Tap Calculate. The result shows the area in the Hilly, Terai and Other Units groups.',
+  'help.land.steps.2':
+    'Type plain numbers such as 1 or 2.5. Negative numbers, commas and letters are not accepted.',
+  'help.land.units.q': 'Which units are supported and how are they related?',
+  'help.land.units.1':
+    'Terai: Bigha, Kattha and Dhur. Hill / Mountain: Ropani, Aana, Paisa and Daam. The result also shows square feet, square metres, hectares and acres.',
+  'help.land.units.2':
+    '1 Bigha = 20 Kattha = 400 Dhur = 72,900 sq ft\n1 Ropani = 16 Aana = 64 Paisa = 256 Daam = 5,476 sq ft\n1 sq ft = 0.09290304 sq m\n1 Hectare = 10,000 sq m\n1 Acre = 4,046.8564224 sq m',
+  'help.land.how.q': 'How is the conversion calculated?',
+  'help.land.how.1':
+    'Every area is first changed into square feet, and every result is worked out from that total.',
+  'help.land.how.2':
+    'Area (sq ft) = sum of (value × sq ft per unit)\nResult in a unit = Area (sq ft) ÷ sq ft per unit',
+  'help.land.how.3':
+    'Square feet per unit: Bigha 72,900; Kattha 3,645; Dhur 182.25; Ropani 5,476; Aana 342.25; Paisa 85.5625; Daam 21.390625.',
+  'help.land.how.4':
+    'The Hilly and Terai results are shown as whole larger units plus a remainder in the smallest unit (Daam or Dhur), rounded to at most 4 decimals. Square feet, square metres, hectares and acres are shown exactly.',
+  'help.land.examples.q': 'What do the Single Unit and Mixed Units modes do?',
+  'help.land.examples.1':
+    'Single Unit converts an area typed in one unit. Mixed Units adds several units together first, for example 1 Bigha, 4 Kattha and 10 Dhur.',
+  'help.land.examples.2':
+    'Single Unit, Terai: 2.5 Bigha.\n2.5 × 72,900 = 182,250 sq ft.\nThat is 1,000 Dhur, shown as 2 Bigha 10 Kattha 0 Dhur.',
+  'help.land.examples.3':
+    'Mixed Units, Terai: 1 Bigha, 4 Kattha, 10 Dhur.\n1 × 400 + 4 × 20 + 10 = 490 Dhur.\n490 × 182.25 = 89,302.5 sq ft.',
+  'help.land.examples.4':
+    'Mixed Units, Hill / Mountain: 2 Ropani, 3 Aana.\n2 × 5,476 + 3 × 342.25 = 11,978.75 sq ft.',
+  'help.general.language.q': 'How do I change the language or theme?',
+  'help.general.language.1':
+    'Open Settings and choose a Language (English or नेपाली) and a Theme (Light or Dark). You can also show shortcut buttons for them in the header under Settings > Header shortcuts.',
+  'help.general.language.2':
+    "Your choice is saved on this device and always wins. Until you choose a theme, the app follows your phone's light or dark setting.",
+  'help.general.startup.q': 'How do I choose the screen that opens first?',
+  'help.general.startup.1':
+    'Open Settings > Startup screen and choose Home, News or Calculator. The change applies the next time you start the app.',
+  'help.general.offline.q': 'What works without internet?',
+  'help.general.offline.1':
+    'This Help screen, the About screen, the Interest, Age and Land calculators (they calculate on your device), your saved articles and recently loaded news all work offline.',
+  'help.general.offline.2':
+    'Loading new news and opening website or social links need an internet connection.',
+  'help.general.links.q':
+    'Where are the Madheshi.com website and social links?',
+  'help.general.links.1': 'Open Settings > About & Support > About Madheshi.',
+
   'settings.saveError':
     'This setting could not be saved on this device. It may reset when you close the app.',
   'settings.loadError':

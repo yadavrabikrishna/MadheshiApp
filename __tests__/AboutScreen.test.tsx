@@ -78,9 +78,9 @@ describe('navigation', () => {
       navigationRef.dispatch(CommonActions.goBack());
     });
     expect(navigationRef.getCurrentRoute()?.name).toBe('Settings');
-    // The other two entries are still not available.
+    // Privacy Policy is still not available.
     expect(
-      screen.getByTestId('settings-support-help').props.accessibilityState,
+      screen.getByTestId('settings-support-privacy').props.accessibilityState,
     ).toMatchObject({ disabled: true });
   });
 });

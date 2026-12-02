@@ -1,0 +1,267 @@
+/**
+ * Issue #118: the Help & FAQ content. Every worked example in the help text is
+ * recomputed with the real calculation engines, so the help cannot drift from
+ * what the calculators actually do.
+ */
+import { en, type TranslationKey } from '../../../i18n/resources/en';
+import { np } from '../../../i18n/resources/np';
+import { calculateAge } from '../../age';
+import {
+  calculateCompoundInterest,
+  calculateSimpleInterest,
+} from '../../interest';
+import { landConversionService } from '../../land/landConversionService';
+import { HELP_CATEGORIES } from '..';
+
+const allKeys = (): TranslationKey[] =>
+  HELP_CATEGORIES.flatMap(category => [
+    category.titleKey,
+    ...category.items.flatMap(item => [
+      item.questionKey,
+      ...item.blocks.map(block => block.textKey),
+    ]),
+  ]);
+
+const text = (key: TranslationKey) => en[key];
+
+describe('structure', () => {
+  it('has the five required categories in order', () => {
+    expect(HELP_CATEGORIES.map(category => category.id)).toEqual([
+      'news',
+      'interest',
+      'age',
+      'land',
+      'general',
+    ]);
+    expect(HELP_CATEGORIES.map(category => text(category.titleKey))).toEqual([
+      'News',
+      'Interest Calculator',
+      'Age Calculator',
+      'Land Calculator',
+      'General App Questions',
+    ]);
+  });
+
+  it('gives every category at least two questions with answers', () => {
+    HELP_CATEGORIES.forEach(category => {
+      expect(category.items.length).toBeGreaterThanOrEqual(2);
+      category.items.forEach(item =>
+        expect(item.blocks.length).toBeGreaterThan(0),
+      );
+    });
+  });
+
+  it('uses unique ids and keys', () => {
+    const ids = HELP_CATEGORIES.flatMap(c =>
+      c.items.map(i => `${c.id}.${i.id}`),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+    const keys = allKeys();
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe('English and Nepali are both complete', () => {
+  it('has every help key in both languages', () => {
+    const enHelp = Object.keys(en).filter(key => key.startsWith('help.'));
+    const npHelp = Object.keys(np).filter(key => key.startsWith('help.'));
+    expect(npHelp.sort()).toEqual(enHelp.sort());
+    allKeys().forEach(key => {
+      expect(en[key].trim()).not.toBe('');
+      expect(np[key].trim()).not.toBe('');
+    });
+  });
+
+  it('has no Nepali text left in English or untranslated English in Nepali', () => {
+    allKeys().forEach(key => {
+      // The language's own name, नेपाली, is the one intentional exception.
+      expect(en[key].replace('नेपाली', '')).not.toMatch(/[ऀ-ॿ]/);
+      expect(np[key]).not.toBe(en[key]);
+      // Nepali copy uses Devanagari digits.
+      expect(np[key]).not.toMatch(/[0-9]/);
+    });
+  });
+
+  it('keeps the same number of lines in every steps, formula and example block', () => {
+    HELP_CATEGORIES.forEach(category =>
+      category.items.forEach(item =>
+        item.blocks
+          .filter(block => block.kind !== 'text')
+          .forEach(block =>
+            expect(np[block.textKey].split('\n')).toHaveLength(
+              en[block.textKey].split('\n').length,
+            ),
+          ),
+      ),
+    );
+  });
+});
+
+describe('help examples match the real engines', () => {
+  const simple = text('help.interest.simple.3');
+  const compound = text('help.interest.compound.4');
+
+  it('Simple Interest: 100,000 at 2% per month for 1 year 6 months 15 days', () => {
+    const outcome = calculateSimpleInterest({
+      principal: '100000',
+      rate: '2',
+      rateMode: 'percentPerMonth',
+      startDate: '2025/01/01',
+      endDate: '2026/07/16',
+    });
+    if (!outcome.ok) {
+      throw new Error('expected a result');
+    }
+    expect(outcome.value.timeInMonths.toString()).toBe('18.5');
+    expect(outcome.value.interest.toString()).toBe('37000');
+    expect(outcome.value.total.toString()).toBe('137000');
+    expect(simple).toContain('18.5 months');
+    expect(simple).toContain('Rs. 37,000');
+    expect(simple).toContain('Rs. 137,000');
+  });
+
+  it('Simple Interest: 12% yearly is 1% per month; 50,000 for 27 months is 13,500', () => {
+    const outcome = calculateSimpleInterest({
+      principal: '50000',
+      rate: '1',
+      rateMode: 'percentPerMonth',
+      startDate: '2025/01/01',
+      endDate: '2027/04/01',
+    });
+    if (!outcome.ok) {
+      throw new Error('expected a result');
+    }
+    expect(outcome.value.interest.toString()).toBe('13500');
+    expect(text('help.interest.simple.4')).toContain('Rs. 13,500');
+  });
+
+  it('Compound Interest: 100,000 at 12% yearly for 2 years 6 months', () => {
+    const outcome = calculateCompoundInterest({
+      principal: '100000',
+      rate: '1',
+      rateMode: 'percentPerMonth',
+      startDate: '2025/01/01',
+      endDate: '2027/07/01',
+      compounding: { periodDays: 360, periodRatePercent: '12' },
+    });
+    if (!outcome.ok) {
+      throw new Error('expected a result');
+    }
+    expect(outcome.value.completedPeriods).toBe(2);
+    expect(outcome.value.capitalizedBalance.toString()).toBe('125440');
+    expect(outcome.value.interest.toString()).toBe('32966.4');
+    expect(outcome.value.total.toString()).toBe('132966.4');
+    expect(compound).toContain('Rs. 125,440');
+    expect(compound).toContain('Rs. 7,526.40');
+    expect(compound).toContain('Rs. 32,966.40');
+    expect(compound).toContain('Rs. 132,966.40');
+  });
+
+  it('Compound Interest: 10,000 at 2% monthly for 3 months', () => {
+    const outcome = calculateCompoundInterest({
+      principal: '10000',
+      rate: '2',
+      rateMode: 'percentPerMonth',
+      startDate: '2025/01/01',
+      endDate: '2025/04/01',
+      compounding: { periodDays: 30, periodRatePercent: '2' },
+    });
+    if (!outcome.ok) {
+      throw new Error('expected a result');
+    }
+    expect(outcome.value.total.toString()).toBe('10612.08');
+    expect(outcome.value.interest.toString()).toBe('612.08');
+    expect(text('help.interest.compound.5')).toContain('Rs. 10,612.08');
+    expect(text('help.interest.compound.5')).toContain('Rs. 612.08');
+  });
+
+  it('Age: both borrowing examples', () => {
+    const first = calculateAge({
+      startDate: '2050/05/20',
+      endDate: '2082/08/15',
+    });
+    const second = calculateAge({
+      startDate: '2000/10/10',
+      endDate: '2026/03/05',
+    });
+    expect(
+      first.ok && [first.value.years, first.value.months, first.value.days],
+    ).toEqual([32, 2, 25]);
+    expect(
+      second.ok && [second.value.years, second.value.months, second.value.days],
+    ).toEqual([25, 4, 25]);
+    expect(text('help.age.rules.3')).toContain('32 years 2 months 25 days');
+    expect(text('help.age.rules.4')).toContain('25 years 4 months 25 days');
+  });
+
+  it('Land: unit relationships and square-feet table', () => {
+    const sqFt = (
+      value: string,
+      unit: 'bigha' | 'kattha' | 'dhur' | 'ropani' | 'aana' | 'paisa' | 'daam',
+    ) => {
+      const outcome = landConversionService.convert({ value, unit });
+      if (!outcome.ok) {
+        throw new Error('expected a result');
+      }
+      return outcome.value.other.squareFeet;
+    };
+    const table = text('help.land.how.3');
+    expect(sqFt('1', 'bigha')).toBe('72900');
+    expect(sqFt('1', 'kattha')).toBe('3645');
+    expect(sqFt('1', 'dhur')).toBe('182.25');
+    expect(sqFt('1', 'ropani')).toBe('5476');
+    expect(sqFt('1', 'aana')).toBe('342.25');
+    expect(sqFt('1', 'paisa')).toBe('85.5625');
+    expect(sqFt('1', 'daam')).toBe('21.390625');
+    [
+      '72,900',
+      '3,645',
+      '182.25',
+      '5,476',
+      '342.25',
+      '85.5625',
+      '21.390625',
+    ].forEach(value => expect(table).toContain(value));
+    expect(sqFt('20', 'kattha')).toBe('72900');
+    expect(sqFt('400', 'dhur')).toBe('72900');
+    expect(sqFt('16', 'aana')).toBe('5476');
+    expect(sqFt('64', 'paisa')).toBe('5476');
+    expect(sqFt('256', 'daam')).toBe('5476');
+  });
+
+  it('Land: single and mixed worked examples', () => {
+    const single = landConversionService.convert({
+      value: '2.5',
+      unit: 'bigha',
+    });
+    const terai = landConversionService.convertMixed('terai', {
+      bigha: '1',
+      kattha: '4',
+      dhur: '10',
+    });
+    const hill = landConversionService.convertMixed('hill', {
+      ropani: '2',
+      aana: '3',
+      paisa: '',
+      daam: '',
+    });
+    if (!single.ok || !terai.ok || !hill.ok) {
+      throw new Error('expected results');
+    }
+    expect(single.value.other.squareFeet).toBe('182250');
+    expect(single.value.terai).toEqual({ bigha: '2', kattha: '10', dhur: '0' });
+    expect(terai.value.other.squareFeet).toBe('89302.5');
+    expect(hill.value.other.squareFeet).toBe('11978.75');
+    expect(text('help.land.examples.2')).toContain('182,250 sq ft');
+    expect(text('help.land.examples.2')).toContain('2 Bigha 10 Kattha 0 Dhur');
+    expect(text('help.land.examples.3')).toContain('89,302.5 sq ft');
+    expect(text('help.land.examples.4')).toContain('11,978.75 sq ft');
+  });
+
+  it('does not document features that are not implemented', () => {
+    const everything = allKeys().map(text).join('\n');
+    expect(everything).not.toMatch(
+      /check for updates|search|categor(y|ies) of news/i,
+    );
+  });
+});
