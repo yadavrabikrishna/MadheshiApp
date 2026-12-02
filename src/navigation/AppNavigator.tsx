@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { Icon, type IconName } from '../components';
 import { selectStartupScreen } from '../features/preferences';
 import { useTranslation, type TranslationKey } from '../i18n';
+import { AboutScreen } from '../screens/About/AboutScreen';
 import { CalculatorScreen } from '../screens/Calculator/CalculatorScreen';
 import { CalculatorSettingsScreen } from '../screens/Settings/CalculatorSettingsScreen';
 import { HomeScreen } from '../screens/Home/HomeScreen';
@@ -132,6 +133,15 @@ export function AppNavigator() {
         options={{
           ...getHeaderOptions(theme.colors),
           title: t('calculatorSettings.title'),
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      />
+      <Stack.Screen
+        name="About"
+        component={AboutScreen}
+        options={{
+          ...getHeaderOptions(theme.colors),
+          title: t('about.title'),
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       />

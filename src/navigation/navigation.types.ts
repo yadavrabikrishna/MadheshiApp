@@ -23,4 +23,6 @@ export type RootTabParamList = {
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<RootTabParamList>;
   CalculatorSettings: undefined;
+  /** About Madheshi (opened from Settings > About & Support). */
+  About: undefined;
 };

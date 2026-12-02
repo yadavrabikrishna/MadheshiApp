@@ -26,6 +26,8 @@ src/
                                formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping and a dependency-free WordPress HTML -> blocks parser
+    about/                     The seven website/social links (`ABOUT_LINKS`, URLs exactly as supplied, one icon each) and
+                               `openExternalLink` (https only, system opens it, falls back to copying the address)
     newsCache/                 Offline news cache state + thunks (feed and opened articles)
     preferences/               Theme + language + header-shortcut (theme, language, bookmarks icon) + startup-screen state and persistence thunks
     calculators/               Which calculators are enabled + the active one (saved state),
@@ -61,7 +63,8 @@ src/
                                configuration -> monthly % and compounding period), simpleInterest.ts
                                (calculateSimpleInterest); public API via index.ts
   utils/                     Pure helpers: formatMoney (Decimal, half-up, Indian grouping),
-                               maskedInput (value/display masks and caret-preserving edits), fillTemplate
+                               maskedInput (value/display masks and caret-preserving edits), fillTemplate,
+                               getAppVersion (reads `version` from package.json)
   i18n/                      Centralized translations (en, np) and useTranslation
     resources/                 en.ts defines the keys; np.ts must match
   navigation/                React Navigation setup and route types
@@ -70,8 +73,17 @@ src/
                                top header only); headerOptions.ts = the ONE shared
                                header options (theme + language actions); NewsNavigator = the nested News
                                stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
-                               whose own tab header is hidden so the stack draws the single header
+                               whose own tab header is hidden so the stack draws the single header.
+                               Root stack screens above the tabs: CalculatorSettings and About
   screens/                   One folder per screen (Home, News, Calculator, Settings)
+    About/                     AboutScreen (root stack route `About`, opened from Settings > About & Support): the
+                               seven website/social tiles first (two-column grid, platform icon + visible label,
+                               `link` role), then the website's description and commitments, then what the app does
+                               (News, Interest, Age, Land), then the app version. All text is local EN/NP content
+                               (`about.*` keys); only opening a link needs a network. Icons: Ionicons logos for
+                               Facebook/Instagram/TikTok/WhatsApp, `globe-outline` for the website, and the closest
+                               Ionicons glyphs (`paper-plane`, `chatbubble-ellipses`) for Telegram and Viber, which
+                               the installed set lacks (official artwork to be supplied by the owner).
     Home/                      HomeScreen = the scrollable dashboard page (no second header; side safe-area
                                insets added to its padding), HomeGreeting = compact localized hello + subtitle,
                                HomeSection = a slot (`home-section-<id>`) that renders nothing until given

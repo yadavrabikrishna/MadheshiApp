@@ -1,7 +1,10 @@
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '../../components';
 import { useTranslation, type TranslationKey } from '../../i18n';
+import type { RootStackParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 
 type EntryId = 'about' | 'help' | 'privacy';
@@ -42,7 +45,9 @@ const ENTRIES: readonly SupportEntry[] = [
  * a guessed link. Register the opener here when the destination is delivered.
  */
 function useOpeners(): Partial<Record<EntryId, () => void>> {
-  return {};
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  return { about: () => navigation.navigate('About') };
 }
 
 /** The "About & Support" group of the Settings screen (three entries). */
