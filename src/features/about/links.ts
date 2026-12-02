@@ -1,5 +1,4 @@
 import type { IconName } from '../../components';
-import type { TranslationKey } from '../../i18n';
 
 export type AboutLinkId =
   | 'website'
@@ -12,7 +11,8 @@ export type AboutLinkId =
 
 export interface AboutLink {
   id: AboutLinkId;
-  labelKey: TranslationKey;
+  /** The platform name, always in English: it is never translated or changed with the app language. */
+  label: string;
   /** The official address, exactly as supplied: never rewritten or shortened. */
   url: string;
   /** One distinct icon per platform (see the note below on Telegram and Viber). */
@@ -40,49 +40,49 @@ export interface AboutLink {
 export const ABOUT_LINKS: readonly AboutLink[] = [
   {
     id: 'website',
-    labelKey: 'about.link.website',
+    label: 'Website',
     url: 'https://madheshi.com',
     icon: 'globe-outline',
     brandColor: null,
   },
   {
     id: 'facebook',
-    labelKey: 'about.link.facebook',
+    label: 'Facebook',
     url: 'https://www.facebook.com/madheship2/',
     icon: 'logo-facebook',
     brandColor: { light: '#1877F2', dark: '#1877F2' },
   },
   {
     id: 'instagram',
-    labelKey: 'about.link.instagram',
+    label: 'Instagram',
     url: 'https://www.instagram.com/madheshi.p2',
     icon: 'logo-instagram',
     brandColor: { light: '#E4405F', dark: '#E4405F' },
   },
   {
     id: 'tiktok',
-    labelKey: 'about.link.tiktok',
+    label: 'TikTok',
     url: 'https://www.tiktok.com/@madheshi.p2',
     icon: 'logo-tiktok',
     brandColor: { light: '#000000', dark: '#FFFFFF' },
   },
   {
     id: 'whatsapp',
-    labelKey: 'about.link.whatsapp',
+    label: 'WhatsApp',
     url: 'https://www.whatsapp.com/channel/0029VbDSGWYCMY0B9OzxwA3I',
     icon: 'logo-whatsapp',
     brandColor: { light: '#25D366', dark: '#25D366' },
   },
   {
     id: 'telegram',
-    labelKey: 'about.link.telegram',
+    label: 'Telegram',
     url: 'https://t.me/madheshi_p2',
     icon: 'paper-plane',
     brandColor: { light: '#26A5E4', dark: '#26A5E4' },
   },
   {
     id: 'viber',
-    labelKey: 'about.link.viber',
+    label: 'Viber',
     url: 'https://invite.viber.com/?g2=AQB9JnudLwbmelcObENidwwHF%2BBG%2FSRaJVq5puCuTbNgKz9PlOoxekiIV7EpcoF7',
     icon: 'chatbubble-ellipses',
     brandColor: { light: '#7360F2', dark: '#7360F2' },

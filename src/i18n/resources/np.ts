@@ -372,13 +372,6 @@ export const np: Translations = {
   'about.links.title': 'वेबसाइट र सामाजिक सञ्जाल',
   'about.links.hint': 'लिङ्क खोल्न इन्टरनेट चाहिन्छ।',
   'about.links.openHint': 'एप वा ब्राउजरमा खुल्छ',
-  'about.link.website': 'वेबसाइट',
-  'about.link.facebook': 'Facebook',
-  'about.link.instagram': 'Instagram',
-  'about.link.tiktok': 'TikTok',
-  'about.link.whatsapp': 'WhatsApp च्यानल',
-  'about.link.telegram': 'Telegram',
-  'about.link.viber': 'Viber',
   'about.link.copied':
     'यो लिङ्क यहाँबाट खोल्न सकिएन। लिङ्क कपी गरिएको छ, ब्राउजरमा पेस्ट गरेर खोल्न सक्नुहुन्छ।',
   'about.link.failed': 'यो लिङ्क खोल्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।',

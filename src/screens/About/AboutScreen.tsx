@@ -103,7 +103,7 @@ export function AboutScreen() {
               testID={`about-link-${link.id}`}
               onPress={() => open(link)}
               accessibilityRole="link"
-              accessibilityLabel={t(link.labelKey)}
+              accessibilityLabel={link.label}
               accessibilityHint={t('about.links.openHint')}
               style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
             >
@@ -114,7 +114,7 @@ export function AboutScreen() {
                 testID={`about-link-icon-${link.id}`}
               />
               <Text style={styles.tileLabel} numberOfLines={2}>
-                {t(link.labelKey)}
+                {link.label}
               </Text>
             </Pressable>
           ))}

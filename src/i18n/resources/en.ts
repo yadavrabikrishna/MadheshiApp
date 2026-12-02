@@ -367,13 +367,6 @@ export const en = {
   'about.links.title': 'Website & social',
   'about.links.hint': 'Opening a link needs an internet connection.',
   'about.links.openHint': 'Opens in the app or your browser',
-  'about.link.website': 'Website',
-  'about.link.facebook': 'Facebook',
-  'about.link.instagram': 'Instagram',
-  'about.link.tiktok': 'TikTok',
-  'about.link.whatsapp': 'WhatsApp Channel',
-  'about.link.telegram': 'Telegram',
-  'about.link.viber': 'Viber',
   'about.link.copied':
     'This link could not be opened here. It was copied, so you can paste it into a browser.',
   'about.link.failed': 'This link could not be opened. Please try again later.',

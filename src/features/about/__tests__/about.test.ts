@@ -26,7 +26,15 @@ describe('ABOUT_LINKS', () => {
 
   it('gives every platform its own icon and its own label', () => {
     expect(new Set(ABOUT_LINKS.map(link => link.icon)).size).toBe(7);
-    expect(new Set(ABOUT_LINKS.map(link => link.labelKey)).size).toBe(7);
+    expect(ABOUT_LINKS.map(link => link.label)).toEqual([
+      'Website',
+      'Facebook',
+      'Instagram',
+      'TikTok',
+      'WhatsApp',
+      'Telegram',
+      'Viber',
+    ]);
     expect(Object.fromEntries(ABOUT_LINKS.map(l => [l.id, l.icon]))).toEqual({
       website: 'globe-outline',
       facebook: 'logo-facebook',

@@ -96,9 +96,7 @@ describe('website and social links', () => {
     ).toEqual(ids);
 
     ABOUT_LINKS.forEach(link => {
-      expect(
-        within(tile(link.id)).getByText(en[link.labelKey]),
-      ).toBeOnTheScreen();
+      expect(within(tile(link.id)).getByText(link.label)).toBeOnTheScreen();
       // The icon rendered is the one mapped to that platform.
       expect(
         screen.getByTestId(`about-link-icon-${link.id}`),
@@ -127,7 +125,7 @@ describe('website and social links', () => {
         minHeight: 56,
       });
       expect(tile(link.id).props.accessibilityRole).toBe('link');
-      expect(tile(link.id).props.accessibilityLabel).toBe(en[link.labelKey]);
+      expect(tile(link.id).props.accessibilityLabel).toBe(link.label);
     });
   });
 
@@ -246,24 +244,46 @@ describe('content', () => {
       np['about.info.title'],
       np['about.links.hint'],
     ].forEach(text => expect(screen.getByText(text)).toBeOnTheScreen());
-    expect(screen.getByText(np['about.link.website'])).toBeOnTheScreen();
-    expect(screen.getByText(np['about.link.whatsapp'])).toBeOnTheScreen();
     expect(screen.queryByText(en['about.site.p1'])).toBeNull();
     expect(screen.queryByText(en['about.links.title'])).toBeNull();
   });
 
-  it('has every English about.* key also in Nepali, translated (brand names stay as they are)', () => {
-    const brandNames = ['facebook', 'instagram', 'tiktok', 'telegram', 'viber'];
-    const aboutKeys = Object.keys(en).filter(
-      key =>
-        key.startsWith('about.') &&
-        !brandNames.some(brand => key === `about.link.${brand}`),
-    );
-    expect(aboutKeys.length).toBeGreaterThanOrEqual(35);
+  it('has every English about.* key also in Nepali, translated', () => {
+    const aboutKeys = Object.keys(en).filter(key => key.startsWith('about.'));
+    expect(aboutKeys.length).toBeGreaterThanOrEqual(30);
     aboutKeys.forEach(key => {
       expect(np[key as keyof typeof np]).toBeTruthy();
       expect(np[key as keyof typeof np]).not.toBe(en[key as keyof typeof en]);
     });
+  });
+
+  it('keeps the seven platform labels in English whatever the app language', async () => {
+    const app = await openAbout();
+    const labels = [
+      'Website',
+      'Facebook',
+      'Instagram',
+      'TikTok',
+      'WhatsApp',
+      'Telegram',
+      'Viber',
+    ];
+    const shown = () =>
+      ABOUT_LINKS.map(
+        link => within(tile(link.id)).getAllByText(/./).at(-1)?.props.children,
+      );
+    expect(shown()).toEqual(labels);
+    await chooseNepaliInSettings(app);
+    // The page really is in Nepali now ...
+    expect(screen.getByText(np['about.links.title'])).toBeOnTheScreen();
+    // ... but the labels, and their accessible names, did not change.
+    expect(shown()).toEqual(labels);
+    ABOUT_LINKS.forEach((link, index) =>
+      expect(tile(link.id).props.accessibilityLabel).toBe(labels[index]),
+    );
+    expect(
+      within(screen.getByTestId('about-links')).queryByText(/च्यानल|वेबसाइट/),
+    ).toBeNull();
   });
 });
 
