@@ -56,6 +56,12 @@ const FEATURES: readonly FeatureBlock[] = [
   },
 ];
 
+/** The platform's official color for the active theme; the app color if none. */
+function linkIconColor(link: AboutLink, isDark: boolean, fallback: string) {
+  const brand = link.brandColor;
+  return brand === null ? fallback : isDark ? brand.dark : brand.light;
+}
+
 /**
  * About Madheshi: the website and social links first, then the website's own
  * description and commitments, then what the app does, then the app version.
@@ -104,7 +110,7 @@ export function AboutScreen() {
               <Icon
                 name={link.icon}
                 size={26}
-                color={theme.colors.primary}
+                color={linkIconColor(link, theme.isDark, theme.colors.primary)}
                 testID={`about-link-icon-${link.id}`}
               />
               <Text style={styles.tileLabel} numberOfLines={2}>

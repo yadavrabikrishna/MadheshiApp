@@ -38,6 +38,20 @@ describe('ABOUT_LINKS', () => {
     });
   });
 
+  it('gives every social platform its official brand color (TikTok is white on dark) and the website none', () => {
+    expect(
+      Object.fromEntries(ABOUT_LINKS.map(l => [l.id, l.brandColor])),
+    ).toEqual({
+      website: null,
+      facebook: { light: '#1877F2', dark: '#1877F2' },
+      instagram: { light: '#E4405F', dark: '#E4405F' },
+      tiktok: { light: '#000000', dark: '#FFFFFF' },
+      whatsapp: { light: '#25D366', dark: '#25D366' },
+      telegram: { light: '#26A5E4', dark: '#26A5E4' },
+      viber: { light: '#7360F2', dark: '#7360F2' },
+    });
+  });
+
   it('only ever uses safe https addresses', () => {
     ABOUT_LINKS.forEach(link => expect(isSafeExternalUrl(link.url)).toBe(true));
   });

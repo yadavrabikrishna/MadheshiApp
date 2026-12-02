@@ -164,6 +164,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
+- Social icons use official brand colors (`brandColor` in `src/features/about/links.ts`; TikTok white on dark; Instagram solid pink instead of its gradient).
 - Telegram/Viber use stand-in Ionicons glyphs (no brand icon in the installed set; no logos drawn by me, no new dependency). Version is read from `package.json` (`0.0.1`) while Android `versionName` is `"1.0"`. Nepali copy is unreviewed. `about.*` copy must stay limited to implemented features (re-check it when News categories/search or other features land). Help & FAQ and Privacy Policy rows remain disabled "Coming soon".
 
 **Next action**

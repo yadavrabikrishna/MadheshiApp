@@ -304,6 +304,29 @@ describe('theme and offline', () => {
     expect(labelColor()).toBe(appColors.dark.text);
   });
 
+  it('colors each icon in its official brand color, and the website icon in the app color', async () => {
+    const { user } = await openAbout();
+    const color = (id: string) =>
+      screen.getByTestId(`about-link-icon-${id}`).props.style?.color ??
+      StyleSheet.flatten(
+        screen.getByTestId(`about-link-icon-${id}`).props.style,
+      ).color;
+    expect(color('website')).toBe(appColors.light.primary);
+    expect(color('facebook')).toBe('#1877F2');
+    expect(color('instagram')).toBe('#E4405F');
+    expect(color('tiktok')).toBe('#000000');
+    expect(color('whatsapp')).toBe('#25D366');
+    expect(color('telegram')).toBe('#26A5E4');
+    expect(color('viber')).toBe('#7360F2');
+
+    await user.press(
+      screen.getByRole('button', { name: en['header.switchToDark'] }),
+    );
+    expect(color('website')).toBe(appColors.dark.primary);
+    expect(color('tiktok')).toBe('#FFFFFF');
+    expect(color('facebook')).toBe('#1877F2');
+  });
+
   it('shows all content and links while the network is down, and uses none itself', async () => {
     installFakeWordPress(() => 'network-error');
     await openAbout();

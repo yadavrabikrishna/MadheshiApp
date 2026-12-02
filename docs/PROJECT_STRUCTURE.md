@@ -80,7 +80,7 @@ src/
                                seven website/social tiles first (two-column grid, platform icon + visible label,
                                `link` role), then the website's description and commitments, then what the app does
                                (News, Interest, Age, Land), then the app version. All text is local EN/NP content
-                               (`about.*` keys); only opening a link needs a network. Icons: Ionicons logos for
+                               (`about.*` keys); only opening a link needs a network. Each social icon uses its official brand color (`brandColor` in `ABOUT_LINKS`; TikTok is white on the dark theme; the website icon uses the app's primary color). Icons: Ionicons logos for
                                Facebook/Instagram/TikTok/WhatsApp, `globe-outline` for the website, and the closest
                                Ionicons glyphs (`paper-plane`, `chatbubble-ellipses`) for Telegram and Viber, which
                                the installed set lacks (official artwork to be supplied by the owner).
