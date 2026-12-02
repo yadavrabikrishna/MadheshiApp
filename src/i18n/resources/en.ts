@@ -355,6 +355,14 @@ export const en = {
   'settings.savedNews.section': 'News',
   'settings.savedNews.title': 'Saved News',
   'settings.savedNews.description': 'Read the articles you saved, even offline',
+  'settings.support.section': 'About & Support',
+  'settings.support.about': 'About Madheshi',
+  'settings.support.about.description': 'Learn about the app and Madheshi.com',
+  'settings.support.help': 'Help & FAQ',
+  'settings.support.help.description': 'Answers to common questions',
+  'settings.support.privacy': 'Privacy Policy',
+  'settings.support.privacy.description': 'How the app handles your data',
+  'settings.support.comingSoon': 'Coming soon',
   'settings.saveError':
     'This setting could not be saved on this device. It may reset when you close the app.',
   'settings.loadError':

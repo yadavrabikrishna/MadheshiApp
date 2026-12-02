@@ -358,6 +358,16 @@ export const np: Translations = {
   'settings.savedNews.title': 'सुरक्षित समाचार',
   'settings.savedNews.description':
     'तपाईंले सुरक्षित गरेका लेखहरू अफलाइन पनि पढ्नुहोस्',
+  'settings.support.section': 'परिचय र सहयोग',
+  'settings.support.about': 'मधेशीको बारेमा',
+  'settings.support.about.description':
+    'एप र Madheshi.com को बारेमा जान्नुहोस्',
+  'settings.support.help': 'सहयोग र प्रश्नोत्तर',
+  'settings.support.help.description': 'सामान्य प्रश्नहरूका उत्तर',
+  'settings.support.privacy': 'गोपनीयता नीति',
+  'settings.support.privacy.description':
+    'एपले तपाईंको डेटा कसरी ह्यान्डल गर्छ',
+  'settings.support.comingSoon': 'छिट्टै आउँदैछ',
   'settings.saveError':
     'यो सेटिङ यो उपकरणमा सुरक्षित गर्न सकिएन। एप बन्द गर्दा यो रिसेट हुन सक्छ।',
   'settings.loadError':
