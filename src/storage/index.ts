@@ -103,6 +103,7 @@ export function createUnavailablePreferencesRepository(
     saveShowThemeShortcut: fail,
     saveShowLanguageShortcut: fail,
     saveShowBookmarksShortcut: fail,
+    saveStartupScreen: fail,
     loadCalculators: fail,
     saveCalculatorSettings: fail,
     saveActiveCalculator: fail,

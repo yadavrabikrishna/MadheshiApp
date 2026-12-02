@@ -12,10 +12,12 @@ import {
   selectShowBookmarksShortcut,
   selectShowLanguageShortcut,
   selectShowThemeShortcut,
+  selectStartupScreen,
   selectThemeMode,
   setBookmarksShortcutVisible,
   setLanguage,
   setLanguageShortcutVisible,
+  setStartupScreen,
   setTheme,
   setThemeShortcutVisible,
 } from '../../features/preferences';
@@ -26,8 +28,15 @@ import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import {
   LANGUAGES,
   LANGUAGE_LABELS,
+  STARTUP_SCREENS,
   THEME_MODES,
 } from '../../types/preferences';
+
+const STARTUP_LABEL_KEYS = {
+  Home: 'tabs.home',
+  News: 'tabs.news',
+  Calculator: 'tabs.calculator',
+} as const;
 
 export function SettingsScreen() {
   const dispatch = useAppDispatch();
@@ -35,6 +44,7 @@ export function SettingsScreen() {
   const language = useAppSelector(selectLanguage);
   const hasUnsaved = useAppSelector(selectHasUnsavedPreferences);
   const loadError = useAppSelector(selectPreferencesLoadError);
+  const startupScreen = useAppSelector(selectStartupScreen);
   const showThemeShortcut = useAppSelector(selectShowThemeShortcut);
   const showLanguageShortcut = useAppSelector(selectShowLanguageShortcut);
   const showBookmarksShortcut = useAppSelector(selectShowBookmarksShortcut);
@@ -51,6 +61,11 @@ export function SettingsScreen() {
   const languageOptions = LANGUAGES.map(code => ({
     value: code,
     label: LANGUAGE_LABELS[code],
+  }));
+
+  const startupOptions = STARTUP_SCREENS.map(screen => ({
+    value: screen,
+    label: t(STARTUP_LABEL_KEYS[screen]),
   }));
 
   return (
@@ -93,6 +108,21 @@ export function SettingsScreen() {
           onChange={code => dispatch(setLanguage(code))}
           accessibilityLabel={t('settings.language')}
         />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle} accessibilityRole="header">
+          {t('settings.startupScreen')}
+        </Text>
+        <SegmentedControl
+          options={startupOptions}
+          value={startupScreen}
+          onChange={screen => dispatch(setStartupScreen(screen))}
+          accessibilityLabel={t('settings.startupScreen')}
+        />
+        <Text style={styles.linkDescription}>
+          {t('settings.startupScreen.description')}
+        </Text>
       </View>
 
       <View style={styles.section}>

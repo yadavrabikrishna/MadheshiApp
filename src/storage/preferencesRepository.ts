@@ -11,8 +11,10 @@ import {
 } from '../types/interestRateConfig';
 import {
   isLanguage,
+  isStartupScreen,
   isThemeMode,
   type Language,
+  type StartupScreen,
   type ThemeMode,
 } from '../types/preferences';
 import type { SqlExecutor } from './types';
@@ -26,6 +28,8 @@ export interface StoredPreferences {
   showLanguageShortcut: boolean | null;
   /** News-header bookmarks icon; `null` when never saved (default: shown). */
   showBookmarksShortcut: boolean | null;
+  /** The tab opened on a cold start; `null` when never saved or not a valid option. */
+  startupScreen: StartupScreen | null;
 }
 
 /** What is saved for the Calculator; `null` / missing entries mean "never saved". */
@@ -49,6 +53,7 @@ export interface PreferencesRepository {
   saveShowThemeShortcut(visible: boolean): Promise<void>;
   saveShowLanguageShortcut(visible: boolean): Promise<void>;
   saveShowBookmarksShortcut(visible: boolean): Promise<void>;
+  saveStartupScreen(screen: StartupScreen): Promise<void>;
   loadCalculators(): Promise<StoredCalculators>;
   /** Persist the complete enabled selection and the active calculator. */
   saveCalculatorSettings(settings: {
@@ -70,6 +75,7 @@ type PreferenceKey =
   | 'showThemeShortcut'
   | 'showLanguageShortcut'
   | 'showBookmarksShortcut'
+  | 'startupScreen'
   | 'calculatorsEnabled'
   | 'calculatorActive'
   | 'interestRateConfigSimple'
@@ -174,6 +180,9 @@ export function createPreferencesRepository(
         showBookmarksShortcut: parseBoolean(
           values.get('showBookmarksShortcut'),
         ),
+        startupScreen: isStartupScreen(values.get('startupScreen'))
+          ? (values.get('startupScreen') as StartupScreen)
+          : null,
       };
     },
     saveTheme: theme => save('theme', theme),
@@ -184,6 +193,7 @@ export function createPreferencesRepository(
       save('showLanguageShortcut', String(visible)),
     saveShowBookmarksShortcut: visible =>
       save('showBookmarksShortcut', String(visible)),
+    saveStartupScreen: screen => save('startupScreen', screen),
     async loadCalculators() {
       const result = await db.executeAsync<{ key: string; value: string }>(
         'SELECT key, value FROM preferences',

@@ -345,6 +345,9 @@ export const en = {
   'settings.theme.light': 'Light',
   'settings.theme.dark': 'Dark',
   'settings.language': 'Language',
+  'settings.startupScreen': 'Startup screen',
+  'settings.startupScreen.description':
+    'The tab that opens when you start the app.',
   'settings.headerShortcuts': 'Header shortcuts',
   'settings.showThemeShortcut': 'Show theme button in header',
   'settings.showLanguageShortcut': 'Show language button in header',

@@ -27,7 +27,7 @@ src/
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping and a dependency-free WordPress HTML -> blocks parser
     newsCache/                 Offline news cache state + thunks (feed and opened articles)
-    preferences/               Theme + language + header-shortcut (theme, language, bookmarks icon) state and persistence thunks
+    preferences/               Theme + language + header-shortcut (theme, language, bookmarks icon) + startup-screen state and persistence thunks
     calculators/               Which calculators are enabled + the active one (saved state),
                                calculatorModel.ts = pure navigation/fallback rules
     interestRateConfig/        Per-calculator (Simple / Compound) rate-entry configuration: state,
@@ -135,7 +135,7 @@ src/
       LandCalculator/            LandCalculatorView, TeraiLandView, HillMountainLandView
       BasicCalculator/           BasicCalculatorView (display + keypad; a feature of this app),
                                  CalculatorKeypad, keypadLayout.ts (key rows: C, DEL, mod, ÷ ...)
-    Settings/                  SettingsScreen (also: Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
+    Settings/                  SettingsScreen (also: "Startup screen" selector Home/News/Calculator; Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2;
@@ -174,6 +174,14 @@ src/
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in
   `migrations.ts`; never edit a released migration.
+- **Startup screen.** The `startupScreen` preference (`Home` | `News` | `Calculator`,
+  default `Home`) is one more row in the existing `preferences` table, loaded by
+  `hydratePreferences` before the app UI renders and changed by `setStartupScreen`
+  (Redux first, then SQLite; no migration needed). `TabNavigator` reads it ONCE at
+  first mount (a `useRef`) as `initialRouteName`, so it applies on a cold start only:
+  changing the setting while running, switching tabs or returning to the app never
+  moves the tab. Missing, invalid or unavailable values (including `Settings` or a
+  nested screen name) load as `null` and fall back to `Home`. Settings is not an option.
 - **Calculator settings: draft vs saved.** Calculator Settings edits a local draft;
   only Save writes it to Redux (`saveCalculatorSettings`) and then to SQLite, in the
   existing `preferences` table under `calculatorsEnabled` (one JSON row, so the seven

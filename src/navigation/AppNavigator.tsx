@@ -1,12 +1,15 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useRef } from 'react';
 
 import { Icon, type IconName } from '../components';
+import { selectStartupScreen } from '../features/preferences';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { CalculatorScreen } from '../screens/Calculator/CalculatorScreen';
 import { CalculatorSettingsScreen } from '../screens/Settings/CalculatorSettingsScreen';
 import { HomeScreen } from '../screens/Home/HomeScreen';
 import { SettingsScreen } from '../screens/Settings/SettingsScreen';
+import { useAppSelector } from '../store';
 import { useAppTheme } from '../theme';
 import { getHeaderOptions } from './headerOptions';
 import { NewsNavigator } from './NewsNavigator';
@@ -72,10 +75,14 @@ function TabNavigator() {
   const theme = useAppTheme();
   const { t } = useTranslation();
   const { colors } = theme;
+  // The startup screen applies on a cold start only: it is read once, when the
+  // tabs first mount (saved preferences are loaded before the app UI renders).
+  // Changing the setting later, or switching tabs, never moves the current tab.
+  const startupScreen = useRef(useAppSelector(selectStartupScreen)).current;
 
   return (
     <Tab.Navigator
-      initialRouteName="Home"
+      initialRouteName={startupScreen}
       screenOptions={{
         ...getHeaderOptions(colors),
 

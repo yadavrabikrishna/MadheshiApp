@@ -27,3 +27,6 @@ export const selectShowBookmarksShortcut = (state: WithPreferences) =>
 
 export const selectPreferencesLoadError = (state: WithPreferences) =>
   state.preferences.loadError;
+
+export const selectStartupScreen = (state: WithPreferences) =>
+  state.preferences.startupScreen;

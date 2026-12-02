@@ -18,6 +18,7 @@ const NOTHING_SAVED = {
   showThemeShortcut: null,
   showLanguageShortcut: null,
   showBookmarksShortcut: null,
+  startupScreen: null,
 };
 
 async function tableNames(db: SqlDatabase): Promise<string[]> {
@@ -272,6 +273,38 @@ describe('preferences repository', () => {
       showLanguageShortcut: false,
     });
   });
+
+  it('saves the startup screen (one row, overwritten) and restores it after a restart', async () => {
+    const file = createRawTestDatabase();
+    const first = createTestDatabase(file);
+    await runMigrations(first);
+    const repository = createPreferencesRepository(first);
+    await repository.saveStartupScreen('News');
+    await repository.saveStartupScreen('Calculator');
+    const rows = await first.executeAsync<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM preferences WHERE key = 'startupScreen'",
+    );
+    expect(rows.rows._array[0].n).toBe(1);
+
+    const second = createTestDatabase(file);
+    await runMigrations(second);
+    expect(await createPreferencesRepository(second).load()).toEqual({
+      ...NOTHING_SAVED,
+      startupScreen: 'Calculator',
+    });
+  });
+
+  it.each(['Settings', 'SavedArticles', 'home', '', '{}', 'null'])(
+    'treats the stored startup screen %p as never saved (Home applies)',
+    async value => {
+      const { db, repository } = await setup();
+      await db.executeAsync(
+        "INSERT INTO preferences (key, value, updated_at) VALUES ('startupScreen', ?, 0)",
+        [value],
+      );
+      expect((await repository.load()).startupScreen).toBeNull();
+    },
+  );
 
   it('survives an app restart (same database file, new connection)', async () => {
     const file = createRawTestDatabase();
