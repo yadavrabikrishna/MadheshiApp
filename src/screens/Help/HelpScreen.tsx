@@ -46,7 +46,7 @@ function Block({ block }: { block: HelpBlock }) {
 }
 
 /**
- * Help & FAQ: five expandable categories (News, Interest, Age, Land and General),
+ * Help & FAQ: six expandable categories (News, Interest, Age, Land, Basic Calculator and General),
  * each with questions that open to answers, step-by-step guides, formulas and
  * worked examples. All text is bundled in the app's translations, so the screen
  * never uses the network.

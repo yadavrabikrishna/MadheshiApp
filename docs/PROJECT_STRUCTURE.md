@@ -79,7 +79,7 @@ src/
                                Root stack screens above the tabs: CalculatorSettings, About and Help
   screens/                   One folder per screen (Home, News, Calculator, Settings)
     Help/                      HelpScreen (root stack route `Help`, opened from Settings > About & Support > Help & FAQ):
-                               five expandable categories (News, Interest, Age, Land, General) of questions with
+                               six expandable categories (News, Interest, Age, Land, Basic Calculator, General) of questions with
                                answers, step lists, formulas and worked examples, built from `features/help` and the
                                `help.*` EN/NP keys. Bundled text only: no network. Uses the shared `ExpandableSection`.
     About/                     AboutScreen (root stack route `About`, opened from Settings > About & Support): the

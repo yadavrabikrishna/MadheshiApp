@@ -198,6 +198,58 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     ],
   },
   {
+    id: 'basic',
+    titleKey: 'help.cat.basic',
+    items: [
+      {
+        id: 'steps',
+        questionKey: 'help.basic.steps.q',
+        blocks: [{ kind: 'steps', textKey: 'help.basic.steps.1' }],
+      },
+      {
+        id: 'keys',
+        questionKey: 'help.basic.keys.q',
+        blocks: [
+          { kind: 'text', textKey: 'help.basic.keys.1' },
+          { kind: 'text', textKey: 'help.basic.keys.2' },
+          { kind: 'text', textKey: 'help.basic.keys.3' },
+        ],
+      },
+      {
+        id: 'order',
+        questionKey: 'help.basic.order.q',
+        blocks: [
+          { kind: 'text', textKey: 'help.basic.order.1' },
+          { kind: 'example', textKey: 'help.basic.order.2' },
+        ],
+      },
+      {
+        id: 'percent',
+        questionKey: 'help.basic.percent.q',
+        blocks: [
+          { kind: 'text', textKey: 'help.basic.percent.1' },
+          { kind: 'example', textKey: 'help.basic.percent.2' },
+          { kind: 'text', textKey: 'help.basic.percent.3' },
+          { kind: 'example', textKey: 'help.basic.percent.4' },
+        ],
+      },
+      {
+        id: 'results',
+        questionKey: 'help.basic.results.q',
+        blocks: [
+          { kind: 'text', textKey: 'help.basic.results.1' },
+          { kind: 'text', textKey: 'help.basic.results.2' },
+          { kind: 'text', textKey: 'help.basic.results.3' },
+        ],
+      },
+      {
+        id: 'offline',
+        questionKey: 'help.basic.offline.q',
+        blocks: [{ kind: 'text', textKey: 'help.basic.offline.1' }],
+      },
+    ],
+  },
+  {
     id: 'general',
     titleKey: 'help.cat.general',
     items: [

@@ -5,6 +5,7 @@
  */
 import { en, type TranslationKey } from '../../../i18n/resources/en';
 import { np } from '../../../i18n/resources/np';
+import { DEFAULT_ENABLED_CALCULATORS } from '../../../types/calculators';
 import { calculateAge } from '../../age';
 import {
   calculateCompoundInterest,
@@ -12,6 +13,12 @@ import {
   normalizeDirectDuration,
   parseNeutralDate,
 } from '../../interest';
+import {
+  evaluateExpression,
+  formatCalculatorResult,
+  INITIAL_CALCULATOR_STATE,
+  pressKey,
+} from '../../simpleCalculator';
 import { landConversionService } from '../../land/landConversionService';
 import { HELP_CATEGORIES } from '..';
 
@@ -33,6 +40,7 @@ describe('structure', () => {
       'interest',
       'age',
       'land',
+      'basic',
       'general',
     ]);
     expect(HELP_CATEGORIES.map(category => text(category.titleKey))).toEqual([
@@ -40,6 +48,7 @@ describe('structure', () => {
       'Interest Calculator',
       'Age Calculator',
       'Land Calculator',
+      'Basic Calculator',
       'General App Questions',
     ]);
   });
@@ -359,5 +368,93 @@ describe('corrections: durations, input limits, precision and offline list', () 
   it('lists the Basic Calculator among the offline features in both languages', () => {
     expect(en['help.general.offline.1']).toContain('Basic calculators');
     expect(np['help.general.offline.1']).toContain('सामान्य क्यालकुलेटर');
+  });
+});
+
+describe('Basic Calculator help', () => {
+  const basic = HELP_CATEGORIES.find(category => category.id === 'basic')!;
+  const value = (expression: string) => {
+    const outcome = evaluateExpression(expression);
+    return outcome.status === 'ok' ? outcome.value : outcome.status;
+  };
+
+  it('has a guide and the practical questions, in both languages', () => {
+    expect(basic.items.map(item => item.id)).toEqual([
+      'steps',
+      'keys',
+      'order',
+      'percent',
+      'results',
+      'offline',
+    ]);
+    expect(basic.items[0].blocks[0].kind).toBe('steps');
+    expect(en['help.cat.basic']).toBe(en['calculator.basic.title']);
+    expect(np['help.cat.basic']).toBe(np['calculator.basic.title']);
+    basic.items.forEach(item => {
+      expect(en[item.questionKey]).toMatch(/\?$/);
+      expect(np[item.questionKey]).toMatch(/\?$/);
+    });
+  });
+
+  it('explains how to turn it on (off by default, in Calculator Settings)', () => {
+    expect(DEFAULT_ENABLED_CALCULATORS.basic).toBe(false);
+    expect(en['help.basic.steps.1']).toContain(
+      'Settings > Calculator Settings',
+    );
+    expect(en['help.basic.steps.1']).toContain('off when you first install');
+    expect(np['help.basic.steps.1']).toContain('सेटिङ > क्यालकुलेटर सेटिङ');
+  });
+
+  it('operator order and percent/mod examples match the engine', () => {
+    expect(value('2+3×4')).toBe('14');
+    expect(value('10÷5×2')).toBe('4');
+    expect(value('10-5-2')).toBe('3');
+    expect(value('200+10%')).toBe('220');
+    expect(value('200-10%')).toBe('180');
+    expect(value('200×10%')).toBe('20');
+    expect(value('10%')).toBe('0.1');
+    expect(value('10mod3')).toBe('1');
+    expect(value('-10mod3')).toBe('-1');
+    expect(value('5.5mod2')).toBe('1.5');
+    expect(value('5%3')).toBe('invalid');
+    expect(value('5×-2')).toBe('-10');
+    expect(en['help.basic.order.2']).toContain('2 + 3 × 4 = 14');
+    expect(en['help.basic.percent.2']).toContain('200 + 10% = 220');
+    expect(en['help.basic.percent.4']).toContain('5.5 mod 2 = 1.5');
+    expect(np['help.basic.order.2']).toContain('२ + ३ × ४ = १४');
+    expect(np['help.basic.percent.4']).toContain('५.५ mod २ = १.५');
+  });
+
+  it('results: 10 decimals, trailing zeros removed, division and mod by zero', () => {
+    const third = evaluateExpression('1÷3');
+    expect(third.status === 'ok' && formatCalculatorResult(third.value)).toBe(
+      '0.3333333333',
+    );
+    expect(en['help.basic.results.1']).toContain('0.3333333333');
+    expect(np['help.basic.results.1']).toContain('०.३३३३३३३३३३');
+    expect(value('5÷0')).toBe('divisionByZero');
+    expect(value('5mod0')).toBe('divisionByZero');
+    expect(en['help.basic.results.3']).toContain(
+      en['calculator.basic.error.divisionByZero'],
+    );
+    expect(en['help.basic.results.3']).toContain(
+      en['calculator.basic.error.invalid'],
+    );
+    expect(np['help.basic.results.3']).toContain(
+      np['calculator.basic.error.divisionByZero'],
+    );
+    expect(np['help.basic.results.3']).toContain(
+      np['calculator.basic.error.invalid'],
+    );
+  });
+
+  it('keypad behavior described in the keys answer matches the state machine', () => {
+    const type = (...keys: Parameters<typeof pressKey>[1][]) =>
+      keys.reduce(pressKey, INITIAL_CALCULATOR_STATE);
+    expect(type('.', '5').tokens.join('')).toBe('0.5');
+    expect(type('1', '.', '2', '.').tokens.join('')).toBe('1.2');
+    expect(type('5', '+', '×').tokens.join(' ')).toBe('5 ×');
+    expect(type('5', '×', '−', '2').tokens.join(' ')).toBe('5 × −2');
+    expect(type('2', '+', '3', 'equals').result).toBe('5');
   });
 });

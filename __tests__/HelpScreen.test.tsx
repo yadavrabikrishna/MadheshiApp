@@ -1,6 +1,6 @@
 /**
  * Issue #118: the Help & FAQ screen. Runs the real app on a Node SQLite test
- * database: it opens from Settings > About & Support, shows five expandable
+ * database: it opens from Settings > About & Support, shows six expandable
  * categories, switches language, and works with the network down because all
  * content is bundled.
  */
@@ -71,7 +71,7 @@ describe('navigation', () => {
 });
 
 describe('categories', () => {
-  it('shows the five categories, collapsed, in the required order', async () => {
+  it('shows the six categories, collapsed, in the required order', async () => {
     await openHelp();
     expect(screen.getByText(en['help.intro'])).toBeOnTheScreen();
     const titles = screen
@@ -82,6 +82,7 @@ describe('categories', () => {
       'Interest Calculator',
       'Age Calculator',
       'Land Calculator',
+      'Basic Calculator',
       'General App Questions',
     ]);
     HELP_CATEGORIES.forEach(({ id }) => {
@@ -183,6 +184,21 @@ describe('content', () => {
     expect(screen.getByText(/Basic calculators/)).toBeOnTheScreen();
   });
 
+  it('shows the Basic Calculator guide, keys, order, percent and results answers', async () => {
+    const { user } = await openHelp();
+    await user.press(category('basic'));
+    expect(
+      HELP_CATEGORIES.find(c => c.id === 'basic')?.items.length,
+    ).toBeGreaterThanOrEqual(5);
+    await user.press(item('basic.steps'));
+    expect(screen.getByText(en['help.basic.steps.1'])).toBeOnTheScreen();
+    await user.press(item('basic.percent'));
+    expect(screen.getByText(/200 \+ 10% = 220/)).toBeOnTheScreen();
+    expect(screen.getByText(/10 mod 3 = 1/)).toBeOnTheScreen();
+    await user.press(item('basic.results'));
+    expect(screen.getByText(/0\.3333333333/)).toBeOnTheScreen();
+  });
+
   it('gives formula and example blocks a spoken label with their kind', async () => {
     const { user } = await openHelp();
     await user.press(category('age'));
@@ -228,6 +244,36 @@ describe('language switching', () => {
     await user.press(item('interest.simple'));
     expect(screen.getByText(np['help.interest.simple.3'])).toBeOnTheScreen();
     expect(np['help.interest.simple.3']).toContain('रु. ३७,०००');
+  });
+});
+
+describe('Basic Calculator help in Nepali', () => {
+  it('switches language and keeps the open Basic Calculator question open', async () => {
+    const { user } = await openHelp();
+    await user.press(category('basic'));
+    await user.press(item('basic.order'));
+    expect(screen.getByText(en['help.basic.order.1'])).toBeOnTheScreen();
+    await user.press(
+      screen.getByRole('button', { name: en['header.changeLanguage'] }),
+    );
+    await user.press(screen.getByRole('radio', { name: 'नेपाली' }));
+    expect(category('basic').props.accessibilityLabel).toBe(
+      np['help.cat.basic'],
+    );
+    expect(screen.getByText(np['help.basic.order.q'])).toBeOnTheScreen();
+    expect(screen.getByText(np['help.basic.order.1'])).toBeOnTheScreen();
+    expect(screen.getByText(np['help.basic.order.2'])).toBeOnTheScreen();
+    expect(screen.queryByText(en['help.basic.order.1'])).toBeNull();
+  });
+
+  it('shows the Basic Calculator guide offline with no network request', async () => {
+    const { user } = await openHelp();
+    network = 'offline';
+    const before = fetchMock.mock.calls.length;
+    await user.press(category('basic'));
+    await user.press(item('basic.steps'));
+    expect(screen.getByText(en['help.basic.steps.1'])).toBeOnTheScreen();
+    expect(fetchMock.mock.calls.length).toBe(before);
   });
 });
 

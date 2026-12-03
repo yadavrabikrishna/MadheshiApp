@@ -424,6 +424,7 @@ export const en = {
   'help.cat.interest': 'Interest Calculator',
   'help.cat.age': 'Age Calculator',
   'help.cat.land': 'Land Calculator',
+  'help.cat.basic': 'Basic Calculator',
   'help.cat.general': 'General App Questions',
   'help.news.read.q': 'How do I read an article?',
   'help.news.read.1':
@@ -539,6 +540,39 @@ export const en = {
     'Mixed Units, Terai: 1 Bigha, 4 Kattha, 10 Dhur.\n1 × 400 + 4 × 20 + 10 = 490 Dhur.\n490 × 182.25 = 89,302.5 sq ft.',
   'help.land.examples.4':
     'Mixed Units, Hill / Mountain: 2 Ropani, 3 Aana.\n2 × 5,476 + 3 × 342.25 = 11,978.75 sq ft.',
+  'help.basic.steps.q': 'Step by step: how do I use the Basic Calculator?',
+  'help.basic.steps.1':
+    '1. Open Settings > Calculator Settings, turn on Basic Calculator and tap Save. It is off when you first install the app.\n2. Open the Calculator tab and choose Basic Calculator.\n3. Tap the number keys, the decimal point and an operator key. The expression you build is shown at the top.\n4. Once the expression is complete, the result appears under it. Tap = to finish the calculation.\n5. Tap C to clear everything, or DEL to remove the last digit or operator.',
+  'help.basic.keys.q': 'What do the keys do?',
+  'help.basic.keys.1':
+    '0 to 9 and the decimal point (.) build a number. A number can have only one decimal point and no extra leading zeros; a point at the start gives 0.',
+  'help.basic.keys.2':
+    '+ adds, − subtracts, × multiplies and ÷ divides. mod gives the remainder of a division. % is the percent sign. = finishes the calculation. C clears everything and DEL deletes the last digit or operator.',
+  'help.basic.keys.3':
+    'If you press an operator right after another operator, the new one replaces it. A − at the start, or right after ×, ÷ or mod, makes the next number negative, for example 5 × −2.',
+  'help.basic.order.q': 'In what order are the operations done?',
+  'help.basic.order.1':
+    '×, ÷ and mod are done before + and −. Operations of the same level go from left to right. There are no brackets.',
+  'help.basic.order.2':
+    '2 + 3 × 4 = 14 (3 × 4 first).\n10 ÷ 5 × 2 = 4 (left to right).\n10 − 5 − 2 = 3.',
+  'help.basic.percent.q': 'How do % and mod work?',
+  'help.basic.percent.1':
+    '% means "divided by 100". When a percentage comes right after + or −, it is taken of the running total on its left. In any other place it is just the fraction.',
+  'help.basic.percent.2':
+    '200 + 10% = 220.\n200 − 10% = 180.\n200 × 10% = 20.\n10% alone = 0.1.',
+  'help.basic.percent.3':
+    'mod is the remainder, not a percent. The result has the sign of the left number. A percent sign cannot be followed by a number, so 5%3 is not allowed.',
+  'help.basic.percent.4': '10 mod 3 = 1.\n−10 mod 3 = −1.\n5.5 mod 2 = 1.5.',
+  'help.basic.results.q': 'How are results and errors shown?',
+  'help.basic.results.1':
+    'The result appears under the expression as soon as the expression is complete, and in large type after you tap =. Results are rounded to at most 10 decimal places, with trailing zeros removed, so 1 ÷ 3 shows 0.3333333333.',
+  'help.basic.results.2':
+    'After =, a digit or the decimal point starts a new calculation, while an operator or % continues from the result. DEL leaves the finished result and deletes the last item.',
+  'help.basic.results.3':
+    'Dividing by zero, or taking mod of zero, shows "Cannot divide by zero". An expression that cannot be valid shows "Invalid expression". The calculation is not saved.',
+  'help.basic.offline.q': 'Does the Basic Calculator need internet?',
+  'help.basic.offline.1':
+    "No. It calculates on your device and works offline. It is the app's own calculator, not your phone's calculator app.",
   'help.general.language.q': 'How do I change the language or theme?',
   'help.general.language.1':
     'Open Settings and choose a Language (English or नेपाली) and a Theme (Light or Dark). You can also show shortcut buttons for them in the header under Settings > Header shortcuts.',
