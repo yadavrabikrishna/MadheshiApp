@@ -141,18 +141,18 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #120 (Privacy Policy access) implemented; see `PROJECT_STATUS.md`. PR to `develop` opened, not merged; awaiting owner review.
+**Handoff status:** Issue #119 (Google Play in-app updates) implemented; see `PROJECT_STATUS.md` and `docs/IN_APP_UPDATES.md`. PR to `develop` opened, not merged; awaiting owner review.
 
 **Last updated:** 2026-12-03
 
 **Task**
 
-- GitHub Issue: #120. Pull Request: against `develop` (`Closes #120`).
-- Objective: Settings > About & Support > Privacy Policy opens https://madheshi.com/privacy-policy/ with graceful failure handling, EN/NP.
+- GitHub Issue: #119. Pull Request: against `develop` (`Closes #119`).
+- Objective: Settings > App > Check for Updates and Play In-App Updates prompts (flexible/immediate only as Play allows), EN/NP.
 
 **Repository state**
 
-- Branch: `feature/settings-privacy-policy`, based on `develop` @ `dfbd105`. Committed and pushed once the PR is open (verify with `git ls-remote origin feature/settings-privacy-policy`).
+- Branch: `feature/play-in-app-updates`, based on `develop` @ `a0d2440`. Committed and pushed once the PR is open (verify with `git ls-remote origin feature/play-in-app-updates`).
 
 **Progress**
 
@@ -160,15 +160,15 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, prettier check, `npx jest --runInBand --forceExit`: results in the PR. Not run: Android device/emulator.
+- `npx tsc --noEmit`, `npm run lint`, prettier check, `npx jest --runInBand --forceExit`: results in the PR. Not run: Android build, device/emulator, any real Google Play update.
 
 **Known problems and decisions**
 
-- The published policy covers the website only and does not mention the app (details in `PROJECT_STATUS.md`); not changed here. Nepali copy is unreviewed.
+- Needs Play Internal Testing (`docs/IN_APP_UPDATES.md` section 7). Library cannot resume an interrupted immediate update. Release uses the debug keystore and `versionCode 1`; owner must settle signing/applicationId before upload. Nepali copy is unreviewed.
 
 **Next action**
 
-- Owner review; decide on the policy gaps.
+- Owner review; then Internal Testing on a Play-distributed build.
 
 ## Handoff quality checklist
 

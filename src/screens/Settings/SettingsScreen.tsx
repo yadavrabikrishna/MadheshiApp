@@ -32,6 +32,7 @@ import {
   THEME_MODES,
 } from '../../types/preferences';
 import { AboutSupportSection } from './AboutSupportSection';
+import { AppSection } from './AppSection';
 
 const STARTUP_LABEL_KEYS = {
   Home: 'tabs.home',
@@ -208,6 +209,9 @@ export function SettingsScreen() {
       </View>
 
       <AboutSupportSection />
+
+      <AppSection />
+      
     </ScrollView>
   );
 }

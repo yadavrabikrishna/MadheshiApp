@@ -109,5 +109,7 @@ export function createUnavailablePreferencesRepository(
     saveActiveCalculator: fail,
     loadInterestRateConfigs: fail,
     saveInterestRateConfig: fail,
+    loadUpdateState: fail,
+    saveUpdateState: fail,
   };
 }

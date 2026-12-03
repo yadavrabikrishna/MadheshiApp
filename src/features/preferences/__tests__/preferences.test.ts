@@ -55,6 +55,12 @@ function fakeRepository(
       .fn()
       .mockResolvedValue({ simple: null, compound: null }),
     saveInterestRateConfig: jest.fn().mockResolvedValue(undefined),
+    loadUpdateState: jest.fn().mockResolvedValue({
+      lastCheckedAt: null,
+      dismissed: null,
+      startedVersionCode: null,
+    }),
+    saveUpdateState: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   };
 }

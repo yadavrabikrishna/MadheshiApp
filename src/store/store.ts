@@ -8,6 +8,7 @@ import {
   newsCacheReducer,
   type NewsCacheThunkExtra,
 } from '../features/newsCache';
+import { appUpdateReducer } from '../features/appUpdate';
 import { calculatorsReducer } from '../features/calculators';
 import { newsApi } from '../features/news';
 import { interestRateConfigReducer } from '../features/interestRateConfig';
@@ -22,6 +23,7 @@ const rootReducer = combineReducers({
   interestRateConfig: interestRateConfigReducer,
   bookmarks: bookmarksReducer,
   newsCache: newsCacheReducer,
+  appUpdate: appUpdateReducer,
   [newsApi.reducerPath]: newsApi.reducer,
 });
 

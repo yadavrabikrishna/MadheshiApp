@@ -597,6 +597,46 @@ export const en = {
     'Where are the Madheshi.com website and social links?',
   'help.general.links.1': 'Open Settings > About & Support > About Madheshi.',
 
+  'settings.app.section': 'App',
+  'settings.app.version': 'Version {version}',
+  'update.row.title': 'Check for Updates',
+  'update.row.restart': 'Restart to finish updating',
+  'update.row.hint': 'Asks Google Play whether a newer version is available',
+  'update.status.idle': 'Check Google Play for a newer version.',
+  'update.status.checking': 'Checking Google Play…',
+  'update.status.upToDate': 'You have the latest version.',
+  'update.status.available': 'A new version (build {version}) is available.',
+  'update.status.starting': 'Starting the update…',
+  'update.status.downloading': 'Downloading the update… {percent}%',
+  'update.status.downloadingUnknown': 'Downloading the update…',
+  'update.status.downloaded': 'The update is downloaded. Restart to finish.',
+  'update.status.installing': 'Installing the update…',
+  'update.status.installed': 'The update was installed.',
+  'update.status.inProgress': 'Google Play is already installing an update.',
+  'update.status.notAllowed':
+    'An update exists, but Google Play cannot install it right now. Please try again later.',
+  'update.status.cancelled': 'The update was cancelled.',
+  'update.status.failed':
+    'The update could not be completed. Please try again.',
+  'update.status.notEligible':
+    'Updates through Google Play are not available for this installation. They work only when the app is installed from Google Play.',
+  'update.status.unsupported':
+    'In-app updates are not supported on this device.',
+  'update.status.error':
+    'Could not check for updates. Check your internet connection and try again.',
+  'update.prompt.title': 'Update available',
+  'update.prompt.body':
+    'A new version (build {version}) is ready on Google Play. You can keep using the app while it downloads.',
+  'update.prompt.bodyImmediate':
+    'A new version (build {version}) is ready on Google Play. This is an important update: Google Play will install it and restart the app.',
+  'update.prompt.updateNow': 'Update Now',
+  'update.prompt.later': 'Later',
+  'update.restart.title': 'Update ready',
+  'update.restart.body':
+    'The update has been downloaded. Restart the app to finish installing it.',
+  'update.restart.now': 'Restart now',
+  'update.progress.label': 'Downloading update {percent}%',
+
   'settings.saveError':
     'This setting could not be saved on this device. It may reset when you close the app.',
   'settings.loadError':
