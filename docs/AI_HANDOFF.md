@@ -141,36 +141,34 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #117 (bilingual About Madheshi screen) implemented, committed and pushed; PR to `develop` opened, not merged; awaiting owner review and decisions on Telegram/Viber icons and the version source
+**Handoff status:** Issue #118 (bilingual offline Help & FAQ) implemented; see `PROJECT_STATUS.md`. PR to `develop` opened, not merged; awaiting owner review.
 
 **Last updated:** 2026-12-02
 
 **Task**
 
-- GitHub Issue: #117. Pull Request: against `develop` (`Closes #117`).
-- Objective: About Madheshi screen (seven links, website description and commitments, app features, version) in English and Nepali, opened from Settings.
+- GitHub Issue: #118. Pull Request: against `develop` (`Closes #118`).
+- Objective: Help & FAQ screen with five categories, EN/NP, offline, formulas and worked examples matching the engines.
 
 **Repository state**
 
-- Branch: `feature/about-madheshi-screen`, based on `develop` @ `69b8504`. Working tree clean after the commit; pushed to `origin/feature/about-madheshi-screen`.
+- Branch: `feature/help-faq-guides`, based on `develop` @ `e1de188`. Committed and pushed once the PR is open (verify with `git ls-remote origin feature/help-faq-guides`).
 
 **Progress**
 
-- Completed and verified by Jest: see the Issue #117 checkpoint in `PROJECT_STATUS.md`. In progress: none.
+- Completed; in progress: none.
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, `npx prettier --check src __tests__ PROJECT_STATUS.md docs/AI_HANDOFF.md docs/PROJECT_STRUCTURE.md jest.setup.js`, `npx jest --runInBand`; results in the PR. Not run: Android device/emulator, real app/browser link opening.
+- `npx tsc --noEmit`, `npm run lint`, prettier check, `npx jest --runInBand --forceExit`: results in the PR. Not run: Android device/emulator.
 
 **Known problems and decisions**
 
-- Social platform labels are fixed English strings in `ABOUT_LINKS.label` (not in i18n; they must not change with the app language).
-- Social icons use official brand colors (`brandColor` in `src/features/about/links.ts`; TikTok white on dark; Instagram solid pink instead of its gradient).
-- Telegram/Viber use stand-in Ionicons glyphs (no brand icon in the installed set; no logos drawn by me, no new dependency). Version is read from `package.json` (`0.0.1`) while Android `versionName` is `"1.0"`. Nepali copy is unreviewed. `about.*` copy must stay limited to implemented features (re-check it when News categories/search or other features land). Help & FAQ and Privacy Policy rows remain disabled "Coming soon".
+- "Check for Updates" is not implemented, so it is not documented. Nepali copy is unreviewed. Privacy Policy row remains disabled "Coming soon".
 
 **Next action**
 
-- Owner review; supply official Telegram/Viber artwork if wanted; decide the authoritative version source; then implement Help & FAQ and Privacy Policy.
+- Owner review; then Privacy Policy.
 
 ## Handoff quality checklist
 

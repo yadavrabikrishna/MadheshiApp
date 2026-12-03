@@ -47,7 +47,10 @@ const ENTRIES: readonly SupportEntry[] = [
 function useOpeners(): Partial<Record<EntryId, () => void>> {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  return { about: () => navigation.navigate('About') };
+  return {
+    about: () => navigation.navigate('About'),
+    help: () => navigation.navigate('Help'),
+  };
 }
 
 /** The "About & Support" group of the Settings screen (three entries). */
