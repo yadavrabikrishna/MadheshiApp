@@ -1,4 +1,4 @@
-package com.madheshiapp
+package com.madheshi
 
 import android.app.Application
 import com.facebook.react.PackageList

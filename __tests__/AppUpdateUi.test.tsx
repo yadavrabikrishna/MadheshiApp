@@ -55,16 +55,11 @@ const checkRow = () => screen.getByTestId('settings-check-updates');
 const emit = (fn: () => void) => act(async () => fn());
 
 describe('Settings > App', () => {
-  it('shows the App section with the version and a Check for Updates row', async () => {
+  it('shows a Check for Updates row without an App heading or version label', async () => {
     setPlayUpdates(upToDate());
     const app = await launchApp();
     await openSettings(app);
-    expect(
-      screen.getByRole('header', { name: en['settings.app.section'] }),
-    ).toBeOnTheScreen();
-    expect(screen.getByTestId('settings-app-version')).toHaveTextContent(
-      /^Version \d/,
-    );
+    expect(screen.queryByTestId('settings-app-version')).toBeNull();
     expect(checkRow().props.accessibilityLabel).toBe(en['update.row.title']);
     expect(checkRow().props.accessibilityState).toMatchObject({
       disabled: false,

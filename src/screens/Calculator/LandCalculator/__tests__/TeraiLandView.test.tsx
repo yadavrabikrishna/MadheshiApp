@@ -516,7 +516,7 @@ describe('TeraiLandView: Copy, Share and Save Image (shared implementation)', ()
       'file:///cache/land.png',
       {
         type: 'photo',
-        album: 'MadheshiApp',
+        album: 'Madheshi',
       },
     );
     expect(

@@ -13,7 +13,7 @@ import { releaseSharedImage } from './shareImage';
 export type SaveImageOutcome = 'saved' | 'denied' | 'failed';
 
 /** Gallery folder the images are saved into (Android 10 and later: DCIM). */
-export const DEFAULT_GALLERY_ALBUM = 'MadheshiApp';
+export const DEFAULT_GALLERY_ALBUM = 'Madheshi';
 
 type SaveStage = 'permission' | 'capture' | 'save' | 'cleanup';
 
