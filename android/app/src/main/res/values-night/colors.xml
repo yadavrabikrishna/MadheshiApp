@@ -1,0 +1,4 @@
+<resources>
+    <!-- Matches the app's dark theme background (src/theme/colors.ts). -->
+    <color name="launch_background">#111827</color>
+</resources>

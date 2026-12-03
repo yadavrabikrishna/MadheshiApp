@@ -1536,7 +1536,7 @@ describe('Simple Interest calculator: save result image to gallery (Issue #37)',
     ).toBe('result-card-image');
     expect(CameraRoll.saveAsset).toHaveBeenCalledWith('file:///cache/s.png', {
       type: 'photo',
-      album: 'MadheshiApp',
+      album: 'Madheshi',
     });
     expect(
       await screen.findByText(en['resultActions.saved']),

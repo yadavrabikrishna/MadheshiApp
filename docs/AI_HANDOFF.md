@@ -141,18 +141,18 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #119 (Google Play in-app updates) implemented; see `PROJECT_STATUS.md` and `docs/IN_APP_UPDATES.md`. PR to `develop` opened, not merged; awaiting owner review.
+**Handoff status:** Issue #126 (Madheshi V1 app identity) implemented; see `PROJECT_STATUS.md` and `docs/RELEASE_PREPARATION.md`. PR to `develop` opened, not merged; awaiting owner review.
 
 **Last updated:** 2026-12-03
 
 **Task**
 
-- GitHub Issue: #119. Pull Request: against `develop` (`Closes #119`).
-- Objective: Settings > App > Check for Updates and Play In-App Updates prompts (flexible/immediate only as Play allows), EN/NP.
+- GitHub Issue: #126. Pull Request: against `develop` (`Closes #126`).
+- Objective: final app name, `com.madheshi` identifiers, version 1.0.0, build numbers 1, launch screens. Excluded: signing, icons.
 
 **Repository state**
 
-- Branch: `feature/play-in-app-updates`, based on `develop` @ `a0d2440`. Committed and pushed once the PR is open (verify with `git ls-remote origin feature/play-in-app-updates`).
+- Branch: `chore/release-app-identity`, based on `develop` @ `bc28100`. Committed and pushed once the PR is open (verify with `git ls-remote origin chore/release-app-identity`).
 
 **Progress**
 
@@ -160,15 +160,15 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Validation**
 
-- `npx tsc --noEmit`, `npm run lint`, prettier check, `npx jest --runInBand --forceExit`: results in the PR. Not run: Android build, device/emulator, any real Google Play update.
+- tsc, lint, prettier, jest: results in the PR. Not run: Android build (no SDK), any iOS build.
 
 **Known problems and decisions**
 
-- Needs Play Internal Testing (`docs/IN_APP_UPDATES.md` section 7). Library cannot resume an interrupted immediate update. Release uses the debug keystore and `versionCode 1`; owner must settle signing/applicationId before upload. Nepali copy is unreviewed.
+- Release signing and icons remain open (owner). iOS internal project names intentionally still `MadheshiApp`. Gallery album renamed to `Madheshi`.
 
 **Next action**
 
-- Owner review; then Internal Testing on a Play-distributed build.
+- Owner review; then logo/icons and the Play upload key.
 
 ## Handoff quality checklist
 

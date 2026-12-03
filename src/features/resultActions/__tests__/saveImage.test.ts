@@ -62,7 +62,7 @@ describe('saveViewAsImage', () => {
     );
     expect(CameraRoll.saveAsset).toHaveBeenCalledWith(URI, {
       type: 'photo',
-      album: 'MadheshiApp',
+      album: 'Madheshi',
     });
   });
 

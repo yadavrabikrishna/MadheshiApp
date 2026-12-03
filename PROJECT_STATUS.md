@@ -107,6 +107,14 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — Issue #126: Madheshi V1 app identity and branding, 2026-12-03 (branch `chore/release-app-identity` from `develop` @ `bc28100`, which includes #125; PR to `develop` pending owner review)
+
+- Completed: Android applicationId/namespace/Kotlin package `com.madheshi` (sources moved with `git mv`), iOS bundle identifier `com.madheshi` for Debug and Release, display name `Madheshi` on both, version `1.0.0` (package.json, `versionName`, `MARKETING_VERSION`), versionCode and iOS build number `1`, component name `Madheshi` registered consistently (app.json, MainActivity, SceneDelegate), npm package name `madheshi`, iOS launch screen without React Native branding, Android launch background (light/dark, Android 12+ splash colour), Save Image gallery album `Madheshi`. Details and open items: `docs/RELEASE_PREPARATION.md`.
+- Kept: iOS project/target/scheme/folder names `MadheshiApp` (internal; no Xcode to verify a rename).
+- NOT done (out of scope): release signing (release is still signed with the debug keystore; no release keystore exists anywhere checked), app icons (still React Native defaults; owner supplies the logo).
+- NOT verified: Android build (no SDK), any iOS build/device testing.
+- Next action: owner review; supply the logo and configure the Play upload key before the first AAB.
+
 ### Checkpoint — Issue #119: Google Play update checks and in-app update prompts, 2026-12-03 (branch `feature/play-in-app-updates` from `develop` @ `a0d2440`; PR to `develop` pending owner review)
 
 - Completed: Settings > App (version + Check for Updates), startup/foreground quiet checks, bilingual update prompt (Update Now / Later), flexible download with progress and a restart confirmation before Play's complete-update, immediate update only when Play reports it allowed and critical (or the only allowed type), cancel/failure/not-eligible/unsupported/offline messages, 3-day prompt suppression, 24 h auto-check throttle, persisted state (`appUpdateState` in the SQLite preferences table, no migration), re-attach of an interrupted flexible download. Library: `sp-react-native-in-app-updates` 2.0.0 (exact), used through its native TurboModule only. Details, compatibility reasoning and the Internal Testing steps: `docs/IN_APP_UPDATES.md`.
