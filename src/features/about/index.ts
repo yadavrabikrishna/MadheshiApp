@@ -1,4 +1,9 @@
-export { ABOUT_LINKS, type AboutLink, type AboutLinkId } from './links';
+export {
+  ABOUT_LINKS,
+  PRIVACY_POLICY_URL,
+  type AboutLink,
+  type AboutLinkId,
+} from './links';
 export {
   isSafeExternalUrl,
   openExternalLink,

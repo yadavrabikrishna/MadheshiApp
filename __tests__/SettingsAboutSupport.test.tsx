@@ -1,14 +1,16 @@
 /**
- * Issue #116: the About & Support group in Settings. About Madheshi and Help & FAQ
- * open their screens; Privacy Policy has no destination yet, so it is a disabled
- * "Coming soon" row (no placeholder screen, no guessed link). Runs the real app on a Node SQLite
+ * Issues #116 and #120: the About & Support group in Settings. About Madheshi and
+ * Help & FAQ open their screens; Privacy Policy opens the official web page
+ * through the shared external-link handling. Runs the real app on a Node SQLite
  * test database.
  */
 import { screen, within } from '@testing-library/react-native';
 import { Linking, StyleSheet } from 'react-native';
 
+import { PRIVACY_POLICY_URL, isSafeExternalUrl } from '../src/features/about';
 import { en } from '../src/i18n/resources/en';
 import { np } from '../src/i18n/resources/np';
+import { installFakeClipboard } from '../src/test-utils/fakeClipboard';
 import { installFakeWordPress } from '../src/test-utils/fakeWordPress';
 import { launchApp } from '../src/test-utils/launchApp';
 import { appColors } from '../src/theme/colors';
@@ -28,6 +30,7 @@ jest.setTimeout(60000);
 
 beforeEach(() => {
   installFakeWordPress(() => ({ body: [], totalPages: 1 }));
+  jest.mocked(Linking.openURL).mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -86,29 +89,27 @@ describe('rendering', () => {
     );
   });
 
-  it('opens About Madheshi and Help & FAQ, and marks Privacy Policy "Coming soon" until it exists', async () => {
+  it('has all three entries available, with no "Coming soon" left', async () => {
     await openSettings();
-    (['about', 'help'] as const).forEach(id =>
+    IDS.forEach(id =>
       expect(entry(id).props.accessibilityState).toMatchObject({
         disabled: false,
       }),
     );
-    expect(entry('privacy').props.accessibilityState).toMatchObject({
-      disabled: true,
-    });
     expect(
-      within(group()).getAllByText(en['settings.support.comingSoon']),
-    ).toHaveLength(1);
+      within(group()).queryByText(en['settings.support.comingSoon']),
+    ).toBeNull();
+    expect(entry('privacy').props.accessibilityHint).toBe(
+      en['settings.support.privacy.hint'],
+    );
   });
 });
 
 describe('navigation safety', () => {
-  it('pressing an unavailable entry neither navigates nor opens a link', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL');
-    const { user, navigationRef } = await openSettings();
-    await user.press(entry('privacy'));
-    expect(openURL).not.toHaveBeenCalled();
-    expect(navigationRef.getCurrentRoute()?.name).toBe('Settings');
+  it('pressing About or Help never opens an external link', async () => {
+    const { user } = await openSettings();
+    await user.press(entry('about'));
+    expect(Linking.openURL).not.toHaveBeenCalled();
   });
 
   it('opens the About Madheshi screen from its entry', async () => {
@@ -129,6 +130,60 @@ describe('navigation safety', () => {
       screen.getByRole('button', { name: en['settings.savedNews.title'] }),
     );
     expect(navigationRef.getCurrentRoute()?.name).toBe('SavedArticles');
+  });
+});
+
+describe('Privacy Policy link', () => {
+  it('uses exactly the verified official address', () => {
+    expect(PRIVACY_POLICY_URL).toBe('https://madheshi.com/privacy-policy/');
+    expect(isSafeExternalUrl(PRIVACY_POLICY_URL)).toBe(true);
+  });
+
+  it('opens the official policy once and stays on Settings', async () => {
+    const { user, navigationRef } = await openSettings();
+    await user.press(entry('privacy'));
+    expect(Linking.openURL).toHaveBeenCalledTimes(1);
+    expect(Linking.openURL).toHaveBeenCalledWith(
+      'https://madheshi.com/privacy-policy/',
+    );
+    expect(navigationRef.getCurrentRoute()?.name).toBe('Settings');
+    expect(screen.queryByTestId('settings-support-privacy-problem')).toBeNull();
+  });
+
+  it('copies the address and says so when nothing can open it', async () => {
+    installFakeClipboard('working');
+    jest.mocked(Linking.openURL).mockRejectedValue(new Error('no handler'));
+    const { user } = await openSettings();
+    await user.press(entry('privacy'));
+    expect(
+      await screen.findByText(en['settings.support.privacy.copied']),
+    ).toBeOnTheScreen();
+  });
+
+  it('says so, without crashing, when it can be neither opened nor copied; success clears it', async () => {
+    installFakeClipboard('silentFailure');
+    jest.mocked(Linking.openURL).mockRejectedValue(new Error('no handler'));
+    const { user } = await openSettings();
+    await user.press(entry('privacy'));
+    expect(
+      await screen.findByText(en['settings.support.privacy.failed']),
+    ).toBeOnTheScreen();
+    jest.mocked(Linking.openURL).mockResolvedValue(undefined);
+    await user.press(entry('privacy'));
+    expect(
+      screen.queryByText(en['settings.support.privacy.failed']),
+    ).toBeNull();
+  });
+
+  it('shows the problem messages in Nepali', async () => {
+    installFakeClipboard('working');
+    jest.mocked(Linking.openURL).mockRejectedValue(new Error('no handler'));
+    const { user } = await openSettings();
+    await user.press(screen.getByRole('radio', { name: 'नेपाली' }));
+    await user.press(entry('privacy'));
+    expect(
+      await screen.findByText(np['settings.support.privacy.copied']),
+    ).toBeOnTheScreen();
   });
 });
 
@@ -156,8 +211,11 @@ describe('localization and theme', () => {
       expect(within(group()).getByText(text)).toBeOnTheScreen(),
     );
     expect(
-      within(group()).getAllByText(np['settings.support.comingSoon']),
-    ).toHaveLength(1);
+      within(group()).queryByText(np['settings.support.comingSoon']),
+    ).toBeNull();
+    expect(entry('privacy').props.accessibilityHint).toBe(
+      np['settings.support.privacy.hint'],
+    );
     expect(within(group()).queryByText(EN[0])).toBeNull();
   });
 

@@ -141,18 +141,18 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #118 (bilingual offline Help & FAQ) implemented; see `PROJECT_STATUS.md`. PR to `develop` opened, not merged; awaiting owner review.
+**Handoff status:** Issue #120 (Privacy Policy access) implemented; see `PROJECT_STATUS.md`. PR to `develop` opened, not merged; awaiting owner review.
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 **Task**
 
-- GitHub Issue: #118. Pull Request: against `develop` (`Closes #118`).
-- Objective: Help & FAQ screen with five categories, EN/NP, offline, formulas and worked examples matching the engines.
+- GitHub Issue: #120. Pull Request: against `develop` (`Closes #120`).
+- Objective: Settings > About & Support > Privacy Policy opens https://madheshi.com/privacy-policy/ with graceful failure handling, EN/NP.
 
 **Repository state**
 
-- Branch: `feature/help-faq-guides`, based on `develop` @ `e1de188`. Committed and pushed once the PR is open (verify with `git ls-remote origin feature/help-faq-guides`).
+- Branch: `feature/settings-privacy-policy`, based on `develop` @ `dfbd105`. Committed and pushed once the PR is open (verify with `git ls-remote origin feature/settings-privacy-policy`).
 
 **Progress**
 
@@ -164,11 +164,11 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Known problems and decisions**
 
-- "Check for Updates" is not implemented, so it is not documented. Nepali copy is unreviewed. Privacy Policy row remains disabled "Coming soon".
+- The published policy covers the website only and does not mention the app (details in `PROJECT_STATUS.md`); not changed here. Nepali copy is unreviewed.
 
 **Next action**
 
-- Owner review; then Privacy Policy.
+- Owner review; decide on the policy gaps.
 
 ## Handoff quality checklist
 

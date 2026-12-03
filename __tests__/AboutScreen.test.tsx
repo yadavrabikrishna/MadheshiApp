@@ -78,10 +78,10 @@ describe('navigation', () => {
       navigationRef.dispatch(CommonActions.goBack());
     });
     expect(navigationRef.getCurrentRoute()?.name).toBe('Settings');
-    // Privacy Policy is still not available.
+    // Privacy Policy is available too (Issue #120).
     expect(
       screen.getByTestId('settings-support-privacy').props.accessibilityState,
-    ).toMatchObject({ disabled: true });
+    ).toMatchObject({ disabled: false });
   });
 });
 
