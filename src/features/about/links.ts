@@ -88,3 +88,9 @@ export const ABOUT_LINKS: readonly AboutLink[] = [
     brandColor: { light: '#7360F2', dark: '#7360F2' },
   },
 ];
+
+/**
+ * The official, published Privacy Policy (verified by the project owner in
+ * Issue #120). The policy lives on the website and is not copied into the app.
+ */
+export const PRIVACY_POLICY_URL = 'https://madheshi.com/privacy-policy/';

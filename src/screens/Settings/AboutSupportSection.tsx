@@ -1,8 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '../../components';
+import {
+  PRIVACY_POLICY_URL,
+  openExternalLink,
+  type OpenLinkResult,
+} from '../../features/about';
 import { useTranslation, type TranslationKey } from '../../i18n';
 import type { RootStackParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
@@ -44,21 +50,34 @@ const ENTRIES: readonly SupportEntry[] = [
  * as "Coming soon", so nothing in Settings is a dead tap, a placeholder screen or
  * a guessed link. Register the opener here when the destination is delivered.
  */
-function useOpeners(): Partial<Record<EntryId, () => void>> {
+function useOpeners(
+  openPrivacyPolicy: () => void,
+): Partial<Record<EntryId, () => void>> {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return {
     about: () => navigation.navigate('About'),
     help: () => navigation.navigate('Help'),
+    privacy: openPrivacyPolicy,
   };
 }
 
-/** The "About & Support" group of the Settings screen (three entries). */
+/** The "About & Support" group of the Settings screen (three entries; Privacy Policy opens the official web page). */
 export function AboutSupportSection() {
   const { t } = useTranslation();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
-  const openers = useOpeners();
+  // Privacy Policy is the official web page: it opens through the shared
+  // external-link handling (https only, never throws, copies the address when
+  // nothing can open it). Its text is not copied into the app.
+  const [privacyProblem, setPrivacyProblem] = useState<OpenLinkResult | null>(
+    null,
+  );
+  const openPrivacyPolicy = useCallback(async () => {
+    const result = await openExternalLink(PRIVACY_POLICY_URL);
+    setPrivacyProblem(result === 'opened' ? null : result);
+  }, []);
+  const openers = useOpeners(openPrivacyPolicy);
 
   return (
     <View style={styles.section} testID="settings-about-support">
@@ -78,7 +97,13 @@ export function AboutSupportSection() {
             accessibilityRole="button"
             accessibilityLabel={t(labelKey)}
             accessibilityHint={
-              available ? t(descriptionKey) : t('settings.support.comingSoon')
+              available
+                ? t(
+                    id === 'privacy'
+                      ? 'settings.support.privacy.hint'
+                      : descriptionKey,
+                  )
+                : t('settings.support.comingSoon')
             }
             accessibilityState={{ disabled: !available }}
           >
@@ -101,6 +126,19 @@ export function AboutSupportSection() {
           </Pressable>
         );
       })}
+      {privacyProblem !== null ? (
+        <Text
+          style={styles.problem}
+          accessibilityLiveRegion="polite"
+          testID="settings-support-privacy-problem"
+        >
+          {t(
+            privacyProblem === 'copied'
+              ? 'settings.support.privacy.copied'
+              : 'settings.support.privacy.failed',
+          )}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -124,6 +162,16 @@ const createStyles = (theme: AppTheme) => ({
   text: { flex: 1, gap: 2 },
   label: { fontSize: 16, color: theme.colors.text },
   description: { fontSize: 13, color: theme.colors.textSecondary },
+  problem: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: theme.colors.text,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: 10,
+    padding: 12,
+  },
   comingSoon: {
     fontSize: 12,
     fontWeight: '600' as const,

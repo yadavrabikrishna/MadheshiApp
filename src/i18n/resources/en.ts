@@ -361,7 +361,14 @@ export const en = {
   'settings.support.help': 'Help & FAQ',
   'settings.support.help.description': 'Answers to common questions',
   'settings.support.privacy': 'Privacy Policy',
-  'settings.support.privacy.description': 'How the app handles your data',
+  'settings.support.privacy.description':
+    'Read the official policy on Madheshi.com',
+  'settings.support.privacy.hint':
+    'Opens the policy in your browser. Needs an internet connection.',
+  'settings.support.privacy.copied':
+    'The Privacy Policy could not be opened here. Its address was copied, so you can paste it into a browser.',
+  'settings.support.privacy.failed':
+    'The Privacy Policy could not be opened. Please try again later.',
   'settings.support.comingSoon': 'Coming soon',
   'about.title': 'About Madheshi',
   'about.links.title': 'Website & social',

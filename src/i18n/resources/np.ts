@@ -366,7 +366,13 @@ export const np: Translations = {
   'settings.support.help.description': 'सामान्य प्रश्नहरूका उत्तर',
   'settings.support.privacy': 'गोपनीयता नीति',
   'settings.support.privacy.description':
-    'एपले तपाईंको डेटा कसरी ह्यान्डल गर्छ',
+    'Madheshi.com मा आधिकारिक नीति पढ्नुहोस्',
+  'settings.support.privacy.hint':
+    'नीति तपाईंको ब्राउजरमा खुल्छ। इन्टरनेट चाहिन्छ।',
+  'settings.support.privacy.copied':
+    'गोपनीयता नीति यहाँबाट खोल्न सकिएन। यसको लिङ्क कपी गरिएको छ, ब्राउजरमा पेस्ट गरेर खोल्न सक्नुहुन्छ।',
+  'settings.support.privacy.failed':
+    'गोपनीयता नीति खोल्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।',
   'settings.support.comingSoon': 'छिट्टै आउँदैछ',
   'about.title': 'मधेशीको बारेमा',
   'about.links.title': 'वेबसाइट र सामाजिक सञ्जाल',
