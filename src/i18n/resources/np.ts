@@ -598,6 +598,45 @@ export const np: Translations = {
   'help.general.links.q': 'Madheshi.com वेबसाइट र सामाजिक लिंक कहाँ छन्?',
   'help.general.links.1': 'सेटिङ > परिचय र सहयोग > मधेशीको बारेमा खोल्नुहोस्।',
 
+  'settings.app.section': 'एप',
+  'settings.app.version': 'संस्करण {version}',
+  'update.row.title': 'अपडेट जाँच गर्नुहोस्',
+  'update.row.restart': 'अपडेट पूरा गर्न पुनः सुरु गर्नुहोस्',
+  'update.row.hint': 'नयाँ संस्करण उपलब्ध छ कि छैन भनी गुगल प्लेलाई सोध्छ',
+  'update.status.idle': 'नयाँ संस्करणका लागि गुगल प्ले जाँच्नुहोस्।',
+  'update.status.checking': 'गुगल प्ले जाँच गर्दै…',
+  'update.status.upToDate': 'तपाईंसँग पछिल्लो संस्करण छ।',
+  'update.status.available': 'नयाँ संस्करण (बिल्ड {version}) उपलब्ध छ।',
+  'update.status.starting': 'अपडेट सुरु गर्दै…',
+  'update.status.downloading': 'अपडेट डाउनलोड हुँदैछ… {percent}%',
+  'update.status.downloadingUnknown': 'अपडेट डाउनलोड हुँदैछ…',
+  'update.status.downloaded':
+    'अपडेट डाउनलोड भयो। पूरा गर्न पुनः सुरु गर्नुहोस्।',
+  'update.status.installing': 'अपडेट इन्स्टल गर्दै…',
+  'update.status.installed': 'अपडेट इन्स्टल भयो।',
+  'update.status.inProgress': 'गुगल प्लेले पहिल्यै अपडेट इन्स्टल गर्दैछ।',
+  'update.status.notAllowed':
+    'अपडेट छ, तर गुगल प्लेले अहिले यसलाई इन्स्टल गर्न सक्दैन। कृपया पछि फेरि प्रयास गर्नुहोस्।',
+  'update.status.cancelled': 'अपडेट रद्द गरियो।',
+  'update.status.failed': 'अपडेट पूरा हुन सकेन। कृपया फेरि प्रयास गर्नुहोस्।',
+  'update.status.notEligible':
+    'यो इन्स्टलका लागि गुगल प्ले मार्फत अपडेट उपलब्ध छैन। एप गुगल प्लेबाट इन्स्टल गरिएको बेला मात्र यो काम गर्छ।',
+  'update.status.unsupported': 'यो उपकरणमा एपभित्रै अपडेट गर्न मिल्दैन।',
+  'update.status.error':
+    'अपडेट जाँच गर्न सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।',
+  'update.prompt.title': 'अपडेट उपलब्ध छ',
+  'update.prompt.body':
+    'गुगल प्लेमा नयाँ संस्करण (बिल्ड {version}) तयार छ। डाउनलोड हुँदा पनि तपाईं एप चलाइरहन सक्नुहुन्छ।',
+  'update.prompt.bodyImmediate':
+    'गुगल प्लेमा नयाँ संस्करण (बिल्ड {version}) तयार छ। यो महत्त्वपूर्ण अपडेट हो: गुगल प्लेले यसलाई इन्स्टल गरी एप पुनः सुरु गर्नेछ।',
+  'update.prompt.updateNow': 'अहिले अपडेट गर्नुहोस्',
+  'update.prompt.later': 'पछि',
+  'update.restart.title': 'अपडेट तयार छ',
+  'update.restart.body':
+    'अपडेट डाउनलोड भइसकेको छ। इन्स्टल पूरा गर्न एप पुनः सुरु गर्नुहोस्।',
+  'update.restart.now': 'अहिले पुनः सुरु गर्नुहोस्',
+  'update.progress.label': 'अपडेट डाउनलोड हुँदैछ {percent}%',
+
   'settings.saveError':
     'यो सेटिङ यो उपकरणमा सुरक्षित गर्न सकिएन। एप बन्द गर्दा यो रिसेट हुन सक्छ।',
   'settings.loadError':

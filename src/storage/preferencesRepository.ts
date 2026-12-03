@@ -17,6 +17,10 @@ import {
   type StartupScreen,
   type ThemeMode,
 } from '../types/preferences';
+import {
+  restoreStoredUpdateState,
+  type StoredUpdateState,
+} from '../features/appUpdate/updateModel';
 import type { SqlExecutor } from './types';
 
 export interface StoredPreferences {
@@ -67,6 +71,9 @@ export interface PreferencesRepository {
     calculator: InterestCalculatorKind,
     config: InterestRateConfig,
   ): Promise<void>;
+  /** What the Google Play update check remembers between launches (one JSON value). */
+  loadUpdateState(): Promise<StoredUpdateState>;
+  saveUpdateState(state: StoredUpdateState): Promise<void>;
 }
 
 type PreferenceKey =
@@ -79,7 +86,8 @@ type PreferenceKey =
   | 'calculatorsEnabled'
   | 'calculatorActive'
   | 'interestRateConfigSimple'
-  | 'interestRateConfigCompound';
+  | 'interestRateConfigCompound'
+  | 'appUpdateState';
 
 /**
  * The seven switches are one JSON value in one row, so the complete selection is
@@ -229,5 +237,20 @@ export function createPreferencesRepository(
     },
     saveInterestRateConfig: (calculator, config) =>
       save(INTEREST_RATE_CONFIG_KEYS[calculator], JSON.stringify(config)),
+    async loadUpdateState() {
+      const result = await db.executeAsync<{ value: string }>(
+        'SELECT value FROM preferences WHERE key = ?',
+        ['appUpdateState'],
+      );
+      const value = result.rows._array[0]?.value;
+      try {
+        return restoreStoredUpdateState(
+          value === undefined ? null : JSON.parse(value),
+        );
+      } catch {
+        return restoreStoredUpdateState(null);
+      }
+    },
+    saveUpdateState: state => save('appUpdateState', JSON.stringify(state)),
   };
 }

@@ -23,6 +23,7 @@ import {
   type NewsCacheRepository,
   type PreferencesRepository,
 } from '../storage';
+import { AppUpdateHost } from '../screens/AppUpdate/AppUpdateHost';
 import { createAppStore, type AppStore } from '../store';
 import { themes } from '../theme';
 import type { ThemeMode } from '../types/preferences';
@@ -112,7 +113,12 @@ export function AppBootstrap({
     );
   }
 
-  return <Provider store={store}>{children}</Provider>;
+  return (
+    <Provider store={store}>
+      {children}
+      <AppUpdateHost />
+    </Provider>
+  );
 }
 
 const styles = StyleSheet.create({ waiting: { flex: 1 } });

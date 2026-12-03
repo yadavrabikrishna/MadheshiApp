@@ -68,11 +68,9 @@ describe('rendering', () => {
     IDS.forEach(id => expect(entry(id)).toBeOnTheScreen());
   });
 
-  it('has no Website, Facebook, Connect or Check for Updates entry in Settings', async () => {
+  it('has no Website, Facebook or Connect entry in Settings', async () => {
     await openSettings();
-    expect(
-      screen.queryByText(/website|facebook|connect with us|check for updates/i),
-    ).toBeNull();
+    expect(screen.queryByText(/website|facebook|connect with us/i)).toBeNull();
   });
 
   it('keeps the existing Settings sections, including Startup screen', async () => {

@@ -346,6 +346,12 @@ describe('storage problems', () => {
       saveActiveCalculator: async () => {},
       loadInterestRateConfigs: async () => ({ simple: null, compound: null }),
       saveInterestRateConfig: async () => {},
+      loadUpdateState: async () => ({
+        lastCheckedAt: null,
+        dismissed: null,
+        startedVersionCode: null,
+      }),
+      saveUpdateState: async () => {},
     }));
 
     await user.press(darkToggle());

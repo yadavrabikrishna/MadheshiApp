@@ -28,6 +28,7 @@ src/
                                mapping and a dependency-free WordPress HTML -> blocks parser
     help/                      `HELP_CATEGORIES` (content.ts): the Help & FAQ structure (ids and translation keys only; the
                                wording is in `i18n/resources`). Tests recompute every worked example with the real engines.
+    appUpdate/                 Google Play in-app updates (Issue #119): `types.ts`, `playErrors.ts`, `playUpdates.ts` (adapter over the library's native module; no JS wrapper), `updateModel.ts` (pure rules: update type, suppression, throttle), `appUpdateSlice.ts` (state machine + thunks; remembered state in the SQLite preferences table). See `docs/IN_APP_UPDATES.md`.
     about/                     The seven website/social links (`ABOUT_LINKS`, URLs exactly as supplied, one icon each) and
                                `openExternalLink` (https only, system opens it, falls back to copying the address)
     newsCache/                 Offline news cache state + thunks (feed and opened articles)
@@ -153,7 +154,8 @@ src/
       LandCalculator/            LandCalculatorView, TeraiLandView, HillMountainLandView
       BasicCalculator/           BasicCalculatorView (display + keypad; a feature of this app),
                                  CalculatorKeypad, keypadLayout.ts (key rows: C, DEL, mod, ÷ ...)
-    Settings/                  SettingsScreen (also: "Startup screen" selector Home/News/Calculator; AboutSupportSection = the "About & Support" group at the bottom (About Madheshi and Help & FAQ open their screens; Privacy Policy opens the official page `PRIVACY_POLICY_URL` (`features/about/links.ts`, https://madheshi.com/privacy-policy/) through `openExternalLink`, with a copied/failed message under the group; the policy text is never copied into the app; any row without an opener is disabled "Coming soon" in `useOpeners`, so there are no placeholder screens, dead taps or guessed URLs; Website/Facebook links belong inside About Madheshi, not Settings); Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
+    AppUpdate/                 AppUpdateHost (update prompt, progress banner, restart prompt; mounted in AppBootstrap) and useUpdateStatusText.
+    Settings/                  SettingsScreen (also: AppSection = the "App" group with the version and Check for Updates; "Startup screen" selector Home/News/Calculator; AboutSupportSection = the "About & Support" group at the bottom (About Madheshi and Help & FAQ open their screens; Privacy Policy opens the official page `PRIVACY_POLICY_URL` (`features/about/links.ts`, https://madheshi.com/privacy-policy/) through `openExternalLink`, with a copied/failed message under the group; the policy text is never copied into the app; any row without an opener is disabled "Coming soon" in `useOpeners`, so there are no placeholder screens, dead taps or guessed URLs; Website/Facebook links belong inside About Madheshi, not Settings); Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2;
