@@ -1,37 +1,61 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Edit Notion and sync. -->
 <!-- Source page ID: 4119628c857d814fb3ebd9946cab3701 -->
-<!-- Notion last edited: 2026-11-19T10:06:00.000Z -->
-<!-- Synced at: 2026-11-19T10:21:28+00:00 -->
+<!-- Notion last edited: 2026-12-03T14:50:00.000Z -->
+<!-- Synced at: 2026-12-03T17:35:10+00:00 -->
 
 # V1. Madheshi App — Functional Requirements & Calculation Rules
 
 **Source:** [V1. Madheshi App — Functional Requirements & Calculation Rules](https://app.notion.com/p/V1-Madheshi-App-Functional-Requirements-Calculation-Rules-4119628c857d814fb3ebd9946cab3701)  
-**Notion last edited:** 2026-11-19T10:06:00.000Z  
-**Snapshot synced:** 2026-11-19T10:21:28+00:00
+**Notion last edited:** 2026-12-03T14:50:00.000Z  
+**Snapshot synced:** 2026-12-03T17:35:10+00:00
+
+---
+
+## As-built implementation status — 2026-12-03
+
+**Implementation reference:** GitHub `develop` at commit `f347ae8f0664f2af6ac97f505eab0599f83328df`. This is the current behavior record, not a statement that every originally proposed requirement has shipped.
+
+- **Navigation:** Home, News, Calculator and Settings bottom tabs. News contains a nested stack for News List, Saved Articles and Article Detail; the bottom tab bar remains visible. About, Help and Calculator Settings are root-stack screens.
+
+- **Home:** greeting, featured news, latest news and Quick Tools.
+
+- **News:** WordPress feed pagination (10 posts per request), article detail, category metadata, canonical article sharing, saved/bookmarked article snapshots and SQLite offline cache (up to 50 feed posts and 30 opened articles). Category browsing/filtering and search are not implemented in the current build.
+
+- **Interest:** Simple and Compound modes; neutral date-range or direct-duration input; separate persisted rate configuration for each mode; Percentage or Rupees entry; Yearly, Half-yearly, Quarterly, Monthly, Weekly and Daily periods; Rupees denominator Per 100, Per 1,000 or Custom. Simple Interest never capitalizes. Compound Interest capitalizes each completed selected rate period; the incomplete remainder accrues simple interest on the current balance.
+
+- **Age:** AD and BS modes share fixed 30-day/12-month arithmetic; BS results are approximate. There is no BS↔AD conversion.
+
+- **Land:** Terai and Hill/Mountain families; single-unit and mixed-unit input; results include both land families plus square feet, square metres, hectares and acres.
+
+- **Basic Calculator:** optional, disabled by default; supports +, −, ×, ÷, `mod` and postfix `%` with Decimal arithmetic. If every calculator is disabled, Basic Calculator is automatically enabled as the fallback.
+
+- **Settings:** language (`en` / `np`), theme, startup screen (Home/News/Calculator), calculator visibility, Simple/Compound rate settings, header shortcut visibility, Saved News, About, Help & FAQ, Privacy Policy and app-update entry.
+
+- **Persistence:** Redux Toolkit owns live state; RTK Query handles WordPress requests; SQLite stores preferences, news cache and independent bookmark snapshots. No AsyncStorage or separate app backend.
+
+- **Identity:** display name Madheshi; Android applicationId/namespace and iOS bundle ID `com.madheshi`; version `1.0.0`; initial Android versionCode and iOS build number `1`.
+
+### Current-build gaps and release verification
+
+- Category browsing/filtering and News search are not available.
+
+- Accounts, cloud sync, subscriptions, push notifications and BS↔AD conversion are not part of this implementation.
+
+- Automated tests do not replace a production-signed Android build, Play Internal Testing, or iOS build/device verification. Do not mark those release checks complete without evidence.
 
 ---
 
 ## 0. App Navigation
 
-Use a persistent bottom tab navigation with exactly four primary destinations, in this order:
+Use a persistent bottom tab navigation with exactly four primary destinations, in this order: Home, News, Calculator and Settings. News contains a nested stack for News List, Saved Articles and Article Detail; the tab bar remains visible on those screens. About, Help and Calculator Settings are root-stack screens.
 
-1. Home
-
-2. News
-
-3. Calculator
-
-4. Settings
-
-Inside the Calculator screen, show three horizontal selector buttons in this order: Interest, Age and Land. Selecting a button changes the calculator content displayed below the selector. Implement the selector with ordinary React Native components and local component state; a separate top tab navigator or additional navigation dependency is not required. Interest, Age and Land must not appear as separate bottom tabs.
+Inside Calculator, enabled groups are shown as top-level selector tabs: Interest, Age, Land and optional Basic Calculator. Each group exposes its own calculator modes: Simple/Compound, AD/BS or Terai/Hill-Mountain. If only one calculator is enabled, it is rendered directly without group navigation. These groups are not bottom tabs.
 
 ### Shared app-header quick actions
 
-- Show two separate icon-only actions at the top-right of the shared app header on the main app screens.
+- The shared app header supports separate icon-only theme and language actions at the top-right. They toggle Light/Dark and English (`en`)/Nepali (`np` / नेपाली) immediately.
 
-- Theme action: use a sun/moon-style icon and toggle immediately between Light and Dark themes.
-
-- Language action: use a language/globe-style icon and toggle immediately between English (`en`) and Nepali (`np` / नेपाली).
+- Settings can show or hide the theme, language and News bookmarks shortcuts; these visibility preferences are persisted in SQLite.
 
 - These are quick actions, not bottom-navigation destinations. Keep the four bottom tabs unchanged: Home, News, Calculator and Settings.
 
@@ -61,17 +85,17 @@ Inside the Calculator screen, show three horizontal selector buttons in this ord
 
 - View latest news feed.
 
-- Browse available WordPress categories.
+- Open the paginated latest-news feed and an article detail page.
 
-- Open an article detail page.
-
-- Search news using the supported WordPress search capabilities.
+- Read category names mapped from WordPress as article metadata; category browsing/filtering is not implemented in the current `develop` build.
 
 - Share an article using its canonical [Madheshi.com](http://madheshi.com/) URL.
 
-- Retain locally cached news for offline reading where already supported by the app implementation.
+- Save/bookmark articles as independent local snapshots.
 
-- Keep explicit bookmarks/saved articles separate from automatic cache if bookmarking is included in the V1 navigation.
+- Read cached feed posts and recently opened articles offline.
+
+- **Not implemented in the current build:** category filtering/browsing and News search. Do not present these as shipped capabilities.
 
 ### 1.3 Data and UI behavior
 
@@ -83,21 +107,25 @@ Inside the Calculator screen, show three horizontal selector buttons in this ord
 
 - Never show raw network/client exception text to the user.
 
-- Distinguish fresh online content from cached or bundled fallback content.
+- Distinguish fresh online content from cached content and show the appropriate offline/cached state.
 
 - Do not label old cached content as breaking or newly published.
 
-- Use the existing WordPress taxonomy; do not invent or hard-code categories that are not present on the site.
+- Use WordPress category metadata when present; do not invent or hard-code categories that are not present on the site.
+
+- The current implementation requests 10 posts per page, maps the available category names and featured image, and loads more pages as the feed is paginated.
 
 ### 1.4 Offline behavior
 
 - Calculators are fully local and do not depend on network access.
 
-- News may show valid locally cached articles when offline.
+- News may show valid locally cached feed posts and previously opened article content when offline.
 
-- If bundled fallback articles are used, their quantity is variable and editorially selected; do not assume a fixed count of 10.
+- Current cache limits: up to 50 feed posts and 30 opened article snapshots; oldest opened articles are trimmed first.
 
-- Bookmarks, if enabled, must not be deleted merely because automatic cache entries are evicted.
+- Explicit bookmarks are stored separately as self-contained article snapshots and are never removed by automatic cache eviction.
+
+- The current implementation does not use bundled fallback articles.
 
 ### 1.5 Local persistence architecture
 
@@ -129,17 +157,19 @@ Do not create two unrelated calculator features or screens.
 
 ### 2.2 Inputs
 
-Minimum inputs:
+Inputs and modes:
 
-- Principal amount (Rs.).
+- Principal amount (Rs.) and rate value.
 
-- Rate value.
+- Rate-entry mode: Percentage or Rupees.
 
-- Rate-entry mode: percentage or rupees per Rs. 100.
+- Rate period: Yearly, Half-yearly, Quarterly, Monthly, Weekly or Daily.
 
-- Start date.
+- In Rupees mode, denominator: Per 100, Per 1,000 or a custom positive amount.
 
-- End date.
+- Separate persisted rate configuration for Simple and Compound Interest.
+
+- Duration mode: Date Range (neutral start/end dates) or Direct Duration (years/months/days).
 
 - Interest mode: Simple or Compound.
 
@@ -147,23 +177,21 @@ Minimum inputs:
 
 Validate required values, positive principal, non-negative rate, valid neutral date fields and end date not earlier than start date. Use appropriate numeric keyboards and money formatting.
 
-### 2.3 Rate convention
+### 2.3 Rate-entry configuration and normalization
 
-The agreed local convention is:
+Each calculator (Simple and Compound) has its own saved rate configuration.
 
-**Rs. X per Rs. 100 per month = X% per month = (X × 12)% nominal per year.**
+- **Percentage mode:** the entered percentage is interpreted for the selected period.
 
-Examples:
+- **Rupees mode:** the entered rupee amount is interpreted per the selected denominator (100, 1,000 or a custom positive amount).
 
-- Rs. 1 per Rs. 100 per month = 1% monthly = 12% nominal annual.
+- Available periods in either mode: Yearly, Half-yearly, Quarterly, Monthly, Weekly and Daily.
 
-- Rs. 2 per Rs. 100 per month = 2% monthly = 24% nominal annual.
+- The engine normalizes the entered rate to a monthly percentage for the Simple Interest calculation path. The configured period and period rate are also passed to Compound Interest as its capitalization interval.
 
-- Rs. 2.5 per Rs. 100 per month = 2.5% monthly = 30% nominal annual.
+- Switching between Percentage and Rupees retains each mode's previously selected period. The custom denominator is retained when another denominator is selected.
 
-- Rs. 3 per Rs. 100 per month = 3% monthly = 36% nominal annual.
-
-Percentage mode and rupees-per-100 mode must normalize to the same monthly rate. The annual rate is nominal annualized interest, not an effective annual yield.
+- For example, Rs. 1 per Rs. 100 per month is 1% monthly and 12% nominal annual. A different selected period is normalized using the fixed 30-day month / 12-month year convention.
 
 ### 2.4 Simple Interest — घरेलु ब्याज
 
@@ -177,15 +205,15 @@ Percentage mode and rupees-per-100 mode must normalize to the same monthly rate.
 
 ### 2.5 Compound Interest — साहु ब्याज
 
-- Compound only after each completed 12-month period in the fixed 30-day/12-month elapsed-duration result.
+- The selected rate period is also the Compound Interest capitalization period: Yearly (360 fixed days), Half-yearly (180), Quarterly (90), Monthly (30), Weekly (7) or Daily (1).
 
-- At each completed 12-month period, capitalize 12 months of interest at the agreed monthly rate: annual interest rate = monthly rate × 12. Apply the resulting annual factor to the current principal.
+- Each completed selected period capitalizes interest on the current balance using the configured rate for that period.
 
-- For the incomplete period after the last completed 12-month period, accrue simple interest on the current balance; do not capitalize it until another full 12-month period is reached.
+- For the incomplete period after the last completed period, accrue simple interest on the current balance in proportion to remaining days / selected-period days. Do not capitalize that remainder.
 
-- Do not offer monthly, quarterly, half-yearly or custom compounding intervals in V1.
+- An exact period boundary has no partial-period interest.
 
-- Show the number of completed 12-month periods, the remaining period, principal, interest and total amount separately.
+- Show completed periods, the remaining months/days, principal, interest and total amount separately.
 
 ### 2.6 Date system and date counting
 
@@ -203,7 +231,7 @@ Percentage mode and rupees-per-100 mode must normalize to the same monthly rate.
 
 - For simple interest, Interest = Principal × Monthly Rate × Time in Months. Always use the original principal.
 
-- For compound interest, each completed 12 months in the fixed 30/12 duration is one compounding period. Calculate any remaining months and days as simple interest on the current balance; do not capitalize the incomplete period.
+- For Compound Interest, the selected rate period defines the capitalization period. Calculate each completed period using its configured rate; calculate any remaining days as simple interest on the current balance and do not capitalize the incomplete period.
 
 - This is a fixed arithmetic convention, not a claim about the actual duration of Gregorian or BS calendar months.
 
@@ -228,6 +256,18 @@ Percentage mode and rupees-per-100 mode must normalize to the same monthly rate.
 - Test fixed 30-day/12-month borrowing boundaries, month/year borrowing, partial-day-month proration, and values that land exactly on or just above a half-paisa rounding boundary.
 
 Do not implement payment, partial-payment or loan-ledger behavior in V1.
+
+### 2.8 Direct duration input
+
+The current Interest UI offers two duration modes:
+
+- **Date Range:** enter neutral start and end values in `YYYY/MM/DD`.
+
+- **Direct Duration:** enter whole-number Years, Months and Days. Blank fields count as zero; all three zero is rejected. Months and days may exceed the conventional 11 and 29 (for example, 15 months or 45 days); the total is normalized using 360 days per year and 30 days per month.
+
+- The normalized duration is converted into synthetic neutral dates and sent through the same validation and calculation engines as Date Range mode. This keeps both input modes mathematically consistent.
+
+- Values that cannot be represented by the neutral date range are rejected.
 
 ## 3. Age Calculator — CAL-005
 
@@ -341,9 +381,9 @@ Metric:
 
 ### 4.3 Calculator behavior
 
-- Allow the user to enter a value and select its source unit.
+- Allow the user to enter one source value and unit, or switch to Mixed Units mode and enter multiple units from one family.
 
-- Convert to all other units in the same measurement family through one exact square-foot base factor per unit.
+- Convert through one exact square-foot base factor per unit. The current implementation displays both Terai and Hill/Mountain results, plus square feet, square metres, hectares and acres.
 
 - Keep conversion calculations at full precision; never convert using rounded display values.
 
@@ -355,7 +395,7 @@ Metric:
 
 - Reverse conversions must return the original value within the 4-decimal display tolerance.
 
-- Keep Terai and Hill unit families grouped separately in the interface. Cross-family comparison is not required in the initial V1 calculator.
+- Keep Terai and Hill/Mountain units clearly grouped in the input interface. The current implementation converts from either family through the square-foot base and displays results for both families, plus square feet, square metres, hectares and acres.
 
 - Do not add unrelated length, weight, volume or gold/silver conversion features.
 
@@ -381,7 +421,23 @@ Use the exact sq-ft factors as canonical constants. The hierarchy (20 Katha per 
 
 This verifies the standard conversion baseline for the app. It is an informational calculator, not a substitute for a cadastral survey or a land-office determination; users should rely on the official land record/survey for legal boundaries and transactions.
 
-## 5. Cross-feature requirements
+## 5. Basic Calculator — optional supporting feature
+
+The Basic Calculator is implemented as an optional calculator, disabled by default on first launch. It uses Decimal arithmetic and a hand-written expression parser; it does not use `eval()` or `Function()`.
+
+Supported syntax:
+
+- Binary operators: addition (`+`), subtraction (`-`), multiplication (`×`), division (`÷`) and modulo (`mod`).
+
+- Postfix percentage (`%`), with conventional percentage-of-running-total behavior for a standalone percentage after addition/subtraction.
+
+- Multiplication, division and modulo have higher precedence than addition and subtraction; same-precedence operations are evaluated left to right.
+
+- Parentheses are not supported. Division or modulo by zero is reported as an error. Incomplete expressions do not show a misleading partial result.
+
+- If the user disables every calculator in Calculator Settings, Basic Calculator is automatically enabled as the fallback.
+
+## 6. Cross-feature requirements
 
 - Use `decimal.js` with the `^10.6.0` semver range for decimal-safe interest and land-conversion arithmetic; age subtraction remains integer date arithmetic and does not require Decimal. The lockfile records the resolved install version.
 
