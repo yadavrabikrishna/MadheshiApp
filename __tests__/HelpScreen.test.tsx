@@ -167,6 +167,22 @@ describe('content', () => {
     expect(screen.getByText(en['help.general.startup.1'])).toBeOnTheScreen();
   });
 
+  it('shows the corrected duration, day-limit, land-rounding and offline answers', async () => {
+    const { user } = await openHelp();
+    await user.press(category('interest'));
+    await user.press(item('interest.duration'));
+    expect(screen.getByText(en['help.interest.duration.2'])).toBeOnTheScreen();
+    await user.press(category('age'));
+    await user.press(item('age.systems'));
+    expect(screen.getByText(en['help.age.systems.3'])).toBeOnTheScreen();
+    await user.press(category('land'));
+    await user.press(item('land.how'));
+    expect(screen.getByText(en['help.land.how.4'])).toBeOnTheScreen();
+    await user.press(category('general'));
+    await user.press(item('general.offline'));
+    expect(screen.getByText(/Basic calculators/)).toBeOnTheScreen();
+  });
+
   it('gives formula and example blocks a spoken label with their kind', async () => {
     const { user } = await openHelp();
     await user.press(category('age'));

@@ -9,6 +9,8 @@ import { calculateAge } from '../../age';
 import {
   calculateCompoundInterest,
   calculateSimpleInterest,
+  normalizeDirectDuration,
+  parseNeutralDate,
 } from '../../interest';
 import { landConversionService } from '../../land/landConversionService';
 import { HELP_CATEGORIES } from '..';
@@ -263,5 +265,99 @@ describe('help examples match the real engines', () => {
     expect(everything).not.toMatch(
       /check for updates|search|categor(y|ies) of news/i,
     );
+  });
+});
+
+describe('corrections: durations, input limits, precision and offline list', () => {
+  const base = {
+    principal: '1000',
+    rate: '1',
+    rateMode: 'percentPerMonth',
+  } as const;
+
+  it('Date range accepts identical dates (zero interest) and rejects an end before the start', () => {
+    const same = calculateSimpleInterest({
+      ...base,
+      startDate: '2025/05/05',
+      endDate: '2025/05/05',
+    });
+    expect(same.ok && same.value.interest.toString()).toBe('0');
+    const reversed = calculateSimpleInterest({
+      ...base,
+      startDate: '2025/05/06',
+      endDate: '2025/05/05',
+    });
+    expect(reversed.ok).toBe(false);
+    if (!reversed.ok) {
+      expect(reversed.errors).toContain('endBeforeStart');
+    }
+    const range = [en, np].map(d => d['help.interest.duration.1']);
+    expect(range[0]).toMatch(/same as the start date .*zero/);
+    expect(range[0]).toMatch(/cannot be earlier than the start date/);
+    expect(range[1]).toContain('बराबर हुन सक्छ');
+    expect(range[1]).toContain('शून्य');
+    expect(range[1]).toContain('अघि हुनुहुँदैन');
+  });
+
+  it('Direct duration needs a positive total and treats blank fields as zero', () => {
+    const blank = normalizeDirectDuration({ years: '', months: '', days: '5' });
+    expect(blank.ok && blank.totalDays).toBe(5);
+    const zero = normalizeDirectDuration({ years: '', months: '', days: '' });
+    expect(zero.ok).toBe(false);
+    expect(!zero.ok && zero.error).toBe('durationZero');
+    expect(en['help.interest.duration.2']).toContain(
+      'blank field counts as zero',
+    );
+    expect(en['help.interest.duration.2']).toContain('greater than zero');
+    expect(np['help.interest.duration.2']).toContain('खाली महल शून्य मानिन्छ');
+    expect(np['help.interest.duration.2']).toContain('शून्यभन्दा बढी');
+    // The date-range-only rules are not stated for direct duration.
+    expect(en['help.interest.duration.3']).not.toMatch(
+      /earlier than the start/,
+    );
+  });
+
+  it('documents AD 01-31 / BS 01-32 days and that real month length is not checked', () => {
+    expect(parseNeutralDate('2025/13/01')).toBeNull();
+    expect(parseNeutralDate('2025/01/32')).not.toBeNull();
+    expect(parseNeutralDate('2025/04/31')).not.toBeNull();
+    expect(parseNeutralDate('2025/02/30')).not.toBeNull();
+    expect(en['help.age.systems.3']).toContain('AD offers days 01 to 31');
+    expect(en['help.age.systems.3']).toContain('BS offers days 01 to 32');
+    expect(en['help.age.systems.3']).toMatch(
+      /does not check whether a month really has that many days/,
+    );
+    expect(np['help.age.systems.3']).toContain('०१ देखि ३१');
+    expect(np['help.age.systems.3']).toContain('०१ देखि ३२');
+    expect(np['help.age.systems.3']).toContain('जाँच्दैन');
+    expect(en['help.interest.duration.1']).toContain(
+      'month must be 01 to 12 and the day 01 to 32',
+    );
+    expect(np['help.interest.duration.1']).toContain(
+      'महिना ०१ देखि १२ र दिन ०१ देखि ३२',
+    );
+  });
+
+  it('land results are rounded to at most 4 decimals with trailing zeros removed, never called exact', () => {
+    const f = landConversionService.formatValue;
+    expect(f('1.23456')).toBe('1.2346');
+    expect(f('2.5000')).toBe('2.5');
+    expect(f('10')).toBe('10');
+    expect(f('0.09290304')).toBe('0.0929');
+    expect(en['help.land.how.4']).toMatch(
+      /at most 4 decimal places, and trailing zeros are removed/,
+    );
+    expect(en['help.land.how.4']).toContain(
+      'square metres, hectares and acres',
+    );
+    expect(np['help.land.how.4']).toContain('४ दशमलव स्थानसम्म राउन्ड');
+    expect(np['help.land.how.4']).toContain('अन्त्यका शून्य हटाइन्छ');
+    expect(en['help.land.how.4']).not.toMatch(/exact/i);
+    expect(np['help.land.how.4']).not.toContain('ठ्याक्कै');
+  });
+
+  it('lists the Basic Calculator among the offline features in both languages', () => {
+    expect(en['help.general.offline.1']).toContain('Basic calculators');
+    expect(np['help.general.offline.1']).toContain('सामान्य क्यालकुलेटर');
   });
 });

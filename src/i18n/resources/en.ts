@@ -461,11 +461,11 @@ export const en = {
     'The period says how often the rate applies: Yearly, Half-yearly, Quarterly, Monthly, Weekly or Daily.',
   'help.interest.duration.q': 'How is the time period entered and counted?',
   'help.interest.duration.1':
-    'Date range: type the Start Date and End Date as 8 digits (YYYYMMDD); the slashes are added for you. The time between them is found the same way as in the Age calculator.',
+    'Date range: type the Start Date and End Date as 8 digits (YYYYMMDD); the slashes are added for you. The end date may be the same as the start date (the duration and the interest are then zero), but it cannot be earlier than the start date. Dates are not checked against the real calendar: the month must be 01 to 12 and the day 01 to 32. The time between them is found the same way as in the Age calculator.',
   'help.interest.duration.2':
-    'Direct duration: type whole numbers of years, months and days. Months and days can be any size; they are converted automatically.',
+    'Direct duration: type whole numbers of years, months and days. A blank field counts as zero. Months and days can be any size; they are converted automatically. The total duration must be greater than zero.',
   'help.interest.duration.3':
-    "Both ways use the same simplified count: 1 month = 30 days and 1 year = 12 months = 360 days. Real month lengths and leap years are not used, so the result can differ slightly from a bank's. The end date cannot be earlier than the start date, and the duration must be greater than zero and under 10,000 years.",
+    "Both ways use the same simplified count: 1 month = 30 days and 1 year = 12 months = 360 days. Real month lengths and leap years are not used, so the result can differ slightly from a bank's. A direct duration must be under 10,000 years.",
   'help.interest.simple.q': 'How is Simple Interest calculated?',
   'help.interest.simple.1':
     'Simple Interest = P × (r ÷ 100) × t\nTotal Amount = P + Simple Interest',
@@ -495,6 +495,8 @@ export const en = {
     'Pick the date system that your two dates are in. AD months are shown as January to December and BS months as Baishakh to Chaitra. The Year lists run from 1900 to 2100.',
   'help.age.systems.2':
     'The app does not convert between AD and BS. Enter both dates in the same system. Both systems are calculated in exactly the same simplified way.',
+  'help.age.systems.3':
+    'Day choices: AD offers days 01 to 31 and BS offers days 01 to 32 in every month. The app does not check whether a month really has that many days (or whether a year is a leap year), so such a date is accepted and counted with the simplified 30-day rule.',
   'help.age.rules.q': 'How is the result worked out?',
   'help.age.rules.1':
     'Days = End day − Start day\nMonths = End month − Start month\nYears = End year − Start year',
@@ -527,7 +529,7 @@ export const en = {
   'help.land.how.3':
     'Square feet per unit: Bigha 72,900; Kattha 3,645; Dhur 182.25; Ropani 5,476; Aana 342.25; Paisa 85.5625; Daam 21.390625.',
   'help.land.how.4':
-    'The Hilly and Terai results are shown as whole larger units plus a remainder in the smallest unit (Daam or Dhur), rounded to at most 4 decimals. Square feet, square metres, hectares and acres are shown exactly.',
+    'The Hilly and Terai results are shown as whole larger units plus a remainder in the smallest unit (Daam or Dhur). Every land result that is displayed, including square feet, square metres, hectares and acres, is rounded to at most 4 decimal places, and trailing zeros are removed.',
   'help.land.examples.q': 'What do the Single Unit and Mixed Units modes do?',
   'help.land.examples.1':
     'Single Unit converts an area typed in one unit. Mixed Units adds several units together first, for example 1 Bigha, 4 Kattha and 10 Dhur.',
@@ -547,7 +549,7 @@ export const en = {
     'Open Settings > Startup screen and choose Home, News or Calculator. The change applies the next time you start the app.',
   'help.general.offline.q': 'What works without internet?',
   'help.general.offline.1':
-    'This Help screen, the About screen, the Interest, Age and Land calculators (they calculate on your device), your saved articles and recently loaded news all work offline.',
+    'This Help screen, the About screen, the Interest, Age, Land and Basic calculators (they calculate on your device; the Basic Calculator can be turned on in Calculator Settings), your saved articles and recently loaded news all work offline.',
   'help.general.offline.2':
     'Loading new news and opening website or social links need an internet connection.',
   'help.general.links.q':

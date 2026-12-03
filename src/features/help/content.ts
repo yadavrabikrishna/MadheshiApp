@@ -132,6 +132,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         blocks: [
           { kind: 'text', textKey: 'help.age.systems.1' },
           { kind: 'text', textKey: 'help.age.systems.2' },
+          { kind: 'text', textKey: 'help.age.systems.3' },
         ],
       },
       {
