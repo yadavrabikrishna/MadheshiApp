@@ -5,12 +5,11 @@ import { checkForUpdates, completeUpdate } from '../../features/appUpdate';
 import { useTranslation } from '../../i18n';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
-import { getAppVersion } from '../../utils/appVersion';
 import { useUpdateStatusText } from '../AppUpdate/useUpdateStatusText';
 
 /** Settings > App: the app version and "Check for Updates" (Google Play in-app updates). */
 export function AppSection() {
-  const { t, formatDigits } = useTranslation();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
@@ -25,16 +24,7 @@ export function AppSection() {
     status === 'installing';
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">
-        {t('settings.app.section')}
-      </Text>
-      <Text style={styles.version} testID="settings-app-version">
-        {t('settings.app.version').replace(
-          '{version}',
-          formatDigits(getAppVersion()),
-        )}
-      </Text>
+    <View>
       <Pressable
         testID="settings-check-updates"
         onPress={() => {
@@ -76,15 +66,6 @@ export function AppSection() {
 }
 
 const createStyles = (theme: AppTheme) => ({
-  section: { gap: 10 },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700' as const,
-    letterSpacing: 0.5,
-    color: theme.colors.textSecondary,
-    textTransform: 'uppercase' as const,
-  },
-  version: { fontSize: 14, color: theme.colors.textSecondary },
   row: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,

@@ -208,9 +208,10 @@ export function SettingsScreen() {
         />
       </View>
 
-      <AppSection />
-
       <AboutSupportSection />
+
+      <AppSection />
+      
     </ScrollView>
   );
 }
