@@ -6,43 +6,35 @@
 
 - Repository: yadavrabikrishna/MadheshiApp
 - Integration branch: `develop`
-- Audited develop commit: `b19114497cc259a738b7e96026297f2f0460dbd7` (remote `develop` head after the merge of PR #34, checked 2026-11-21; earlier audits referenced `206ba71` and `7b52a93`, which are stale).
-- Audit date: 2026-11-21
-- Release: V1
-- Stack: React Native CLI + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
-- V1 boundaries: Madheshi.com WordPress REST API for news; SQLite for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
-- Decimal arithmetic: `decimal.js` is declared as `^10.6.0` in `package.json`. The current `package-lock.json` resolves it to `10.6.0`. The approved Notion specifications have been updated to allow the `^10.6.0` semver range; the generated snapshots in `docs/notion/` still need the next successful Notion sync to reflect that latest edit.
+- Audited develop commit: `a663ded7db8c70a86f05ba9c6c3e667fa435aff1` (merge of PR #128, checked 2026-12-03). It includes PR #125 (Google Play in-app updates), PR #127 (app identity and Android launcher icons) and PR #128 (Notion snapshot sync). Older audit commits recorded in earlier versions of this file are stale.
+- Release: V1 (first release not yet uploaded to any store)
+- Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
+- V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.3.0, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
+- Decimal arithmetic: `decimal.js` is declared as `^10.6.0`; the generated Notion snapshots now show the same range.
+- App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; version `1.0.0`; Android `versionCode` 1; iOS build number 1 (see `docs/RELEASE_PREPARATION.md`).
 
 ## Current application implementation
 
-- The four primary bottom-navigation destinations (Home, News, Calculator and Settings) are part of the approved app shell.
-- Calculator navigation and configuration are integrated: Interest, Age and Land groups; individual calculator enable/disable settings; saved active-calculator selection; Basic Calculator fallback; and a localized header title that follows the active calculator.
-- Simple Interest is merged into `develop`: the pure engine (Issue #27, PR #29, `src/features/interest/`) and the native UI (Issue #26, PR #33: form, masked inputs, result card, en/np, light/dark). The result card now also has the Copy / Share / Save Image action row (Issue #30, UI only; see "Current handoff"). Copy copies a plain-text summary to the clipboard (Issue #35, PR #40, merged); Share shares the result card as an image (Issue #36, PR #41, merged); Save Image saves the result card image to the Android gallery (Issue #37, PR pending owner review).
-- Compound Interest uses the shared Interest UI with its own calculation engine (Issue #47, PR pending owner review). Age (AD/BS) and Land (Terai/Hill-Mountain) have their own calculators; see the checkpoints below. Do not interpret the presence of a view file or navigation destination as a completed calculator.
-- Basic Calculator is implemented (engine: Issue #82, PR #84; keypad UI: Issue #83, on `feature/simple-calculator-ui`, pending owner review).
-- The current calculator navigation, persistence and source layout are described in `docs/PROJECT_STRUCTURE.md`. Always inspect the current implementation before extending it.
+The as-built description lives in the "Current implementation record" at the top of `docs/notion/V1_RELEASE_SCOPE.md` (generated; its authority is `develop`) and in `docs/PROJECT_STRUCTURE.md`. Summary of what is merged into `develop`:
+
+- **Shell and Home:** four bottom tabs (Home, News, Calculator, Settings); Home greeting, featured news, latest news and quick calculator shortcuts; localized header with configurable shortcuts.
+- **News:** paginated read-only WordPress feed, article detail, native sharing of the canonical URL, bookmarks / Saved News with offline reading, SQLite feed and article cache. Not implemented: category browsing/filtering and News search.
+- **Calculators:** Simple and Compound Interest (shared UI, separate persisted rate settings), AD and BS Age, Terai and Hill/Mountain Land, and the optional Basic Calculator (disabled by default; enabled automatically if every calculator would be disabled). Result actions: Copy, Share as image, Save Image to the gallery (album `Madheshi`).
+- **Settings and support:** language (`en`/`np`), theme, startup screen, calculator visibility, interest rate settings, header shortcuts, Saved News, About Madheshi, offline Help & FAQ, Privacy Policy (opens https://madheshi.com/privacy-policy/), and Check for Updates (Google Play in-app updates, `docs/IN_APP_UPDATES.md`).
+- **Release identity:** final names, identifiers and version (Issue #126); Android launcher icons; launch screens without React Native branding.
+- Not delivered: BS<->AD conversion, calendar/Panchanga/notifications, accounts, cloud sync, a separate backend.
+
+Do not interpret the presence of a view file or navigation destination as proof of a finished feature; inspect the implementation and tests.
 
 ## Verified merged work
 
-The following work is merged into `develop`:
+Verified through the GitHub API on 2026-12-03: every pull request to `develop` up to and including #128 is merged, except three superseded automatic Notion-sync PRs (#32, #38, #55) that were closed without merging. No pull request or issue is open. Recent milestones (all merged):
 
-- PR #10 — initial calculator navigation for Interest, Age and Land.
-- PR #12 — Simple / Compound Interest selection.
-- PR #15 — AD / BS Age selection.
-- PR #17 — Terai / Hill-Mountain Land selection.
-- PR #19 — dynamic localized calculator name in the app header.
-- PR #21 — `decimal.js` dependency setup.
-- PR #22 — configurable calculators, dynamic navigation and Basic Calculator fallback.
-- PR #16 — shared AI handoff instructions and Notion documentation sync infrastructure.
-- PR #24 — Notion exporter task-list rendering, exporter tests and GitHub Actions runtime updates.
-- PR #23 — generated V1 Notion specification snapshots.
-- PR #29 — Simple Interest calculation engine (Issue #27).
-- PR #33 — complete Simple Interest calculator UI (Issue #26).
-- PR #39 — Calculator result actions UI (Issue #30).
-- PR #40 — Copy Simple Interest result summary to the clipboard (Issue #35).
-- PR #34 — `@react-native-clipboard/clipboard`, `react-native-view-shot` and `react-native-share` installed (dependencies only; no feature code uses them yet).
-
-PR #16, #21, #22, #23, #24, #29, #33 and #34 are closed and merged. Verify GitHub directly for any newer issue or PR before starting work.
+- PR #115 Startup screen setting; #121 About & Support group; #122 About Madheshi screen; #123 Help & FAQ; #124 Privacy Policy access.
+- PR #125 Google Play update checks and in-app update prompts (Issue #119).
+- PR #127 Madheshi V1 app identity (Issue #126) plus the Android launcher icon commit `2ab8f2d`.
+- PR #128 Notion specification snapshot sync (includes the 2026-12-03 "Current implementation record").
+- Earlier work (navigation, Interest, Age, Land, Basic Calculator, News, bookmarks, offline cache, Home) is listed in the per-issue checkpoints below and in the PR list on GitHub.
 
 ## Documentation and automation
 
@@ -67,7 +59,7 @@ Source-of-truth boundaries:
 - Notion Docs Sync run #44485424686 completed successfully on 2026-11-19. It generated the snapshot update submitted as PR #23; PR #23 was subsequently merged into `develop`.
 - Notion Exporter Tests runs #44484598523 and #44484592101 completed successfully on 2026-11-19.
 - An earlier Notion Docs Sync run (#44478666521) failed before the successful retry (#44480817227). Do not treat that earlier failure as the current workflow state.
-- The latest semver-policy edit to the Notion specifications was made after the currently merged snapshots were generated. Confirm that a subsequent sync updates the generated snapshots to show `decimal.js ^10.6.0`.
+- Verified 2026-12-03: the merged snapshots (PR #128) show `decimal.js ^10.6.0`, so the earlier semver-policy edit has been synced. The three snapshots are never edited by hand; the workflow opens a PR whenever the Notion pages change.
 
 ## Current dependency policy
 
@@ -77,13 +69,19 @@ Source-of-truth boundaries:
 - `react-native-nitro-modules` remains pinned to `0.37.2`.
 - Do not reinstall Decimal.js or create another dependency-install task: it is already installed and merged.
 
-## Next application milestone
+## Remaining release tasks
 
-Simple Interest (engine + UI) is merged into `develop`. The Android build and manual real-device validation of the whole Simple Interest screen (keyboard avoidance, caret/Backspace behavior of the masked inputs, Nepali rendering, screen reader, light/dark, small and large screens, and now the result action row) is still outstanding: the agent environment has no Android SDK or emulator.
+All V1 features listed above are merged. What remains before the first Google Play upload (details in `docs/RELEASE_PREPARATION.md` and `docs/IN_APP_UPDATES.md`):
 
-Next implementation steps, each on its own task branch from the latest `develop`: wire the result actions that Issue #30 left as UI only (clipboard #35, share as image #36, save as image #37; the three packages are already installed), then the Compound Interest engine (the UI is shared, see Issue #45), Age and Land calculators, and Basic Calculator.
+1. **Production signing (blocking):** the `release` build type is still signed with the debug keystore; no release/upload keystore exists in the repository. Create the upload key outside Git, wire it through git-ignored properties or CI secrets, and enrol in Play App Signing.
+2. **Round launcher icon:** `ic_launcher_round.png` is still the default Android robot at every density, and the manifest's `roundIcon` points at it. Replace it (or remove `roundIcon`) so round-icon launchers show the Madheshi logo.
+3. **iOS app icon (pending):** `ios/MadheshiApp/Images.xcassets/AppIcon.appiconset` contains only `Contents.json`; no icon images are committed. A 1024x1024 App Store icon and the required sizes are needed.
+4. **Launch screen logo:** neither launch screen shows a logo yet.
+5. **Play Console and iOS setup:** create the app as `com.madheshi`; check the current Play target-API requirement (`targetSdk` is 36); set an iOS development team and provisioning; raise `versionCode` / build number for every upload.
+6. **Builds and device checks (not yet performed by any agent):** Android debug and release AAB build, installation on devices, launcher label and icons, iOS build/simulator, and the real Google Play in-app update flow on an Internal Testing build.
+7. **Owner review items:** the Nepali copy has not been reviewed by a native speaker; the published privacy policy covers the website only (see the Issue #120 checkpoint).
 
-Do not assume a UI task authorizes changing approved calculation rules. Keep each issue's UI and calculation scope explicit. Review the latest V1 snapshots in `docs/notion/` (date-counting, partial-period, rate-entry and rounding rules) before extending the calculators.
+The agent environment has no Android SDK, emulator or Xcode, so none of the checks in item 6 have been run by an agent.
 
 ## Required agent handoff protocol
 
@@ -106,6 +104,15 @@ At the end of substantive work, update this file with:
 Never report a check as passed unless it was executed and its output reviewed. Never put secrets, access tokens, personal credentials or private account data in repository handoff files.
 
 ## Current handoff
+
+> Status lines in the older checkpoints below describe the state when each was written (for example "PR pending owner review"). The "Verified merged work" section above is the current PR state.
+
+### Checkpoint — documentation sync with integrated V1 on `develop`, 2026-12-03 (branch `docs/sync-v1-release-status` from `develop` @ `a663ded`; docs-only PR pending owner review)
+
+- Completed: updated this file (baseline, implementation summary, merged work, remaining release tasks), `docs/AI_HANDOFF.md` (no active task; current context) and `docs/RELEASE_PREPARATION.md` (Android icons committed, iOS icon pending, signing still required). `docs/notion/` untouched.
+- Verified from the repository: Android adaptive icon (background, foreground, monochrome) and legacy `ic_launcher.png` committed in `2ab8f2d`; `ic_launcher_round.png` still the default robot; iOS `AppIcon.appiconset` has no image files; `release` still uses the debug signing config; applicationId/namespace `com.madheshi`, versionName `1.0.0`, versionCode 1.
+- Checks run: see the PR description (documentation checks only). NOT run: Android or iOS builds, device tests, the full Jest suite.
+- Next action: owner review; then production signing and the iOS/round icons.
 
 ### Checkpoint — Issue #126: Madheshi V1 app identity and branding, 2026-12-03 (branch `chore/release-app-identity` from `develop` @ `bc28100`, which includes #125; PR to `develop` pending owner review)
 

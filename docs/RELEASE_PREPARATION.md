@@ -1,6 +1,6 @@
 # Release preparation (Issue #126)
 
-App identity and branding for the first Madheshi V1 release. Nothing here has been built on a device or in a store pipeline; see "Not verified".
+App identity and branding for the first Madheshi V1 release. The identity changes were merged in PR #127; the Android launcher icons were added in commit `2ab8f2d` of the same PR. Last reviewed against `develop` @ `a663ded` on 2026-12-03. Nothing here has been built on a device or in a store pipeline; see "Not verified".
 
 ## Identity
 
@@ -29,10 +29,20 @@ App identity and branding for the first Madheshi V1 release. Nothing here has be
 - Android: `AppTheme` uses `@drawable/launch_background` (colour `launch_background`, matching the app's light/dark background; `values-night` for system dark mode). Android 12+ draws the launcher icon on that colour (`values-v31`). No new dependency was added. The system theme is used, so a user who chose a different theme inside the app may see the other colour for a moment at launch.
 - Neither launch screen has a logo yet; add it with the official assets.
 
+## App icons
+
+| Platform                                 | State on `develop`                                                                                                                                                                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android launcher (`ic_launcher`)         | **Committed.** Madheshi logo at every density (`mipmap-mdpi` to `xxxhdpi`), plus an adaptive icon for Android 8+ (`mipmap-anydpi-v26/ic_launcher.xml` with background, foreground and monochrome layers; the monochrome layer is for themed icons on Android 13+).              |
+| Android round icon (`ic_launcher_round`) | **Still the default Android robot** at every density. `AndroidManifest.xml` sets `android:roundIcon="@mipmap/ic_launcher_round"`, so a launcher that asks for round icons would show the robot. Replace these files with the Madheshi logo or remove the `roundIcon` attribute. |
+| iOS `AppIcon`                            | **Pending.** `ios/MadheshiApp/Images.xcassets/AppIcon.appiconset` contains only `Contents.json`; no icon images are committed, so an iOS build has no app icon. A 1024x1024 App Store icon and the sizes the asset catalog lists are needed.                                    |
+
+The committed Android images were checked as files only. They have not been seen on a device or emulator.
+
 ## Still open before the first Play upload
 
-1. **Release signing is not configured.** `release` is still signed with the debug keystore (`signingConfig signingConfigs.debug`). No release/upload keystore exists in the repository or on the build machine this was checked on, and none was created (out of scope for Issue #126). Create an upload key outside Git, keep its secrets out of the repository (`*.jks`, `*.keystore` except `debug.keystore`, `keystore.properties` are already git-ignored), wire it through a git-ignored properties file or CI secrets, and enroll in Play App Signing.
-2. **App icons are still the React Native defaults** on both platforms. The owner will supply the official logo; adaptive icons (Android) and the iOS `AppIcon` set must be generated from it.
+1. **Production signing is still required (blocking).** `release` is still signed with the debug keystore (`signingConfig signingConfigs.debug`). No release/upload keystore exists in the repository or on the build machine this was checked on, and none was created (out of scope for Issue #126). Create an upload key outside Git, keep its secrets out of the repository (`*.jks`, `*.keystore` except `debug.keystore`, `keystore.properties` are already git-ignored), wire it through a git-ignored properties file or CI secrets, and enroll in Play App Signing.
+2. **Icons:** Android launcher icons are committed (see "App icons"). Still to do: the Android round icon and the iOS `AppIcon` images.
 3. Create the Play Console app with `com.madheshi`.
 4. Check the current Play target-API requirement (`targetSdk 36` at the time of writing).
 5. iOS: set a development team and provisioning for `com.madheshi`; confirm the bundle identifier is registered.
@@ -42,12 +52,13 @@ App identity and branding for the first Madheshi V1 release. Nothing here has be
 
 - Android debug or release build: no Android SDK in the working environment.
 - Any iOS build, simulator or device: not available.
+- How the committed Android icons look on a device, in light/dark and themed-icon modes.
 - Real Google Play behaviour (see `docs/IN_APP_UPDATES.md`).
 
 ## Manual checks (on a machine with Android Studio / Xcode)
 
 1. `npm install`, then `cd android && ./gradlew clean assembleDebug`. If an old `com.madheshiapp` build is installed on a test device, uninstall it first (it is a different app).
-2. Install and open: launcher label is "Madheshi", the app starts, Settings shows version 1.0.0 where displayed.
+2. Install and open: launcher label is "Madheshi" and the Madheshi icon is shown (square, round-icon launcher, and themed icon on Android 13+); the app starts.
 3. `adb shell dumpsys package com.madheshi | grep -E "versionName|versionCode"` shows `1.0.0` and `1`.
 4. Launch on Android 12+ and on Android 11 or older; check the launch background in light and dark mode.
 5. iOS: `cd ios && pod install`, open the workspace, confirm the bundle identifier and version in Xcode, run on a simulator, check the home-screen name and the launch screen.

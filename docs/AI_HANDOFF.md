@@ -141,34 +141,21 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** Issue #126 (Madheshi V1 app identity) implemented; see `PROJECT_STATUS.md` and `docs/RELEASE_PREPARATION.md`. PR to `develop` opened, not merged; awaiting owner review.
+**Handoff status:** No interrupted or active implementation task. The last completed work is a documentation sync (branch `docs/sync-v1-release-status`, docs-only PR pending owner review).
 
 **Last updated:** 2026-12-03
 
-**Task**
+**Current project context (verified against `develop` @ `a663ded`)**
 
-- GitHub Issue: #126. Pull Request: against `develop` (`Closes #126`).
-- Objective: final app name, `com.madheshi` identifiers, version 1.0.0, build numbers 1, launch screens. Excluded: signing, icons.
-
-**Repository state**
-
-- Branch: `chore/release-app-identity`, based on `develop` @ `bc28100`. Committed and pushed once the PR is open (verify with `git ls-remote origin chore/release-app-identity`).
-
-**Progress**
-
-- Completed; in progress: none.
-
-**Validation**
-
-- tsc, lint, prettier, jest: results in the PR. Not run: Android build (no SDK), any iOS build.
-
-**Known problems and decisions**
-
-- Release signing and icons remain open (owner). iOS internal project names intentionally still `MadheshiApp`. Gallery album renamed to `Madheshi`.
+- All V1 feature PRs through #128 are merged into `develop`; no pull request or issue is open. Do not rely on older checkpoints in `PROJECT_STATUS.md` for PR state.
+- App identity is final: `Madheshi`, `com.madheshi` (Android and iOS), version `1.0.0`, Android `versionCode` 1, iOS build number 1 (`docs/RELEASE_PREPARATION.md`).
+- Android launcher icons are committed; the Android round icon and the iOS `AppIcon` images are still pending. Production signing is not configured (release uses the debug keystore).
+- No Android SDK, emulator or Xcode is available to agents: no Android or iOS build and no device or real Google Play update test has been run by an agent.
+- Generated snapshots in `docs/notion/` update through the sync workflow; never edit them by hand.
 
 **Next action**
 
-- Owner review; then logo/icons and the Play upload key.
+- Owner review of the docs PR; then production signing, the remaining icons, and the first Android/iOS builds and device checks (`docs/RELEASE_PREPARATION.md`, `docs/IN_APP_UPDATES.md`).
 
 ## Handoff quality checklist
 
