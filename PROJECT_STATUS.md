@@ -6,8 +6,8 @@
 
 - Repository: yadavrabikrishna/MadheshiApp
 - Integration branch: `develop`
-- Audited develop commit: `a663ded7db8c70a86f05ba9c6c3e667fa435aff1` (merge of PR #128, checked 2026-12-03). It includes PR #125 (Google Play in-app updates), PR #127 (app identity and Android launcher icons) and PR #128 (Notion snapshot sync). Older audit commits recorded in earlier versions of this file are stale.
-- Release: V1 (first release not yet uploaded to any store)
+- Audited develop commit: `5f1c722` (merge of PR #130, checked 2026-12-04). It includes PR #125 (Google Play in-app updates), PR #127 (app identity and Android launcher icons), PR #128 (Notion snapshot sync) and PR #130 (round launcher icons, commit `f3b8f73`). Release signing and R8 optimization are on `chore/release-v1.0.0-android`. Older audit commits recorded in earlier versions of this file are stale.
+- Release: V1 — Android v1.0.0 (versionCode 1) built, signed with the upload key and device-tested; Google Play upload in progress.
 - Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
 - V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.3.0, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`; the generated Notion snapshots now show the same range.
@@ -69,19 +69,21 @@ Source-of-truth boundaries:
 - `react-native-nitro-modules` remains pinned to `0.37.2`.
 - Do not reinstall Decimal.js or create another dependency-install task: it is already installed and merged.
 
-## Remaining release tasks
+## Release status (v1.0.0, Android)
 
-All V1 features listed above are merged. What remains before the first Google Play upload (details in `docs/RELEASE_PREPARATION.md` and `docs/IN_APP_UPDATES.md`):
+Done (details in `docs/RELEASE_PREPARATION.md`):
 
-1. **Production signing (blocking):** the `release` build type is still signed with the debug keystore; no release/upload keystore exists in the repository. Create the upload key outside Git, wire it through git-ignored properties or CI secrets, and enrol in Play App Signing.
-2. **Round launcher icon:** `ic_launcher_round.png` is still the default Android robot at every density, and the manifest's `roundIcon` points at it. Replace it (or remove `roundIcon`) so round-icon launchers show the Madheshi logo.
-3. **iOS app icon (pending):** `ios/MadheshiApp/Images.xcassets/AppIcon.appiconset` contains only `Contents.json`; no icon images are committed. A 1024x1024 App Store icon and the required sizes are needed.
-4. **Launch screen logo:** neither launch screen shows a logo yet.
-5. **Play Console and iOS setup:** create the app as `com.madheshi`; check the current Play target-API requirement (`targetSdk` is 36); set an iOS development team and provisioning; raise `versionCode` / build number for every upload.
-6. **Builds and device checks (not yet performed by any agent):** Android debug and release AAB build, installation on devices, launcher label and icons, iOS build/simulator, and the real Google Play in-app update flow on an Internal Testing build.
-7. **Owner review items:** the Nepali copy has not been reviewed by a native speaker; the published privacy policy covers the website only (see the Issue #120 checkpoint).
+- Release signing with an upload key kept outside the repository (`android/keystore.properties`, git-ignored); release tasks fail before compilation without it.
+- R8 code and resource optimization; no keep rules were needed.
+- Android launcher and round icons (Madheshi logo).
+- Signed, R8-optimized release APK built and tested on a physical phone; every implemented feature works.
 
-The agent environment has no Android SDK, emulator or Xcode, so none of the checks in item 6 have been run by an agent.
+Remaining outside the code:
+
+1. Build the AAB (`./gradlew :app:bundleRelease`) and upload it to Play Console closed testing (12+ testers for 14 days, then production access).
+2. Real Google Play in-app update behaviour can only be tested on a Play-distributed build (`docs/IN_APP_UPDATES.md` section 7).
+3. Owner decisions: Nepali copy review by a native speaker; the published privacy policy covers the website only (see the Issue #120 checkpoint).
+4. iOS is not part of the v1.0.0 Android release (no `AppIcon` images, no signing/provisioning).
 
 ## Required agent handoff protocol
 
@@ -106,6 +108,14 @@ Never report a check as passed unless it was executed and its output reviewed. N
 ## Current handoff
 
 > Status lines in the older checkpoints below describe the state when each was written (for example "PR pending owner review"). The "Verified merged work" section above is the current PR state.
+
+### Checkpoint — Android release v1.0.0: signing, R8 and device test, 2026-12-04 (branch `chore/release-v1.0.0-android` from `develop` @ `5f1c722`; PR to `develop` pending owner review)
+
+- Completed: release signing from git-ignored `android/keystore.properties` with a fail-fast `validateReleaseSigning` task before `preReleaseBuild` (configuration-cache compatible); `-PdebugSignedRelease=true` for local test builds only; R8 `minifyEnabled` + `shrinkResources` (AGP 9.2.1, legacy DSL); `localeFilters` `en`/`ne`; native symbol tables for Play. `proguard-rules.pro` intentionally empty.
+- Files changed: `android/app/build.gradle`, `docs/RELEASE_PREPARATION.md`, `PROJECT_STATUS.md`, `docs/AI_HANDOFF.md`, `docs/IN_APP_UPDATES.md`, `README.md`, `CHANGELOG.md`.
+- Checks run (owner's machine): `assembleDebug` built; `packageRelease` without `keystore.properties` failed at `validateReleaseSigning` before compilation; `installRelease -PdebugSignedRelease=true` built the full release; `assembleRelease` with the upload key built the signed APK; the signed APK was installed on a physical phone and every implemented feature works.
+- Not run: real Google Play in-app update flow (needs a Play-distributed build); iOS.
+- Next action: owner review and merge; release `develop` to `main`, tag `v1.0.0`, build the AAB from the tag and upload it to closed testing.
 
 ### Checkpoint — documentation sync with integrated V1 on `develop`, 2026-12-03 (branch `docs/sync-v1-release-status` from `develop` @ `a663ded`; docs-only PR pending owner review)
 
