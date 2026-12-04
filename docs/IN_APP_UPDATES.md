@@ -2,7 +2,7 @@
 
 Settings → **App** shows the app version and **Check for Updates**. The app also checks quietly at startup and when it returns to the foreground. All update decisions come from the Google Play In-App Updates API; the app never claims an update unless Play reports one, and it never contains a Play Store URL or listing details.
 
-> **Validation status.** Everything below marked "automated" was run locally with a _fake_ Google Play. **No real Play update has been tested.** The Android app was not built, installed or run in this work (no Android SDK or device was available). Section 7 lists the manual Internal Testing steps that are still required.
+> **Validation status.** Everything below marked "automated" was run locally with a _fake_ Google Play. The signed Android release has since been built and tested on a physical phone (2026-12-04), but **no real Play update has been tested**: that needs a build installed from Google Play. Section 7 lists the steps.
 
 ## 1. Library choice
 
@@ -51,11 +51,11 @@ Values read from the repository:
 - Manifest permissions: `INTERNET`, `WRITE_EXTERNAL_STORAGE` (limited to old Android). Nothing was added for updates.
 - The new dependency is autolinked; a native rebuild is required (`npm install`, then rebuild the Android app).
 
-**Owner decisions needed before Play distribution (not changed here):**
+**Owner decisions before Play distribution:**
 
-1. `release` is currently signed with the **debug keystore** (`signingConfig signingConfigs.debug`). Play needs an upload key/Play App Signing. Do not upload a debug-signed bundle.
+1. ~~Release signed with the debug keystore~~ — resolved: release builds use the upload key (`docs/RELEASE_PREPARATION.md`); Play App Signing is used.
 2. ~~`applicationId` must be final~~ — finalized as `com.madheshi` in Issue #126.
-3. `versionCode` must be raised for every upload, and the version name should be kept in step with `package.json`.
+3. `versionCode` must be raised for every upload (1 for v1.0.0); keep the version name in step with `package.json`.
 
 ## 4. Interrupted and background updates
 

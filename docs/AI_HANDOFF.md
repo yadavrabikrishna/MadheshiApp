@@ -141,21 +141,22 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** No interrupted or active implementation task. The last completed work is a documentation sync (branch `docs/sync-v1-release-status`, docs-only PR pending owner review).
+**Handoff status:** No interrupted or active implementation task. Android v1.0.0 release preparation is complete on branch `chore/release-v1.0.0-android` (PR to `develop` pending owner review).
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
-**Current project context (verified against `develop` @ `a663ded`)**
+**Current project context (verified against `develop` @ `5f1c722` plus the release branch)**
 
-- All V1 feature PRs through #128 are merged into `develop`; no pull request or issue is open. Do not rely on older checkpoints in `PROJECT_STATUS.md` for PR state.
-- App identity is final: `Madheshi`, `com.madheshi` (Android and iOS), version `1.0.0`, Android `versionCode` 1, iOS build number 1 (`docs/RELEASE_PREPARATION.md`).
-- Android launcher icons are committed; the Android round icon and the iOS `AppIcon` images are still pending. Production signing is not configured (release uses the debug keystore).
-- No Android SDK, emulator or Xcode is available to agents: no Android or iOS build and no device or real Google Play update test has been run by an agent.
+- All V1 feature PRs through #130 are merged into `develop`.
+- App identity is final: `Madheshi`, `com.madheshi`, version `1.0.0`, Android `versionCode` 1.
+- Android launcher and round icons are committed. Release builds are signed with the upload key from git-ignored `android/keystore.properties` and optimized with R8 (`docs/RELEASE_PREPARATION.md`). Never commit the keystore or its properties file.
+- The owner built the signed release APK and tested every implemented feature on a physical phone (2026-12-04).
+- Agents have no Android SDK, emulator or Xcode; they cannot build or device-test.
 - Generated snapshots in `docs/notion/` update through the sync workflow; never edit them by hand.
 
 **Next action**
 
-- Owner review of the docs PR; then production signing, the remaining icons, and the first Android/iOS builds and device checks (`docs/RELEASE_PREPARATION.md`, `docs/IN_APP_UPDATES.md`).
+- Owner: merge the release branch, release `develop` to `main`, tag `v1.0.0`, upload the AAB to Play closed testing, then run the in-app update checks in `docs/IN_APP_UPDATES.md` section 7 on the Play-distributed build.
 
 ## Handoff quality checklist
 

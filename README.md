@@ -6,11 +6,9 @@ The application is being developed using React Native CLI and TypeScript. V1 use
 
 ## Project Status
 
-**Active development**
+**V1.0.0 (Android)** — feature-complete first release, prepared for Google Play.
 
-The project is currently under development. Features, architecture decisions, and implementation details may evolve through the owner's review process.
-
-The `develop` branch contains the latest integrated development work. The `main` branch is reserved for stable releases.
+The `develop` branch contains the latest integrated development work. The `main` branch holds stable releases; each release is tagged (`v1.0.0`). See `CHANGELOG.md` and `docs/RELEASE_PREPARATION.md`.
 
 ## Technology Stack
 
@@ -34,7 +32,7 @@ V1 does not use a separate Python/FastAPI backend or PostgreSQL database. The ap
 
 ### Local database
 
-SQLite stores user preferences (and, in later tasks, the news cache and bookmarks) through the approved driver, pinned to exact versions:
+SQLite stores user preferences, saved news (bookmarks) and the offline news cache through the approved driver, pinned to exact versions:
 
 - `react-native-nitro-sqlite` 10.3.0
 - `react-native-nitro-modules` 0.37.2
@@ -45,9 +43,9 @@ See `AGENTS.md` for the storage rules and `docs/PROJECT_STRUCTURE.md` for the fo
 
 The app supports English (`en`) and Nepali (`np`, shown as "नेपाली"). The internal `np` code maps to the standard `ne-NP` locale for locale-aware formatting.
 
-## Current Development Scope
+## V1 Scope
 
-The planned V1 application includes:
+V1 includes:
 
 - News
 - Simple interest calculator
