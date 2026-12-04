@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Edit Notion and sync. -->
 <!-- Source page ID: 4119628c857d81458e31cdcfd484d031 -->
-<!-- Notion last edited: 2026-12-03T14:50:00.000Z -->
-<!-- Synced at: 2026-12-03T17:35:11+00:00 -->
+<!-- Notion last edited: 2026-12-04T18:18:00.000Z -->
+<!-- Synced at: 2026-12-04T18:51:32+00:00 -->
 
 # V1. Madheshi App — Development Plan, Architecture Boundaries & Test Checklist
 
 **Source:** [V1. Madheshi App — Development Plan, Architecture Boundaries & Test Checklist](https://app.notion.com/p/V1-Madheshi-App-Development-Plan-Architecture-Boundaries-Test-Checklist-4119628c857d81458e31cdcfd484d031)  
-**Notion last edited:** 2026-12-03T14:50:00.000Z  
-**Snapshot synced:** 2026-12-03T17:35:11+00:00
+**Notion last edited:** 2026-12-04T18:18:00.000Z  
+**Snapshot synced:** 2026-12-04T18:51:32+00:00
 
 ---
 
@@ -351,11 +351,11 @@ This is a suggested sequence, not a requirement to rewrite working modules. Reus
 
 - [x] Language/theme preferences and calculator/rate settings persist through SQLite; startup hydration is implemented.
 
-- [ ] Manual regression tests pass on target Android devices.
+- [x] Manual regression tests pass on target Android devices.
 
-- [ ] Build, signing and release configuration verified.
+- [x] Build, signing and release configuration verified.
 
-- [ ] Known limitations are documented in release notes.
+- [x] Known limitations are documented in release notes.
 
 ## 7. Change Control During V1
 
