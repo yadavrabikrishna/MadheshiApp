@@ -57,7 +57,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -72,18 +72,52 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+/**
+ * Release signing from android/keystore.properties (git-ignored, never committed).
+ * Required keys: storeFile, storePassword, keyAlias, keyPassword.
+ *
+ * - Debug builds never need this file.
+ * - Release builds fail before compilation if it is missing or incomplete.
+ * - Local testing only: -PdebugSignedRelease=true signs the release build with the
+ *   debug key (installable on a device; Google Play rejects it).
+ */
+def debugSignedRelease = (findProperty("debugSignedRelease") ?: "false").toString().toBoolean()
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystorePropertiesExists = keystorePropertiesFile.exists()
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+def requiredSigningProperties = ["storeFile", "storePassword", "keyAlias", "keyPassword"]
+def missingSigningProperties = requiredSigningProperties.findAll {
+    !keystoreProperties.getProperty(it)?.trim()
+}
+def hasReleaseSigning = keystorePropertiesExists && missingSigningProperties.isEmpty()
+
+// Resolved to a plain java.io.File at configuration time (configuration-cache safe);
+// its existence is checked at execution time by validateReleaseSigning.
+def uploadStoreFile = hasReleaseSigning ? file(keystoreProperties.getProperty("storeFile").trim()) : null
+
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.madheshiapp"
+    namespace "com.madheshi"
     defaultConfig {
-        applicationId "com.madheshiapp"
+        applicationId "com.madheshi"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
+    }
+    androidResources {
+        // This describes your JavaScript app's internal language keys.
+        // Android-resource locales only; app UI strings live in JS i18n (en/np)
+        localeFilters += ["en", "ne"]
     }
     signingConfigs {
         debug {
@@ -92,19 +126,70 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(keystoreProperties.getProperty("storeFile"))
+                storePassword keystoreProperties.getProperty("storePassword")
+                keyAlias keystoreProperties.getProperty("keyAlias")
+                keyPassword keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            if (debugSignedRelease) {
+                signingConfig signingConfigs.debug
+            } else if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            // Readable native crash traces in Play Console; does not affect app size.
+            ndk {
+                debugSymbolLevel "SYMBOL_TABLE"
+            }
         }
     }
+}
+
+/**
+ * Fail fast: runs before the first task of every release build
+ * (assemble/package/bundle/sign/install), so nothing is compiled or
+ * packaged without valid signing. Captures only plain values, so it is
+ * configuration-cache compatible.
+ */
+def validateReleaseSigning = tasks.register("validateReleaseSigning") {
+    group = "verification"
+    description = "Checks that release signing is configured before any release task runs."
+
+    def skip = debugSignedRelease
+    def propsExist = keystorePropertiesExists
+    def missing = missingSigningProperties.join(", ")
+    def storeFileToCheck = uploadStoreFile
+
+    doLast {
+        if (skip) {
+            logger.warn("WARNING: release build signed with the DEBUG key (-PdebugSignedRelease=true). Not uploadable to Google Play.")
+            return
+        }
+        if (!propsExist) {
+            throw new GradleException("Missing android/keystore.properties. Release signing cannot continue.")
+        }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Missing signing properties in android/keystore.properties: ${missing}")
+        }
+        if (storeFileToCheck == null || !storeFileToCheck.isFile()) {
+            throw new GradleException("Upload keystore not found at the storeFile path in android/keystore.properties.")
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn validateReleaseSigning
 }
 
 dependencies {

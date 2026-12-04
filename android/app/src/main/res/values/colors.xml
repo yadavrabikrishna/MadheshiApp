@@ -1,0 +1,4 @@
+<resources>
+    <!-- Launch screen background. Matches the app's light theme background (src/theme/colors.ts). -->
+    <color name="launch_background">#F7F8FA</color>
+</resources>

@@ -30,7 +30,7 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     #endif
     
     reactNativeFactory?.startReactNative(
-      withModuleName: "MadheshiApp",
+      withModuleName: "Madheshi",
       in: window,
       connectionOptions: connectionOptions
     )

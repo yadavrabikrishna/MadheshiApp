@@ -1,0 +1,30 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
+/** The stack inside the News tab (the tab bar stays visible on both screens). */
+export type NewsStackParamList = {
+  NewsList: undefined;
+  /** The articles the user bookmarked, readable without a network. */
+  SavedArticles: undefined;
+  /**
+   * `articleId` is the WordPress post ID. With `fromSaved` the article is read
+   * from its saved snapshot in SQLite and no WordPress request is made.
+   */
+  ArticleDetail: { articleId: number; fromSaved?: boolean };
+};
+
+export type RootTabParamList = {
+  Home: undefined;
+  News: NavigatorScreenParams<NewsStackParamList>;
+  Calculator: undefined;
+  Settings: undefined;
+};
+
+/** The root stack: the four bottom tabs, plus screens that open above them. */
+export type RootStackParamList = {
+  Tabs: NavigatorScreenParams<RootTabParamList>;
+  CalculatorSettings: undefined;
+  /** About Madheshi (opened from Settings > About & Support). */
+  About: undefined;
+  /** Help & FAQ (opened from Settings > About & Support). */
+  Help: undefined;
+};
