@@ -46,7 +46,7 @@ Play's flexible flow normally lets the app call complete-update immediately. Thi
 Values read from the repository:
 
 - `applicationId` / namespace: `com.madheshi` (finalized in Issue #126; it cannot change after the first Play upload)
-- `versionCode 1`, `versionName "1.0.0"` (hard-coded in `android/app/build.gradle`; `package.json` `version` is also `1.0.0`; see `docs/RELEASE_PREPARATION.md`)
+- `versionCode 2`, `versionName "1.0.1"` (hard-coded in `android/app/build.gradle`; `package.json` `version` is also `1.0.1`; see `docs/RELEASE_PREPARATION.md`)
 - `minSdk 24`, `targetSdk 36`, `compileSdk 37` (`android/build.gradle`). Targeting API 36 is within the Play target-API requirement at the time of review; re-check the current requirement in Play Console before each release. No SDK was upgraded.
 - Manifest permissions: `INTERNET`, `WRITE_EXTERNAL_STORAGE` (limited to old Android). Nothing was added for updates.
 - The new dependency is autolinked; a native rebuild is required (`npm install`, then rebuild the Android app).
@@ -55,7 +55,7 @@ Values read from the repository:
 
 1. ~~Release signed with the debug keystore~~ — resolved: release builds use the upload key (`docs/RELEASE_PREPARATION.md`); Play App Signing is used.
 2. ~~`applicationId` must be final~~ — finalized as `com.madheshi` in Issue #126.
-3. `versionCode` must be raised for every upload (1 for v1.0.0); keep the version name in step with `package.json`.
+3. `versionCode` must be raised for every upload (1 for v1.0.0, 2 for v1.0.1); keep the version name in step with `package.json`.
 
 ## 4. Interrupted and background updates
 
