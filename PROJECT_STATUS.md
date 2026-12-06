@@ -7,11 +7,11 @@
 - Repository: yadavrabikrishna/MadheshiApp
 - Integration branch: `develop`
 - Audited develop commit: `5f1c722` (merge of PR #130, checked 2026-12-04). It includes PR #125 (Google Play in-app updates), PR #127 (app identity and Android launcher icons), PR #128 (Notion snapshot sync) and PR #130 (round launcher icons, commit `f3b8f73`). Release signing and R8 optimization are on `chore/release-v1.0.0-android`. Older audit commits recorded in earlier versions of this file are stale.
-- Release: V1 — Android v1.0.0 (versionCode 1) built, signed with the upload key and device-tested; Google Play upload in progress.
+- Release: V1 — Android v1.0.0 (versionCode 1) built, signed with the upload key and device-tested; Google Play upload in progress. Released from `main` (PR #133) and tagged `v1.0.0`. Version raised to 1.0.1 (`versionCode` 2) on `develop` for the next release (2026-12-06).
 - Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
 - V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.3.0, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`; the generated Notion snapshots now show the same range.
-- App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; version `1.0.0`; Android `versionCode` 1; iOS build number 1 (see `docs/RELEASE_PREPARATION.md`).
+- App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; version `1.0.1`; Android `versionCode` 2; iOS build number 2 (see `docs/RELEASE_PREPARATION.md`).
 
 ## Current application implementation
 
@@ -108,6 +108,16 @@ Never report a check as passed unless it was executed and its output reviewed. N
 ## Current handoff
 
 > Status lines in the older checkpoints below describe the state when each was written (for example "PR pending owner review"). The "Verified merged work" section above is the current PR state.
+
+### Checkpoint — v1.0.1 version bump and release docs, 2026-12-06 (branch `chore/prepare-v1.0.1` from `main` @ `d7e00d8`; PR to `develop`)
+
+- Completed: version raised to `1.0.1`, Android `versionCode` 2 and iOS build number 2 in `package.json`, `package-lock.json` (root entries only), `android/app/build.gradle`, `ios/MadheshiApp.xcodeproj/project.pbxproj` (Debug and Release) and `__tests__/ReleaseIdentity.test.ts`; documentation updated; v1.0.1 release notes and test report created as drafts with nothing marked tested. The branch was cut from `main` so `develop` also receives the v1.0.0 release merge (`d7e00d8`); `develop` and `main` had identical content before this change.
+- Files changed: the files above plus `CHANGELOG.md`, `README.md`, `PROJECT_STATUS.md`, `docs/AI_HANDOFF.md`, `docs/IN_APP_UPDATES.md`, `docs/RELEASE_PREPARATION.md`, `docs/releases/V1.0.1-RELEASE-NOTES.md`, `docs/releases/V1.0.1-TEST-REPORT.md`.
+- Checks run (Linux sandbox, Node 22.23.5, after `npm ci`): `npx tsc --noEmit` exit 0; `npm run lint` no findings; `npx jest --runInBand` 97 suites and 2377 tests passed; `__tests__/ReleaseIdentity.test.ts` 9 of 9 passed; Prettier check of the changed test passed.
+- Not run: any Android or iOS build, device test or Google Play check (no SDK, emulator or Xcode here).
+- Current branch/PR: `chore/prepare-v1.0.1` to `develop`; the owner asked for it to be merged directly.
+- Blockers: none known. No v1.0.1 feature work is recorded yet.
+- Next action: owner pulls `develop`, develops v1.0.1 changes on task branches, records them in `CHANGELOG.md` and `docs/releases/V1.0.1-RELEASE-NOTES.md`, then builds, device-tests, fills `docs/releases/V1.0.1-TEST-REPORT.md`, and releases `develop` to `main` with tag `v1.0.1`.
 
 ### Checkpoint — Android release v1.0.0: signing, R8 and device test, 2026-12-04 (branch `chore/release-v1.0.0-android` from `develop` @ `5f1c722`; PR to `develop` pending owner review)
 
