@@ -25,6 +25,24 @@ export const RATE_PERIODS = [
 ] as const;
 export type RatePeriod = (typeof RATE_PERIODS)[number];
 
+/**
+ * When Compound Interest capitalizes accrued interest (Issue #135). It is
+ * independent of the period the rate is entered in: the rate period only says
+ * how to read the entered rate, the compounding period says when interest is
+ * added to the balance.
+ *
+ * `sameAsRate` follows the rate period of the selected rate-entry mode. That
+ * was the only behavior before this setting existed, so it is the default and
+ * keeps every saved calculation unchanged. Any of the six periods compounds on
+ * that period instead. Simple Interest never capitalizes and ignores it.
+ */
+export const COMPOUNDING_PERIOD_SETTINGS = [
+  'sameAsRate',
+  ...RATE_PERIODS,
+] as const;
+export type CompoundingPeriodSetting =
+  (typeof COMPOUNDING_PERIOD_SETTINGS)[number];
+
 export const DENOMINATOR_MODES = ['per100', 'per1000', 'custom'] as const;
 export type DenominatorMode = (typeof DENOMINATOR_MODES)[number];
 
@@ -33,6 +51,12 @@ export interface InterestRateConfig {
   /** Remembered separately from `rupeesPeriod`; switching modes restores it. */
   percentagePeriod: RatePeriod;
   rupeesPeriod: RatePeriod;
+  /**
+   * When Compound Interest capitalizes, in either rate-entry mode. Shared by
+   * both modes (it is not remembered per mode) and only used by Compound
+   * Interest; see `CompoundingPeriodSetting`.
+   */
+  compoundingPeriod: CompoundingPeriodSetting;
   denominatorMode: DenominatorMode;
   /**
    * The user-entered denominator, kept even while Per 100 / Per 1,000 is
@@ -51,6 +75,7 @@ export const DEFAULT_INTEREST_RATE_CONFIG: InterestRateConfig = {
   rateInputMode: 'percentage',
   percentagePeriod: 'yearly',
   rupeesPeriod: 'monthly',
+  compoundingPeriod: 'sameAsRate',
   denominatorMode: 'per100',
   customDenominator: null,
 };
@@ -74,6 +99,11 @@ export function isRateInputMode(value: unknown): value is RateInputMode {
 }
 export function isRatePeriod(value: unknown): value is RatePeriod {
   return RATE_PERIODS.some(period => period === value);
+}
+export function isCompoundingPeriodSetting(
+  value: unknown,
+): value is CompoundingPeriodSetting {
+  return COMPOUNDING_PERIOD_SETTINGS.some(setting => setting === value);
 }
 export function isDenominatorMode(value: unknown): value is DenominatorMode {
   return DENOMINATOR_MODES.some(mode => mode === value);
@@ -132,6 +162,20 @@ export function selectedRatePeriod(config: InterestRateConfig): RatePeriod {
 }
 
 /**
+ * The period Compound Interest capitalizes on: the chosen compounding period,
+ * or the selected rate period for `sameAsRate`. A configuration saved before
+ * the setting existed (no value) also follows the rate period, so it keeps its
+ * previous result.
+ */
+export function resolveCompoundingPeriod(
+  config: InterestRateConfig,
+): RatePeriod {
+  return isRatePeriod(config.compoundingPeriod)
+    ? config.compoundingPeriod
+    : selectedRatePeriod(config);
+}
+
+/**
  * The denominator the Rupees mode uses: `"100"`, `"1000"` or the saved custom
  * value. `null` only for Custom without a valid value, which a valid
  * configuration never has.
@@ -166,6 +210,11 @@ export function restoreInterestRateConfig(value: unknown): InterestRateConfig {
     rupeesPeriod: isRatePeriod(record.rupeesPeriod)
       ? record.rupeesPeriod
       : DEFAULT_INTEREST_RATE_CONFIG.rupeesPeriod,
+    // A record saved before Issue #135 has no value: it keeps following the
+    // rate period, exactly as it always calculated.
+    compoundingPeriod: isCompoundingPeriodSetting(record.compoundingPeriod)
+      ? record.compoundingPeriod
+      : DEFAULT_INTEREST_RATE_CONFIG.compoundingPeriod,
     // Custom without a usable value cannot be honoured.
     denominatorMode:
       denominatorMode === 'custom' && customDenominator === null
@@ -181,6 +230,8 @@ export interface InterestRateConfigPatch {
   /** Sets the period of the mode given by `forMode` (default: current mode). */
   period?: RatePeriod;
   forMode?: RateInputMode;
+  /** Sets when Compound Interest capitalizes; not tied to either rate mode. */
+  compoundingPeriod?: CompoundingPeriodSetting;
   denominatorMode?: DenominatorMode;
   /** Entered text; saved (trimmed) and preserved across denominator modes. */
   customDenominator?: string;
@@ -189,6 +240,7 @@ export interface InterestRateConfigPatch {
 export type InterestRateConfigError =
   | 'invalidRateInputMode'
   | 'invalidPeriod'
+  | 'invalidCompoundingPeriod'
   | 'invalidDenominatorMode'
   | 'invalidCustomDenominator'
   /** Custom was selected but no valid custom denominator exists. */
@@ -230,6 +282,13 @@ export function updateInterestRateConfig(
     } else {
       next.rupeesPeriod = patch.period;
     }
+  }
+
+  if (patch.compoundingPeriod !== undefined) {
+    if (!isCompoundingPeriodSetting(patch.compoundingPeriod)) {
+      return { ok: false, error: 'invalidCompoundingPeriod' };
+    }
+    next.compoundingPeriod = patch.compoundingPeriod;
   }
 
   if (patch.customDenominator !== undefined) {

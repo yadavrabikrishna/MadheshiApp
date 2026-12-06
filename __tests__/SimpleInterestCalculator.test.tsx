@@ -59,6 +59,7 @@ async function launchSimpleInterest(options: { rupees?: boolean } = {}) {
     rateInputMode: options.rupees ? 'rupees' : 'percentage',
     percentagePeriod: 'monthly',
     rupeesPeriod: 'monthly',
+    compoundingPeriod: 'sameAsRate',
     denominatorMode: 'per100',
     customDenominator: null,
   });

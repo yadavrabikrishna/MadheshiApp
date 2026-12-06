@@ -286,5 +286,91 @@ describe('interest rate configuration state', () => {
         selectInterestRateConfigSaveError('simple')(store.getState()),
       ).toBe(false);
     });
+
+    it('sets and saves the Compounding Period for Compound only (Issue #135)', async () => {
+      const { store, repository } = setup();
+      await store.dispatch(
+        updateInterestRateConfigFor({
+          calculator: 'compound',
+          patch: { compoundingPeriod: 'quarterly' },
+        }),
+      );
+
+      expect(compound(store).compoundingPeriod).toBe('quarterly');
+      expect(simple(store).compoundingPeriod).toBe('sameAsRate');
+      expect(repository.saveInterestRateConfig).toHaveBeenCalledTimes(1);
+      expect(repository.saveInterestRateConfig).toHaveBeenCalledWith(
+        'compound',
+        { ...DEFAULT_INTEREST_RATE_CONFIG, compoundingPeriod: 'quarterly' },
+      );
+    });
+
+    it('changing the Compounding Period leaves the rate entry untouched', async () => {
+      const { store } = setup();
+      const update = (
+        patch: Parameters<typeof updateInterestRateConfigFor>[0]['patch'],
+      ) =>
+        store.dispatch(
+          updateInterestRateConfigFor({ calculator: 'compound', patch }),
+        );
+
+      await update({ rateInputMode: 'rupees' });
+      await update({ period: 'weekly' });
+      await update({ denominatorMode: 'per1000' });
+      const before = compound(store);
+      await update({ compoundingPeriod: 'daily' });
+
+      expect(compound(store)).toEqual({
+        ...before,
+        compoundingPeriod: 'daily',
+      });
+      expect(selectedRatePeriod(compound(store))).toBe('weekly');
+    });
+
+    it('ignores an unknown Compounding Period: nothing changes and nothing is saved', async () => {
+      const { store, repository } = setup();
+      await store.dispatch(
+        updateInterestRateConfigFor({
+          calculator: 'compound',
+          patch: { compoundingPeriod: 'fortnightly' as never },
+        }),
+      );
+
+      expect(compound(store)).toEqual(DEFAULT_INTEREST_RATE_CONFIG);
+      expect(repository.saveInterestRateConfig).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Compounding Period hydration (Issue #135)', () => {
+    it('restores a saved Compounding Period, and gives an older saved Simple configuration the default', async () => {
+      const { store } = setup({
+        loadInterestRateConfigs: jest.fn().mockResolvedValue({
+          // Saved by a version without the setting: no compoundingPeriod.
+          simple: { rateInputMode: 'rupees', rupeesPeriod: 'weekly' },
+          compound: {
+            ...DEFAULT_INTEREST_RATE_CONFIG,
+            compoundingPeriod: 'halfYearly',
+          },
+        }),
+      });
+      await store.dispatch(hydrateInterestRateConfig());
+
+      expect(simple(store).compoundingPeriod).toBe('sameAsRate');
+      expect(simple(store).rateInputMode).toBe('rupees');
+      expect(compound(store).compoundingPeriod).toBe('halfYearly');
+    });
+
+    it('repairs an unknown saved value to the default without losing the rest', async () => {
+      const { store } = setup({
+        loadInterestRateConfigs: jest.fn().mockResolvedValue({
+          simple: null,
+          compound: { percentagePeriod: 'daily', compoundingPeriod: 'hourly' },
+        }),
+      });
+      await store.dispatch(hydrateInterestRateConfig());
+
+      expect(compound(store).compoundingPeriod).toBe('sameAsRate');
+      expect(compound(store).percentagePeriod).toBe('daily');
+    });
   });
 });

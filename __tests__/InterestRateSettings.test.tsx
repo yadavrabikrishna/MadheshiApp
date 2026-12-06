@@ -66,6 +66,15 @@ function newDevice() {
     async saved() {
       return (await open()).loadInterestRateConfigs();
     },
+    /** Stores raw JSON, e.g. a record written before a field existed. */
+    async writeRaw(key: string, value: string) {
+      const db = createTestDatabase(file);
+      await runMigrations(db);
+      await db.executeAsync(
+        'INSERT INTO preferences (key, value, updated_at) VALUES (?, ?, 0)',
+        [key, value],
+      );
+    },
   };
 }
 type Device = ReturnType<typeof newDevice>;
@@ -118,6 +127,15 @@ const PERIODS = [
   'Weekly',
   'Daily',
 ];
+
+const COMPOUNDING_OPTIONS = ['Same as rate period', ...PERIODS];
+const compoundingButton = (section = COMPOUND) =>
+  sectionOf(section).getByRole('button', { name: /^Compounding period: / });
+
+async function chooseCompounding(user: User, option: string) {
+  await user.press(compoundingButton());
+  await user.press(screen.getByRole('radio', { name: option }));
+}
 
 afterEach(cleanup);
 
@@ -243,6 +261,189 @@ describe('mode and period', () => {
       rupeesPeriod: 'daily',
     });
     expect(saved.simple).toBeNull();
+  });
+});
+
+describe('Compounding Period (Issue #135)', () => {
+  const FOLLOWING = (period: string) =>
+    `Interest is added to the balance at the end of each rate period (${period}).`;
+  const CHOSEN = (period: string) =>
+    `Interest is added to the balance at the end of each compounding period (${period}). The rate above keeps its meaning.`;
+
+  it('is shown for Compound Interest only, following the rate period by default', async () => {
+    await launchSettings(newDevice());
+
+    expect(compoundingButton().props.accessibilityLabel).toBe(
+      'Compounding period: Same as rate period',
+    );
+    expect(screen.getAllByText('Compounding period')).toHaveLength(1);
+    expect(
+      sectionOf(SIMPLE).queryByRole('button', {
+        name: /^Compounding period: /,
+      }),
+    ).toBeNull();
+    expect(screen.getByText(FOLLOWING('Yearly'))).toBeOnTheScreen();
+  });
+
+  it('offers "Same as rate period" and the six periods, with the default selected', async () => {
+    const user = await launchSettings(newDevice());
+    await user.press(compoundingButton());
+
+    const labels = screen
+      .getAllByRole('radio')
+      .map(n => n.props.accessibilityLabel)
+      .filter(label => COMPOUNDING_OPTIONS.includes(label));
+    expect(labels).toEqual(COMPOUNDING_OPTIONS);
+    expect(
+      screen.getByRole('radio', {
+        name: 'Same as rate period',
+        selected: true,
+      }),
+    ).toBeOnTheScreen();
+  });
+
+  it('is available in Percentage mode and keeps its value in Rupees mode (one setting, both modes)', async () => {
+    const device = newDevice();
+    const user = await launchSettings(device);
+
+    await chooseCompounding(user, 'Quarterly');
+    expect(compoundingButton().props.accessibilityLabel).toBe(
+      'Compounding period: Quarterly',
+    );
+    expect(screen.getByText(CHOSEN('Quarterly'))).toBeOnTheScreen();
+
+    await user.press(modeRadio('Rupees per amount', COMPOUND));
+    expect(compoundingButton().props.accessibilityLabel).toBe(
+      'Compounding period: Quarterly',
+    );
+    await chooseCompounding(user, 'Daily');
+
+    await user.press(modeRadio('Percentage', COMPOUND));
+    expect(compoundingButton().props.accessibilityLabel).toBe(
+      'Compounding period: Daily',
+    );
+    const saved = await device.saved();
+    expect(saved.compound?.compoundingPeriod).toBe('daily');
+    expect(saved.simple).toBeNull();
+  });
+
+  it('never changes the rate period or how the entered rate is read', async () => {
+    const device = newDevice();
+    const user = await launchSettings(device);
+    await choosePeriod(user, COMPOUND, 'Percentage period', 'Monthly');
+
+    await chooseCompounding(user, 'Yearly');
+
+    expect(
+      periodButton('Percentage period', COMPOUND).props.accessibilityLabel,
+    ).toBe('Percentage period: Monthly');
+    expect(
+      screen.getByText(
+        'The rate is entered as a percentage per month. For example, 2 means 2% per month.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(CHOSEN('Yearly'))).toBeOnTheScreen();
+    expect(await device.saved()).toMatchObject({
+      compound: { percentagePeriod: 'monthly', compoundingPeriod: 'yearly' },
+    });
+  });
+
+  it('names the rate period of the active mode while following it', async () => {
+    const user = await launchSettings(newDevice());
+    await user.press(modeRadio('Rupees per amount', COMPOUND));
+    await choosePeriod(user, COMPOUND, 'Rupees period', 'Weekly');
+
+    expect(screen.getByText(FOLLOWING('Weekly'))).toBeOnTheScreen();
+    await user.press(modeRadio('Percentage', COMPOUND));
+    expect(screen.getByText(FOLLOWING('Yearly'))).toBeOnTheScreen();
+  });
+
+  it('is restored after an app restart', async () => {
+    const device = newDevice();
+    const user = await launchSettings(device);
+    await chooseCompounding(user, 'Half-yearly');
+    await cleanup();
+
+    await launchSettings(device);
+
+    expect(compoundingButton().props.accessibilityLabel).toBe(
+      'Compounding period: Half-yearly',
+    );
+    expect(screen.getByText(CHOSEN('Half-yearly'))).toBeOnTheScreen();
+  });
+
+  it('an installation saved before the setting existed still follows the rate period', async () => {
+    const device = newDevice();
+    // Exactly what an earlier version stored: no compoundingPeriod.
+    await device.writeRaw(
+      'interestRateConfigCompound',
+      JSON.stringify({
+        rateInputMode: 'rupees',
+        percentagePeriod: 'yearly',
+        rupeesPeriod: 'weekly',
+        denominatorMode: 'per100',
+        customDenominator: null,
+      }),
+    );
+
+    await launchSettings(device);
+
+    expect(compoundingButton().props.accessibilityLabel).toBe(
+      'Compounding period: Same as rate period',
+    );
+    expect(screen.getByText(FOLLOWING('Weekly'))).toBeOnTheScreen();
+  });
+
+  describe('in Nepali', () => {
+    it('shows the label, every option and the explanation in Nepali', async () => {
+      const device = newDevice();
+      const repository = await device.open();
+      const store = createAppStore({
+        preferencesRepository: repository,
+        getSystemTheme: () => 'light',
+      });
+      const user = userEvent.setup();
+      await render(
+        <Provider store={store}>
+          <InterestRateSettingsSection calculator="compound" />
+        </Provider>,
+      );
+      await act(async () => {
+        await store.dispatch(setLanguage('np'));
+      });
+
+      expect(
+        screen.getByText(np['interestRate.compounding.label']),
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByText(
+          np['interestRate.compounding.helper.sameAsRate'].replace(
+            '{period}',
+            np['interestRate.period.yearly'],
+          ),
+        ),
+      ).toBeOnTheScreen();
+      expect(
+        screen.queryByText(en['interestRate.compounding.label']),
+      ).toBeNull();
+
+      await user.press(
+        screen.getByRole('button', {
+          name: new RegExp(`^${np['interestRate.compounding.label']}: `),
+        }),
+      );
+      for (const name of [
+        np['interestRate.compounding.sameAsRate'],
+        np['interestRate.period.yearly'],
+        np['interestRate.period.halfYearly'],
+        np['interestRate.period.quarterly'],
+        np['interestRate.period.monthly'],
+        np['interestRate.period.weekly'],
+        np['interestRate.period.daily'],
+      ]) {
+        expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
+      }
+    });
   });
 });
 

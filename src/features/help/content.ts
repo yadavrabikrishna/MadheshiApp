@@ -113,6 +113,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           { kind: 'text', textKey: 'help.interest.compound.3' },
           { kind: 'example', textKey: 'help.interest.compound.4' },
           { kind: 'example', textKey: 'help.interest.compound.5' },
+          { kind: 'example', textKey: 'help.interest.compound.6' },
         ],
       },
     ],

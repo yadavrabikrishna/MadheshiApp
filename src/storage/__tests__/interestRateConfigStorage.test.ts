@@ -3,6 +3,10 @@ import {
   createTestDatabase,
 } from '../../test-utils/createTestDatabase';
 import {
+  PERIOD_DAYS,
+  selectedCompoundingPeriod,
+} from '../../features/interest';
+import {
   DEFAULT_INTEREST_RATE_CONFIG,
   type InterestRateConfig,
 } from '../../types/interestRateConfig';
@@ -29,6 +33,7 @@ const custom: InterestRateConfig = {
   rateInputMode: 'rupees',
   percentagePeriod: 'quarterly',
   rupeesPeriod: 'weekly',
+  compoundingPeriod: 'halfYearly',
   denominatorMode: 'custom',
   customDenominator: '12.5',
 };
@@ -197,6 +202,7 @@ describe('interest rate configuration storage (real SQLite)', () => {
       rateInputMode: 'rupees',
       percentagePeriod: 'yearly',
       rupeesPeriod: 'daily',
+      compoundingPeriod: 'sameAsRate',
       denominatorMode: 'per100',
       customDenominator: null,
     });
@@ -230,5 +236,98 @@ describe('interest rate configuration storage (real SQLite)', () => {
     expect(
       (await repository.loadInterestRateConfigs()).simple?.percentagePeriod,
     ).toBe('quarterly');
+  });
+  describe('Compounding Period (Issue #135)', () => {
+    it('keeps a chosen Compounding Period for Compound after a restart, independent of Simple', async () => {
+      const device = newDevice();
+      const first = await device.open();
+      await first.repository.saveInterestRateConfig('compound', {
+        ...DEFAULT_INTEREST_RATE_CONFIG,
+        rateInputMode: 'rupees',
+        rupeesPeriod: 'monthly',
+        compoundingPeriod: 'yearly',
+      });
+
+      const loaded = await (
+        await device.open()
+      ).repository.loadInterestRateConfigs();
+      expect(loaded.compound?.compoundingPeriod).toBe('yearly');
+      expect(loaded.compound?.rupeesPeriod).toBe('monthly');
+      expect(loaded.simple).toBeNull();
+    });
+
+    it('persists every choice, including "Same as rate period"', async () => {
+      const device = newDevice();
+      const { repository } = await device.open();
+      for (const compoundingPeriod of [
+        'sameAsRate',
+        'yearly',
+        'halfYearly',
+        'quarterly',
+        'monthly',
+        'weekly',
+        'daily',
+      ] as const) {
+        await repository.saveInterestRateConfig('compound', {
+          ...DEFAULT_INTEREST_RATE_CONFIG,
+          compoundingPeriod,
+        });
+        expect(
+          (await (await device.open()).repository.loadInterestRateConfigs())
+            .compound?.compoundingPeriod,
+        ).toBe(compoundingPeriod);
+      }
+    });
+
+    it('a configuration saved by an earlier version keeps calculating exactly as before', async () => {
+      const device = newDevice();
+      // Exactly what version 1.0.x stored: no compoundingPeriod at all.
+      await writeRaw(
+        device,
+        'interestRateConfigCompound',
+        JSON.stringify({
+          rateInputMode: 'percentage',
+          percentagePeriod: 'quarterly',
+          rupeesPeriod: 'weekly',
+          denominatorMode: 'per100',
+          customDenominator: null,
+        }),
+      );
+
+      const { repository } = await device.open();
+      const restored = (await repository.loadInterestRateConfigs()).compound;
+      expect(restored).toEqual({
+        rateInputMode: 'percentage',
+        percentagePeriod: 'quarterly',
+        rupeesPeriod: 'weekly',
+        compoundingPeriod: 'sameAsRate',
+        denominatorMode: 'per100',
+        customDenominator: null,
+      });
+      // It still compounds on its rate period (quarterly, 90 days) with the
+      // rate as entered: the same result as before the setting existed.
+      expect(restored && selectedCompoundingPeriod('9', restored)).toEqual({
+        periodDays: PERIOD_DAYS.quarterly,
+        periodRatePercent: '9',
+      });
+    });
+
+    it('an unknown stored value falls back to the default and keeps the rest', async () => {
+      const device = newDevice();
+      await writeRaw(
+        device,
+        'interestRateConfigCompound',
+        JSON.stringify({
+          percentagePeriod: 'daily',
+          compoundingPeriod: 'fortnightly',
+        }),
+      );
+
+      const restored = (
+        await (await device.open()).repository.loadInterestRateConfigs()
+      ).compound;
+      expect(restored?.compoundingPeriod).toBe('sameAsRate');
+      expect(restored?.percentagePeriod).toBe('daily');
+    });
   });
 });

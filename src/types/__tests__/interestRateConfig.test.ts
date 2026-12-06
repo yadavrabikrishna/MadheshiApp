@@ -1,8 +1,11 @@
 import {
+  COMPOUNDING_PERIOD_SETTINGS,
   DEFAULT_INTEREST_RATE_CONFIG,
   DEFAULT_INTEREST_RATE_CONFIGS,
   RATE_PERIODS,
+  isCompoundingPeriodSetting,
   parseCustomDenominator,
+  resolveCompoundingPeriod,
   resolveDenominator,
   restoreInterestRateConfig,
   selectedRatePeriod,
@@ -28,6 +31,7 @@ describe('defaults and options', () => {
       rateInputMode: 'percentage',
       percentagePeriod: 'yearly',
       rupeesPeriod: 'monthly',
+      compoundingPeriod: 'sameAsRate',
       denominatorMode: 'per100',
       customDenominator: null,
     });
@@ -219,6 +223,7 @@ describe('restoring saved data', () => {
       rateInputMode: 'rupees',
       percentagePeriod: 'halfYearly',
       rupeesPeriod: 'daily',
+      compoundingPeriod: 'quarterly',
       denominatorMode: 'custom',
       customDenominator: '12.5',
     };
@@ -240,6 +245,7 @@ describe('restoring saved data', () => {
       rateInputMode: 'rupees',
       percentagePeriod: 'yearly',
       rupeesPeriod: 'weekly',
+      compoundingPeriod: 'sameAsRate',
       denominatorMode: 'per1000',
       customDenominator: null,
     });
@@ -328,5 +334,157 @@ describe('validateCustomDenominatorText', () => {
         parseCustomDenominator(text) !== null,
       );
     }
+  });
+});
+
+describe('compounding period (Issue #135)', () => {
+  it('offers "same as rate period" first, then exactly the six periods', () => {
+    expect([...COMPOUNDING_PERIOD_SETTINGS]).toEqual([
+      'sameAsRate',
+      'yearly',
+      'halfYearly',
+      'quarterly',
+      'monthly',
+      'weekly',
+      'daily',
+    ]);
+    expect(COMPOUNDING_PERIOD_SETTINGS.slice(1)).toEqual([...RATE_PERIODS]);
+  });
+
+  it('defaults to following the rate period, for both calculators', () => {
+    expect(D.compoundingPeriod).toBe('sameAsRate');
+    expect(DEFAULT_INTEREST_RATE_CONFIGS.simple.compoundingPeriod).toBe(
+      'sameAsRate',
+    );
+    expect(DEFAULT_INTEREST_RATE_CONFIGS.compound.compoundingPeriod).toBe(
+      'sameAsRate',
+    );
+  });
+
+  it('recognises only the known settings', () => {
+    for (const value of COMPOUNDING_PERIOD_SETTINGS) {
+      expect(isCompoundingPeriodSetting(value)).toBe(true);
+    }
+    for (const value of ['fortnightly', '', 'SameAsRate', null, undefined, 3]) {
+      expect(isCompoundingPeriodSetting(value)).toBe(false);
+    }
+  });
+
+  it('is updated on its own, without touching any rate setting', () => {
+    const before: InterestRateConfig = {
+      ...D,
+      rateInputMode: 'rupees',
+      rupeesPeriod: 'weekly',
+      denominatorMode: 'per1000',
+    };
+    expect(apply(before, { compoundingPeriod: 'quarterly' })).toEqual({
+      ...before,
+      compoundingPeriod: 'quarterly',
+    });
+  });
+
+  it('is not changed by switching the mode, the rate period or the denominator', () => {
+    let config = apply(D, { compoundingPeriod: 'daily' });
+    config = apply(config, { rateInputMode: 'rupees' });
+    config = apply(config, { period: 'weekly' });
+    config = apply(config, { denominatorMode: 'per1000' });
+    config = apply(config, { rateInputMode: 'percentage' });
+    config = apply(config, { period: 'quarterly' });
+    expect(config.compoundingPeriod).toBe('daily');
+  });
+
+  it('can be set together with other changes in one patch', () => {
+    const config = apply(D, { period: 'monthly', compoundingPeriod: 'yearly' });
+    expect(selectedRatePeriod(config)).toBe('monthly');
+    expect(config.compoundingPeriod).toBe('yearly');
+  });
+
+  it('rejects an unknown value and changes nothing', () => {
+    expect(
+      updateInterestRateConfig(D, {
+        compoundingPeriod: 'fortnightly' as never,
+      }),
+    ).toEqual({ ok: false, error: 'invalidCompoundingPeriod' });
+  });
+
+  describe('resolving the period Compound Interest capitalizes on', () => {
+    it('"same as rate period" follows the rate period of the active mode', () => {
+      const base: InterestRateConfig = {
+        ...D,
+        percentagePeriod: 'yearly',
+        rupeesPeriod: 'weekly',
+        compoundingPeriod: 'sameAsRate',
+      };
+      expect(
+        resolveCompoundingPeriod({ ...base, rateInputMode: 'percentage' }),
+      ).toBe('yearly');
+      expect(
+        resolveCompoundingPeriod({ ...base, rateInputMode: 'rupees' }),
+      ).toBe('weekly');
+    });
+
+    it('a chosen period is used whatever the rate period or mode is', () => {
+      for (const period of RATE_PERIODS) {
+        for (const mode of ['percentage', 'rupees'] as const) {
+          const config = apply(D, {
+            rateInputMode: mode,
+            period: 'monthly',
+            compoundingPeriod: period,
+          });
+          expect(resolveCompoundingPeriod(config)).toBe(period);
+        }
+      }
+    });
+
+    it('a configuration without the value (saved by an older version) follows the rate period', () => {
+      const saved: Partial<InterestRateConfig> = {
+        ...D,
+        percentagePeriod: 'quarterly',
+      };
+      delete saved.compoundingPeriod;
+      expect(resolveCompoundingPeriod(saved as InterestRateConfig)).toBe(
+        'quarterly',
+      );
+    });
+  });
+
+  describe('restoring saved data', () => {
+    it('gives older saved data (no value) the default, keeping everything else', () => {
+      expect(
+        restoreInterestRateConfig({
+          rateInputMode: 'rupees',
+          percentagePeriod: 'daily',
+          rupeesPeriod: 'weekly',
+          denominatorMode: 'per1000',
+          customDenominator: null,
+        }),
+      ).toEqual({
+        rateInputMode: 'rupees',
+        percentagePeriod: 'daily',
+        rupeesPeriod: 'weekly',
+        compoundingPeriod: 'sameAsRate',
+        denominatorMode: 'per1000',
+        customDenominator: null,
+      });
+    });
+
+    it.each([...COMPOUNDING_PERIOD_SETTINGS])(
+      'keeps a valid saved %s',
+      value => {
+        expect(
+          restoreInterestRateConfig({ compoundingPeriod: value })
+            .compoundingPeriod,
+        ).toBe(value);
+      },
+    );
+
+    it('repairs an unknown saved value on its own and keeps the other fields', () => {
+      const restored = restoreInterestRateConfig({
+        percentagePeriod: 'daily',
+        compoundingPeriod: 'fortnightly',
+      });
+      expect(restored.compoundingPeriod).toBe('sameAsRate');
+      expect(restored.percentagePeriod).toBe('daily');
+    });
   });
 });

@@ -4,7 +4,9 @@ All notable changes to the Madheshi app. Each release has detailed notes and a t
 
 ## v1.0.1 — Unreleased (Android)
 
-Release preparation: version raised to 1.0.1 (Android `versionCode` 2, iOS build number 2). No user-facing changes are recorded yet; add them here as they are merged into `develop`.
+Release preparation: version raised to 1.0.1 (Android `versionCode` 2, iOS build number 2). Add user-facing changes here as they are merged into `develop`.
+
+- Compound Interest: new independent **Compounding Period** setting in Calculator Settings (Same as rate period, Yearly, Half-yearly, Quarterly, Monthly, Weekly, Daily), in both Percentage and Rupees modes. The rate period still only says how the entered rate is read; the compounding period decides when interest is capitalized. The default, Same as rate period, keeps every existing result unchanged. Simple Interest is unchanged (Issue #135, PR pending owner review).
 
 - Release notes: [docs/releases/V1.0.1-RELEASE-NOTES.md](docs/releases/V1.0.1-RELEASE-NOTES.md)
 - Test report: [docs/releases/V1.0.1-TEST-REPORT.md](docs/releases/V1.0.1-TEST-REPORT.md)

@@ -337,6 +337,12 @@ export const en = {
   'interestRate.field.hint.percentage.daily': 'Enter daily interest rate (%).',
   'interestRate.field.hint.rupees': 'Enter rupees per Rs. {amount} {unit}.',
   'interestRate.dropdown.close': 'Close',
+  'interestRate.compounding.label': 'Compounding period',
+  'interestRate.compounding.sameAsRate': 'Same as rate period',
+  'interestRate.compounding.helper.sameAsRate':
+    'Interest is added to the balance at the end of each rate period ({period}).',
+  'interestRate.compounding.helper.custom':
+    'Interest is added to the balance at the end of each compounding period ({period}). The rate above keeps its meaning.',
   'calculatorSettings.atLeastOne':
     'At least one calculator must remain enabled, so Basic Calculator was turned on automatically.',
 
@@ -404,7 +410,7 @@ export const en = {
   'about.app.interest.simple':
     'Simple Interest is always calculated on the original principal: unpaid interest is never added to it.',
   'about.app.interest.compound':
-    'Compound Interest adds (capitalizes) the interest to the balance after every completed rate period. The time left after the last completed period earns simple interest on the current balance and is not capitalized until its period is complete.',
+    'Compound Interest adds (capitalizes) the interest to the balance after every completed compounding period. By default this is the rate period, and you can choose a different compounding period in Calculator Settings without changing how the rate is read. The time left after the last completed period earns simple interest on the current balance and is not capitalized until its period is complete.',
   'about.app.interest.time':
     'Time is counted in a simplified way: every month is 30 days and every year is 12 months (360 days).',
   'about.app.age.title': 'Age Calculator',
@@ -451,13 +457,13 @@ export const en = {
     'Loading new news needs an internet connection. If loading fails, check your connection and tap Try again.',
   'help.interest.steps.q': 'Step by step: how do I calculate interest?',
   'help.interest.steps.1':
-    '1. Open the Calculator tab and choose Interest.\n2. Choose the Interest type: Simple Interest or Compound Interest.\n3. Check how the rate is entered (Percentage or Rupees per amount) and its period under Settings > Calculator Settings > Interest rate entry.\n4. Enter the Principal amount and the Interest Rate.\n5. Choose Date range or Direct duration and enter the time.\n6. Tap Calculate. The result shows the interest and the Total Amount.',
+    '1. Open the Calculator tab and choose Interest.\n2. Choose the Interest type: Simple Interest or Compound Interest.\n3. Check how the rate is entered (Percentage or Rupees per amount) and its period under Settings > Calculator Settings > Interest rate entry. For Compound Interest, also check the Compounding period there.\n4. Enter the Principal amount and the Interest Rate.\n5. Choose Date range or Direct duration and enter the time.\n6. Tap Calculate. The result shows the interest and the Total Amount.',
   'help.interest.types.q':
     'What is the difference between Simple and Compound Interest?',
   'help.interest.types.1':
     'Simple Interest is always calculated on the original principal. It is never added to the balance, so it never earns interest itself.',
   'help.interest.types.2':
-    'Compound Interest adds the interest to the balance at the end of each rate period (for example every year for a yearly rate). The next period then earns interest on the larger balance.',
+    'Compound Interest adds the interest to the balance at the end of each compounding period (by default the rate period, for example every year for a yearly rate). The next period then earns interest on the larger balance.',
   'help.interest.rate.q': 'How do I enter the interest rate?',
   'help.interest.rate.1':
     'Under Settings > Calculator Settings > Interest rate entry, choose how the rate is entered for Simple and Compound Interest, then type the number in the Interest Rate field.',
@@ -485,15 +491,17 @@ export const en = {
     'A yearly rate of 12% is 1% per month. Rs. 50,000 for 27 months: 50,000 × 0.01 × 27 = Rs. 13,500.',
   'help.interest.compound.q': 'How is Compound Interest calculated?',
   'help.interest.compound.1':
-    'The rate is applied once for every complete rate period, and the interest is added to the balance each time. A period is counted in days: Yearly 360, Half-yearly 180, Quarterly 90, Monthly 30, Weekly 7, Daily 1. Leftover days that do not fill a period earn simple interest on the current balance; that part is not added to the balance.',
+    'The rate is applied once for every complete compounding period, and the interest is added to the balance each time. By default the compounding period is the rate period. You can choose a different one under Settings > Calculator Settings > Compounding period; this never changes how the rate you enter is read. A period is counted in days: Yearly 360, Half-yearly 180, Quarterly 90, Monthly 30, Weekly 7, Daily 1. Leftover days that do not fill a period earn simple interest on the current balance; that part is not added to the balance.',
   'help.interest.compound.2':
     'Balance = P × (1 + i)^n\nRemainder interest = Balance × i × d ÷ D\nCompound Interest = (Balance − P) + Remainder interest\nTotal Amount = P + Compound Interest',
   'help.interest.compound.3':
-    'P = principal amount.\ni = rate for one period, as a decimal (12% per year = 0.12).\nn = number of complete periods.\nd = leftover days that do not fill a period.\nD = days in one period (for example 360 for Yearly).',
+    'P = principal amount.\ni = rate for one compounding period, as a decimal (12% per year with Yearly compounding = 0.12).\nn = number of complete compounding periods.\nd = leftover days that do not fill a period.\nD = days in one compounding period (for example 360 for Yearly).',
   'help.interest.compound.4':
     'Rs. 100,000 at 12% Yearly for 2 years 6 months.\nn = 2 complete years, d = 180 days, D = 360.\nBalance = 100,000 × 1.12 × 1.12 = Rs. 125,440.\nRemainder interest = 125,440 × 0.12 × 180 ÷ 360 = Rs. 7,526.40.\nCompound Interest = 25,440 + 7,526.40 = Rs. 32,966.40.\nTotal Amount = Rs. 132,966.40.',
   'help.interest.compound.5':
     'Rs. 10,000 at 2% Monthly for 3 months: 10,000 × 1.02 × 1.02 × 1.02 = Rs. 10,612.08, so the Compound Interest is Rs. 612.08.',
+  'help.interest.compound.6':
+    'Rs. 100,000 at Rs. 3 per Rs. 100 per month for 1 year, with a different Compounding period. The rate keeps its meaning; only the compounding changes, and the rate for one period is scaled by days (3% per 30 days).\nMonthly compounding: i = 0.03, n = 12, so the Compound Interest is Rs. 42,576.09.\nYearly compounding: i = 0.03 × 12 = 0.36, n = 1, so the Compound Interest is Rs. 36,000.',
   'help.age.steps.q':
     'Step by step: how do I find an age or the time between two dates?',
   'help.age.steps.1':
