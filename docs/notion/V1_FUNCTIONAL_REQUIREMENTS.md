@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Edit Notion and sync. -->
 <!-- Source page ID: 4119628c857d814fb3ebd9946cab3701 -->
 <!-- Notion last edited: 2026-12-03T14:50:00.000Z -->
-<!-- Synced at: 2026-12-04T18:51:31+00:00 -->
+<!-- Synced at: 2026-12-07T00:01:43+00:00 -->
 
 # V1. Madheshi App — Functional Requirements & Calculation Rules
 
 **Source:** [V1. Madheshi App — Functional Requirements & Calculation Rules](https://app.notion.com/p/V1-Madheshi-App-Functional-Requirements-Calculation-Rules-4119628c857d814fb3ebd9946cab3701)  
 **Notion last edited:** 2026-12-03T14:50:00.000Z  
-**Snapshot synced:** 2026-12-04T18:51:31+00:00
+**Snapshot synced:** 2026-12-07T00:01:43+00:00
 
 ---
 
