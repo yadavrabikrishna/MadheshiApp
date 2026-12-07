@@ -1,9 +1,12 @@
 import {
+  isCompoundingPeriodSetting,
   isDenominatorMode,
   isRateInputMode,
   isRatePeriod,
   parseCustomDenominator,
+  resolveCompoundingPeriod,
   resolveDenominator,
+  selectedRatePeriod,
   type InterestRateConfig,
   type RatePeriod,
 } from '../../types/interestRateConfig';
@@ -24,9 +27,11 @@ import type { RateErrorCode } from './rate';
  * Rate normalization for the saved rate-entry configuration (pure; no React,
  * Redux or storage). The Simple and Compound engines keep one input contract,
  * a MONTHLY percentage rate; this turns what the user entered, read through the
- * calculator's saved configuration, into that rate. The entered period is only
- * an input convention for Simple Interest. Compound Interest also receives the
- * selected period (see `selectedCompoundingPeriod`) and compounds per period.
+ * calculator's saved configuration, into that rate. The entered (rate) period
+ * is only an input convention that says how to read the entered rate. Compound
+ * Interest additionally receives its compounding period and the rate for one
+ * such period (see `selectedCompoundingPeriod`), which is when interest is
+ * capitalized. The two periods are independent (Issue #135).
  *
  * Monthly percentage rate, with the fixed 30-day month and 12-month year:
  *
@@ -80,6 +85,14 @@ export function isUsableRateConfig(config: InterestRateConfig): boolean {
   ) {
     return false;
   }
+  // A configuration from before the Compounding Period setting has no value and
+  // follows the rate period; a value that is present must be a known choice.
+  if (
+    config.compoundingPeriod !== undefined &&
+    !isCompoundingPeriodSetting(config.compoundingPeriod)
+  ) {
+    return false;
+  }
   // Rupees mode needs a usable denominator; a bad custom value in Percentage
   // mode cannot affect the calculation.
   if (config.rateInputMode === 'rupees') {
@@ -127,10 +140,18 @@ export function normalizeConfiguredRate(
 }
 
 /**
- * The rate for ONE selected period, as entered (Percentage) or converted
- * (Rupees: entered x 100 / denominator, one division), with that period's
- * length. Compound Interest compounds with exactly this. Assumes the rate and
- * configuration were already accepted by `normalizeConfiguredRate`.
+ * The compounding period (its length) and the rate for ONE such period. Compound
+ * Interest compounds with exactly this. Assumes the rate and configuration were
+ * already accepted by `normalizeConfiguredRate`.
+ *
+ * The rate for one RATE period is as entered (Percentage) or entered x 100 /
+ * denominator (Rupees). When the compounding period is the same period, that is
+ * the compounding-period rate. Otherwise it is carried over linearly with the
+ * fixed 30-day month and 12-month year, the same convention as the rate-period
+ * conversions: rate x compoundingDays / rateDays (for example 3% a month,
+ * compounded yearly, is 3 x 360 / 30 = 36% a year). Changing the compounding
+ * period therefore never changes what the entered rate means; it only changes
+ * when interest is capitalized. One multiplication, then ONE division.
  */
 export function selectedCompoundingPeriod(
   entered: string,
@@ -140,16 +161,27 @@ export function selectedCompoundingPeriod(
   if (parsed.kind !== 'ok' || !isUsableRateConfig(config)) {
     return null;
   }
-  if (config.rateInputMode === 'percentage') {
-    return {
-      periodDays: PERIOD_DAYS[config.percentagePeriod],
-      periodRatePercent: parsed.value.toString(),
-    };
+  const ratePeriod = selectedRatePeriod(config);
+  const compoundingPeriod = resolveCompoundingPeriod(config);
+  const periodDays = PERIOD_DAYS[compoundingPeriod];
+
+  // The rate for one rate period as numerator / divisor (divisor null = 1).
+  let numerator = parsed.value;
+  let divisor: CalcDecimalValue | null = null;
+  if (config.rateInputMode === 'rupees') {
+    numerator = numerator.mul(100);
+    divisor = new CalcDecimal(resolveDenominator(config) as string);
   }
-  const denominator = new CalcDecimal(resolveDenominator(config) as string);
+  if (compoundingPeriod !== ratePeriod) {
+    numerator = numerator.mul(periodDays);
+    divisor = (divisor ?? new CalcDecimal(1)).mul(PERIOD_DAYS[ratePeriod]);
+  }
   return {
-    periodDays: PERIOD_DAYS[config.rupeesPeriod],
-    periodRatePercent: parsed.value.mul(100).div(denominator).toString(),
+    periodDays,
+    periodRatePercent: (divisor === null
+      ? numerator
+      : numerator.div(divisor)
+    ).toString(),
   };
 }
 

@@ -1,5 +1,8 @@
 import type { SimpleInterestErrorCode } from '../../../../features/interest';
-import { calculateSimpleInterest } from '../../../../features/interest';
+import {
+  calculateCompoundInterest,
+  calculateSimpleInterest,
+} from '../../../../features/interest';
 import {
   DEFAULT_INTEREST_RATE_CONFIG,
   type InterestRateConfig,
@@ -97,6 +100,7 @@ describe('interest form reducer with the Simple Interest engine', () => {
       RUPEES,
       { ...MONTHLY, percentagePeriod: 'yearly' as const },
       { ...MONTHLY, denominatorMode: 'per1000' as const },
+      { ...MONTHLY, compoundingPeriod: 'yearly' as const },
     ]) {
       const next = simpleInterestFormReducer(calculated, {
         type: 'setRateConfig',
@@ -105,6 +109,33 @@ describe('interest form reducer with the Simple Interest engine', () => {
       expect(next.result).toBeNull();
       expect(next.rateConfig).toBe(config);
     }
+  });
+
+  it('a different Compounding Period clears a Compound result, and the next Calculate uses it (Issue #135)', () => {
+    const compoundReducer = createInterestFormReducer(
+      calculateCompoundInterest,
+    );
+    const start: InterestFormState = {
+      ...valid,
+      rate: '3', // 3% a month
+      endDate: '20260101', // 1 year
+      rateConfig: { ...MONTHLY, compoundingPeriod: 'monthly' },
+    };
+
+    const monthly = compoundReducer(start, { type: 'calculate' });
+    expect(monthly.result?.interest.toDecimalPlaces(2).toFixed(2)).toBe(
+      '42576.09',
+    );
+
+    const changed = compoundReducer(monthly, {
+      type: 'setRateConfig',
+      config: { ...MONTHLY, compoundingPeriod: 'yearly' },
+    });
+    expect(changed.result).toBeNull();
+    expect(changed.errors).toEqual([]);
+
+    const yearly = compoundReducer(changed, { type: 'calculate' });
+    expect(yearly.result?.interest.toFixed()).toBe('36000');
   });
 
   it('reads the entered rate through the saved configuration', () => {

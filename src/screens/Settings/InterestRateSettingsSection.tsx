@@ -11,9 +11,12 @@ import { useTranslation, type TranslationKey } from '../../i18n';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { useThemedStyles, type AppTheme } from '../../theme';
 import {
+  COMPOUNDING_PERIOD_SETTINGS,
   RATE_PERIODS,
+  resolveCompoundingPeriod,
   selectedRatePeriod,
   validateCustomDenominatorText,
+  type CompoundingPeriodSetting,
   type CustomDenominatorTextError,
   type DenominatorMode,
   type InterestCalculatorKind,
@@ -212,6 +215,37 @@ export function InterestRateSettingsSection({ calculator }: Props) {
       ) : null}
 
       <Text style={styles.helper}>{formatDigits(helper)}</Text>
+
+      {calculator === 'compound' ? (
+        // Independent of the rate period above (which only reads the entered
+        // rate) and available in both rate-entry modes. Simple Interest never
+        // capitalizes, so it has no such setting.
+        <View style={styles.group}>
+          <Dropdown<CompoundingPeriodSetting>
+            label={t('interestRate.compounding.label')}
+            closeLabel={t('interestRate.dropdown.close')}
+            options={COMPOUNDING_PERIOD_SETTINGS.map(value => ({
+              value,
+              label:
+                value === 'sameAsRate'
+                  ? t('interestRate.compounding.sameAsRate')
+                  : t(PERIOD_KEYS[value]),
+            }))}
+            value={config.compoundingPeriod}
+            onChange={value => update({ compoundingPeriod: value })}
+          />
+          <Text style={styles.helper}>
+            {fillTemplate(
+              t(
+                config.compoundingPeriod === 'sameAsRate'
+                  ? 'interestRate.compounding.helper.sameAsRate'
+                  : 'interestRate.compounding.helper.custom',
+              ),
+              { period: t(PERIOD_KEYS[resolveCompoundingPeriod(config)]) },
+            )}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

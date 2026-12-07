@@ -12,9 +12,12 @@ import type {
  * Simple Interest engine through `validateInterestInput` and never calls it.
  *
  * Rules (Issue #58):
- * - The selected rate period is the compounding period, in fixed days:
- *   yearly 360, half-yearly 180, quarterly 90, monthly 30, weekly 7, daily 1.
- *   Without `compounding` the period is yearly with rate = monthly rate x 12.
+ * - `compounding` gives the compounding period in fixed days (yearly 360,
+ *   half-yearly 180, quarterly 90, monthly 30, weekly 7, daily 1) and the rate
+ *   for ONE such period. The caller derives both from the saved configuration:
+ *   the compounding period is independent of the period the rate is entered in
+ *   (Issue #135) and defaults to it. Without `compounding` the period is yearly
+ *   with rate = monthly rate x 12.
  * - Every completed period multiplies the balance by (1 + period rate / 100):
  *   the interest is capitalised.
  * - The incomplete period after the last completed one earns simple interest
