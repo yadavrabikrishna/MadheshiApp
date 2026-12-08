@@ -141,7 +141,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** No interrupted or active implementation task. Issue #135 (Compound Interest compounding period) is complete on branch `feature/compound-interest-compounding-period` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). The v1.0.1 version bump and release docs are done on branch `chore/prepare-v1.0.1` (PR to `develop`). v1.0.0 is released from `main` and tagged `v1.0.0`.
+**Handoff status:** No interrupted or active implementation task. Issue #140 (Contact Us screen) is complete on branch `feature/settings-contact-us` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). Issue #135 (Compound Interest compounding period) is complete on branch `feature/compound-interest-compounding-period` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). The v1.0.1 version bump and release docs are done on branch `chore/prepare-v1.0.1` (PR to `develop`). v1.0.0 is released from `main` and tagged `v1.0.0`.
 
 **Last updated:** 2026-12-06
 

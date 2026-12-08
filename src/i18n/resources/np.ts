@@ -379,7 +379,17 @@ export const np: Translations = {
     'गोपनीयता नीति यहाँबाट खोल्न सकिएन। यसको लिङ्क कपी गरिएको छ, ब्राउजरमा पेस्ट गरेर खोल्न सक्नुहुन्छ।',
   'settings.support.privacy.failed':
     'गोपनीयता नीति खोल्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।',
+  'settings.support.contact': 'हामीलाई सम्पर्क गर्नुहोस्',
+  'settings.support.contact.description':
+    'इमेलमार्फत हामीसँग सम्पर्क गर्नुहोस्',
   'settings.support.comingSoon': 'छिट्टै आउँदैछ',
+  'contact.title': 'हामीलाई सम्पर्क गर्नुहोस्',
+  'contact.email.label': 'इमेल',
+  'contact.email.hint': 'तपाईंको इमेल एप खुल्छ',
+  'contact.email.copied':
+    'कुनै इमेल एप खोल्न सकिएन। ठेगाना कपी गरिएको छ, तपाईं यसलाई आफ्नो इमेल एपमा पेस्ट गर्न सक्नुहुन्छ।',
+  'contact.email.failed':
+    'इमेल एप खोल्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।',
   'about.title': 'मधेशीको बारेमा',
   'about.links.title': 'वेबसाइट र सामाजिक सञ्जाल',
   'about.links.hint': 'लिङ्क खोल्न इन्टरनेट चाहिन्छ।',

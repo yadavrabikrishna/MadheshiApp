@@ -77,12 +77,16 @@ src/
                                header options (theme + language actions); NewsNavigator = the nested News
                                stack (NewsList, ArticleDetail { articleId: number }) inside the News tab,
                                whose own tab header is hidden so the stack draws the single header.
-                               Root stack screens above the tabs: CalculatorSettings, About and Help
+                               Root stack screens above the tabs: CalculatorSettings, About, Help and Contact
   screens/                   One folder per screen (Home, News, Calculator, Settings)
     Help/                      HelpScreen (root stack route `Help`, opened from Settings > About & Support > Help & FAQ):
                                six expandable categories (News, Interest, Age, Land, Basic Calculator, General) of questions with
                                answers, step lists, formulas and worked examples, built from `features/help` and the
                                `help.*` EN/NP keys. Bundled text only: no network. Uses the shared `ExpandableSection`.
+    Contact/                   ContactScreen (root stack route `Contact`, opened from Settings > About & Support > Contact Us,
+                               Issue #140): shows only the contact email (`CONTACT_EMAIL` in `features/about`) as a `link`;
+                               tapping it opens `mailto:` through `openEmailLink` (copies the address when no email app can
+                               open it). No form, phone or other contact detail. `contact.*` EN/NP keys.
     About/                     AboutScreen (root stack route `About`, opened from Settings > About & Support): the
                                seven website/social tiles first (two-column grid, platform icon + visible label,
                                `link` role), then the website's description and commitments, then what the app does
