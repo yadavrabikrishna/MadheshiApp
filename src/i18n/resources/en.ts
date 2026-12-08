@@ -375,7 +375,16 @@ export const en = {
     'The Privacy Policy could not be opened here. Its address was copied, so you can paste it into a browser.',
   'settings.support.privacy.failed':
     'The Privacy Policy could not be opened. Please try again later.',
+  'settings.support.contact': 'Contact Us',
+  'settings.support.contact.description': 'Reach us by email',
   'settings.support.comingSoon': 'Coming soon',
+  'contact.title': 'Contact Us',
+  'contact.email.label': 'Email',
+  'contact.email.hint': 'Opens your email app',
+  'contact.email.copied':
+    'No email app could be opened. The address was copied, so you can paste it into your email app.',
+  'contact.email.failed':
+    'The email app could not be opened. Please try again later.',
   'about.title': 'About Madheshi',
   'about.links.title': 'Website & social',
   'about.links.hint': 'Opening a link needs an internet connection.',
