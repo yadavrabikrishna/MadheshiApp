@@ -25,7 +25,8 @@ src/
                                WordPress post and decodes its HTML title/excerpt (text is never translated);
                                formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
-                               mapping and a dependency-free WordPress HTML -> blocks parser
+                               mapping (including the original source from the post's own `acf.source_name` /
+                               `acf.source_url`, Issue #141) and a dependency-free WordPress HTML -> blocks parser
     help/                      `HELP_CATEGORIES` (content.ts): the Help & FAQ structure (ids and translation keys only; the
                                wording is in `i18n/resources`). Tests recompute every worked example with the real engines.
     appUpdate/                 Google Play in-app updates (Issue #119): `types.ts`, `playErrors.ts`, `playUpdates.ts` (adapter over the library's native module; no JS wrapper), `updateModel.ts` (pure rules: update type, suppression, throttle), `appUpdateSlice.ts` (state machine + thunks; remembered state in the SQLite preferences table). See `docs/IN_APP_UPDATES.md`.

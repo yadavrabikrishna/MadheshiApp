@@ -14,11 +14,45 @@ interface WordPressArticle {
   link?: unknown;
   title?: { rendered?: unknown };
   content?: { rendered?: unknown; protected?: unknown };
+  /** Advanced Custom Fields; WordPress sends `false` or `[]` when there are none. */
+  acf?: unknown;
   _embedded?: {
     author?: { name?: unknown }[];
     'wp:featuredmedia'?: WordPressMedia[];
     'wp:term'?: { taxonomy?: unknown; name?: unknown }[][];
   };
+}
+
+/**
+ * The original source from the post's own `acf.source_name` / `acf.source_url`.
+ * Nothing else is ever used. A blank name gives no source at all; a missing or
+ * non-http(s) address leaves the name without a link.
+ */
+function articleSource(acf: unknown): {
+  sourceName: string | null;
+  sourceUrl: string | null;
+} {
+  if (typeof acf !== 'object' || acf === null || Array.isArray(acf)) {
+    return { sourceName: null, sourceUrl: null };
+  }
+  const fields = acf as { source_name?: unknown; source_url?: unknown };
+  const name =
+    typeof fields.source_name === 'string'
+      ? htmlToText(fields.source_name).trim()
+      : '';
+  const url =
+    typeof fields.source_url === 'string' ? fields.source_url.trim() : '';
+  return {
+    sourceName: name || null,
+    sourceUrl: name ? validSourceUrl(url) : null,
+  };
+}
+
+/** An http(s) address without spaces; anything else is not a usable link. */
+function validSourceUrl(value: unknown): string | null {
+  return typeof value === 'string' && /^https?:\/\/[^\s/?#]\S*$/i.test(value)
+    ? value
+    : null;
 }
 
 /** The featured image for the article header: the largest sensible rendition. */
@@ -59,6 +93,7 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
   const authorName = embedded?.author?.[0]?.name;
   const image = articleImage(embedded?.['wp:featuredmedia']?.[0]);
   const categories = categoryNames(embedded?.['wp:term']);
+  const source = articleSource(post.acf);
   const isProtected = post.content?.protected === true;
   const html =
     !isProtected && typeof post.content?.rendered === 'string'
@@ -77,6 +112,8 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
       typeof authorName === 'string' && authorName.trim()
         ? htmlToText(authorName)
         : null,
+    sourceName: source.sourceName,
+    sourceUrl: source.sourceUrl,
     categories: [...new Set(categories)],
     imageUrl: image.url,
     imageAlt: image.alt,
@@ -131,6 +168,17 @@ export function restoreSavedArticle(raw: unknown): NewsArticle | null {
     link: text(saved.link),
     author:
       typeof saved.author === 'string' && saved.author ? saved.author : null,
+    // Saved before the source existed (or damaged): no source, never a guess.
+    sourceName:
+      typeof saved.sourceName === 'string' && saved.sourceName.trim()
+        ? saved.sourceName
+        : null,
+    sourceUrl:
+      typeof saved.sourceName === 'string' &&
+      saved.sourceName.trim() &&
+      validSourceUrl(saved.sourceUrl)
+        ? (saved.sourceUrl as string)
+        : null,
     categories: Array.isArray(saved.categories)
       ? saved.categories.filter(
           (name): name is string => typeof name === 'string',

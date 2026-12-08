@@ -1,6 +1,12 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, type ReactElement } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { Fragment, useEffect, type ReactElement } from 'react';
+import {
+  ActivityIndicator,
+  Linking,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 
 import { Button, Icon, type IconName } from '../../components';
 import {
@@ -155,6 +161,44 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
 
   const date = formatPostDate(article.date, language);
   const title = article.title || t('news.feed.untitled');
+  const sourceUrl = article.sourceUrl;
+  const metaParts: { id: string; node: ReactElement }[] = [];
+  if (date) {
+    metaParts.push({ id: 'date', node: <Text>{date}</Text> });
+  }
+  if (article.sourceName) {
+    metaParts.push({
+      id: 'source',
+      node: sourceUrl ? (
+        <Text
+          style={styles.sourceLink}
+          onPress={() => {
+            Linking.openURL(sourceUrl).catch(() => undefined);
+          }}
+          accessibilityRole="link"
+          accessibilityLabel={article.sourceName}
+          accessibilityHint={t('news.article.sourceHint')}
+          testID="article-source"
+        >
+          {article.sourceName}
+        </Text>
+      ) : (
+        <Text testID="article-source">{article.sourceName}</Text>
+      ),
+    });
+  }
+  if (article.author) {
+    metaParts.push({
+      id: 'author',
+      node: (
+        <Text>
+          {fillTemplate(t('news.article.byAuthor'), {
+            author: article.author,
+          })}
+        </Text>
+      ),
+    });
+  }
 
   return (
     <ScrollView
@@ -176,17 +220,17 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
         <Text style={styles.title} accessibilityRole="header" selectable>
           {title}
         </Text>
-        {article.author || date ? (
-          <View style={styles.meta}>
-            {article.author ? (
-              <Text style={styles.metaText}>
-                {fillTemplate(t('news.article.byAuthor'), {
-                  author: article.author,
-                })}
-              </Text>
-            ) : null}
-            {date ? <Text style={styles.metaText}>{date}</Text> : null}
-          </View>
+        {metaParts.length ? (
+          // One wrapping line: Date · Source · Author. Only the parts that
+          // exist are shown, so a missing part leaves no gap or separator.
+          <Text style={styles.metaText} testID="article-meta">
+            {metaParts.map((part, index) => (
+              <Fragment key={part.id}>
+                {index > 0 ? <Text>{' · '}</Text> : null}
+                {part.node}
+              </Fragment>
+            ))}
+          </Text>
         ) : null}
         {article.categories.length ? (
           <View style={styles.categories}>
@@ -232,14 +276,16 @@ const createStyles = (theme: AppTheme) => ({
     fontWeight: '700' as const,
     color: theme.colors.text,
   },
-  meta: {
+  metaText: {
     marginTop: 10,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    gap: 8,
+    fontSize: 14,
+    lineHeight: 22,
+    color: theme.colors.textSecondary,
   },
-  metaText: { fontSize: 14, color: theme.colors.textSecondary },
+  sourceLink: {
+    color: theme.colors.primary,
+    textDecorationLine: 'underline' as const,
+  },
   categories: {
     flexDirection: 'row' as const,
     flexWrap: 'wrap' as const,

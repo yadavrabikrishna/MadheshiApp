@@ -18,9 +18,9 @@ export const NEWS_PAGE_SIZE = 10;
 const POST_FIELDS =
   'id,date,link,title,excerpt,featured_media,categories,_links,_embedded';
 
-/** `content` and the embedded author / image / categories for the detail screen. */
+/** `content`, the `acf` source fields and the embedded author / image / categories for the detail screen. */
 const ARTICLE_FIELDS =
-  'id,date,link,title,content,featured_media,categories,author,_links,_embedded';
+  'id,date,link,title,content,featured_media,categories,author,acf,_links,_embedded';
 
 export const newsApi = createApi({
   reducerPath: 'newsApi',

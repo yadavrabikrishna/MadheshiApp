@@ -125,6 +125,8 @@ export interface FakeWordPressArticleOptions {
   contentHtml?: string;
   date?: string;
   author?: string | null;
+  /** The post's `acf` object, exactly as WordPress would send it (omitted when undefined). */
+  acf?: unknown;
   imageUrl?: string | null;
   imageAlt?: string;
   categories?: string[];
@@ -139,6 +141,7 @@ export function makeWordPressArticle(
     contentHtml = `<p>Full text of article ${id}.</p>`,
     date = '2026-11-20T09:30:00',
     author = 'Test Author',
+    acf,
     imageUrl = `https://example.test/images/${id}-large.jpg`,
     imageAlt = '',
     categories = [],
@@ -152,6 +155,7 @@ export function makeWordPressArticle(
     title: { rendered: title },
     content: { rendered: contentHtml, protected: isProtected },
     author: 7,
+    ...(acf === undefined ? {} : { acf }),
     featured_media: imageUrl ? id * 10 : 0,
     categories: categories.map((_, index) => index + 1),
     _links: {},

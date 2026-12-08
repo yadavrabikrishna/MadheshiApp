@@ -378,3 +378,126 @@ describe('language and theme', () => {
     );
   });
 });
+
+describe('original source in the metadata row (Issue #141)', () => {
+  const SOURCE_NAME = 'दावानल संवाददाता';
+  const SOURCE_URL = 'https://dawanal.com/2026/12/08/21140/';
+  const withSource = (acf: unknown) => (id: number) => ({
+    body: makeWordPressArticle(id, {
+      title: TITLE,
+      contentHtml: '<p>केवल पाठ</p>',
+      author: 'रवि यादव',
+      acf,
+    }),
+  });
+
+  it('shows Date · Source · Author, in that order, on one row', async () => {
+    serve(withSource({ source_name: SOURCE_NAME, source_url: SOURCE_URL }));
+    await openArticle();
+    await screen.findByText(TITLE);
+
+    expect(screen.getByTestId('article-meta')).toHaveTextContent(
+      `Nov 20, 2026 · ${SOURCE_NAME} · By रवि यादव`,
+    );
+  });
+
+  it('makes the source a link that opens the original article', async () => {
+    serve(withSource({ source_name: SOURCE_NAME, source_url: SOURCE_URL }));
+    const open = jest
+      .spyOn(Linking, 'openURL')
+      .mockImplementation(() => Promise.resolve());
+    const { user } = await openArticle();
+    await screen.findByText(TITLE);
+
+    const link = screen.getByRole('link', { name: SOURCE_NAME });
+    expect(link.props.accessibilityHint).toBe(en['news.article.sourceHint']);
+    open.mockClear(); // calls made by earlier tests on the shared mock
+    await user.press(link);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith(SOURCE_URL);
+  });
+
+  it('does not crash or show anything when the system cannot open the link', async () => {
+    serve(withSource({ source_name: SOURCE_NAME, source_url: SOURCE_URL }));
+    jest
+      .spyOn(Linking, 'openURL')
+      .mockImplementation(() => Promise.reject(new Error('no handler')));
+    const { user } = await openArticle();
+    await screen.findByText(TITLE);
+
+    await user.press(screen.getByRole('link', { name: SOURCE_NAME }));
+    expect(screen.getByTestId('article-meta')).toBeOnTheScreen();
+  });
+
+  it('shows the name as plain text when the address is missing or invalid', async () => {
+    for (const source_url of [undefined, '', 'not a url']) {
+      serve(withSource({ source_name: SOURCE_NAME, source_url }));
+      await openArticle();
+      await screen.findByText(TITLE);
+
+      expect(screen.getByTestId('article-meta')).toHaveTextContent(
+        `Nov 20, 2026 · ${SOURCE_NAME} · By रवि यादव`,
+      );
+      expect(screen.queryByRole('link', { name: SOURCE_NAME })).toBeNull();
+      await act(async () => {
+        screen.unmount();
+      });
+    }
+  });
+
+  it('leaves the source out, with no placeholder or extra separator, when the name is empty or missing', async () => {
+    for (const acf of [
+      undefined,
+      false,
+      [],
+      { source_name: '', source_url: SOURCE_URL },
+      { source_name: '   ', source_url: SOURCE_URL },
+    ]) {
+      serve(withSource(acf));
+      await openArticle();
+      await screen.findByText(TITLE);
+
+      expect(screen.getByTestId('article-meta')).toHaveTextContent(
+        'Nov 20, 2026 · By रवि यादव',
+      );
+      expect(screen.queryByTestId('article-source')).toBeNull();
+      await act(async () => {
+        screen.unmount();
+      });
+    }
+  });
+
+  it('shows just the source when the date and author are missing', async () => {
+    serve(id => ({
+      body: makeWordPressArticle(id, {
+        title: TITLE,
+        author: null,
+        date: '',
+        acf: { source_name: SOURCE_NAME, source_url: SOURCE_URL },
+      }),
+    }));
+    await openArticle();
+    await screen.findByText(TITLE);
+    expect(screen.getByTestId('article-meta')).toHaveTextContent(SOURCE_NAME);
+    expect(screen.getByTestId('article-meta')).not.toHaveTextContent('·');
+  });
+
+  it('keeps the source as published in Nepali, while the author label follows the language', async () => {
+    serve(withSource({ source_name: SOURCE_NAME, source_url: SOURCE_URL }));
+    const { user } = await openArticle();
+    await screen.findByText(TITLE);
+    await user.press(
+      screen.getAllByRole('button', { name: /Change language/ })[0],
+    );
+    await user.press(screen.getByRole('radio', { name: 'नेपाली' }));
+
+    const meta = screen.getByTestId('article-meta');
+    // Order is kept: date (Devanagari digits), source as published, author label.
+    expect(meta).toHaveTextContent(
+      new RegExp(`^[०-९, ]+.* · ${SOURCE_NAME} · लेखक: रवि यादव$`),
+    );
+    expect(
+      screen.getByRole('link', { name: SOURCE_NAME }).props.accessibilityHint,
+    ).toBe(np['news.article.sourceHint']);
+  });
+});

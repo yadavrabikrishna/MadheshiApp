@@ -33,6 +33,7 @@ export const en = {
   'news.article.noContent': 'The text of this article is not available.',
   'news.article.protected': 'This article is password protected.',
   'news.article.byAuthor': 'By {author}',
+  'news.article.sourceHint': 'Opens the original article in your browser',
   'news.article.openEmbed': 'Open embedded content',
   'news.share.action': 'Share',
   'news.share.label': 'Share article',
