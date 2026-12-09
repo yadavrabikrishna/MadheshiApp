@@ -14,6 +14,11 @@ interface ArticleMetaProps {
   author: string | null;
   /** Prefix for the row (`testID`) and its parts (`-date`, `-source`, `-author`). */
   testID: string;
+  /**
+   * Home cards show the author above the title instead, so they leave it out of
+   * the row (Date · Source only). The News list and Article Detail show it.
+   */
+  showAuthor?: boolean;
 }
 
 /**
@@ -32,11 +37,13 @@ export function ArticleMeta({
   sourceUrl,
   author,
   testID,
+  showAuthor = true,
 }: ArticleMetaProps) {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const hasSource = !!sourceName;
-  if (!date && !hasSource && !author) {
+  const authorText = showAuthor ? author : null;
+  if (!date && !hasSource && !authorText) {
     return null;
   }
 
@@ -70,12 +77,12 @@ export function ArticleMeta({
           </Text>
         )
       ) : null}
-      {author ? (
+      {authorText ? (
         <Text
           style={[styles.text, styles.item, styles.author]}
           testID={`${testID}-author`}
         >
-          {fillTemplate(t('news.article.byAuthor'), { author })}
+          {fillTemplate(t('news.article.byAuthor'), { author: authorText })}
         </Text>
       ) : null}
     </View>

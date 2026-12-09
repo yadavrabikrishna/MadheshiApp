@@ -191,10 +191,13 @@ describe('News list', () => {
 });
 
 describe('Home', () => {
-  it('shows the same row on the featured card and on the latest previews', async () => {
+  it('shows Date · Source (author moves above the title) on the featured card and the latest previews', async () => {
     await launchApp();
     const featured = await screen.findByTestId('news-card-meta-70');
-    expect(partsOf(featured)).toEqual(['date', 'source', 'author']);
+    expect(partsOf(featured)).toEqual(['date', 'source']);
+    expect(screen.getByTestId('news-card-author')).toHaveTextContent(
+      'By रवि यादव',
+    );
     expect(
       within(featured).getByRole('link', { name: SOURCE_NAME }),
     ).toBeOnTheScreen();
@@ -202,10 +205,13 @@ describe('Home', () => {
     const latest = screen.getByTestId('home-section-latestNews');
     await within(latest).findByTestId('news-preview-meta-60');
     expect(partsOf(within(latest).getByTestId('news-preview-meta-60'))).toEqual(
-      ['date', 'source', 'author'],
+      ['date', 'source'],
     );
     expect(partsOf(within(latest).getByTestId('news-preview-meta-50'))).toEqual(
-      ['date', 'author'],
+      ['date'],
+    );
+    expect(within(latest).getAllByTestId('news-preview-author')).toHaveLength(
+      2,
     );
     expect(partsOf(within(latest).getByTestId('news-preview-meta-40'))).toEqual(
       ['date'],
@@ -237,7 +243,8 @@ describe('Home', () => {
     await launchApp({ database: first.database });
 
     const featured = await screen.findByTestId('news-card-meta-70');
-    expect(partsOf(featured)).toEqual(['date', 'source', 'author']);
+    expect(partsOf(featured)).toEqual(['date', 'source']);
+    expect(screen.getByTestId('news-card-author')).toBeOnTheScreen();
     expect(screen.getByText(SOURCE_NAME)).toBeOnTheScreen();
   });
 });
