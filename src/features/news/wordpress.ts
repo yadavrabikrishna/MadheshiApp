@@ -12,7 +12,10 @@ interface WordPressPost {
   link?: unknown;
   title?: { rendered?: unknown };
   excerpt?: { rendered?: unknown };
+  /** Advanced Custom Fields; WordPress sends `false` or `[]` when there are none. */
+  acf?: unknown;
   _embedded?: {
+    author?: { name?: unknown }[];
     'wp:featuredmedia'?: WordPressMedia[];
     'wp:term'?: { taxonomy?: unknown; name?: unknown }[][];
   };
@@ -96,6 +99,44 @@ export function categoryNames(
     );
 }
 
+/**
+ * The original source from the post's own `acf.source_name` / `acf.source_url`.
+ * Nothing else is ever used. A blank name gives no source at all; a missing or
+ * non-http(s) address leaves the name without a link.
+ */
+export function postSource(acf: unknown): {
+  sourceName: string | null;
+  sourceUrl: string | null;
+} {
+  if (typeof acf !== 'object' || acf === null || Array.isArray(acf)) {
+    return { sourceName: null, sourceUrl: null };
+  }
+  const fields = acf as { source_name?: unknown; source_url?: unknown };
+  const name =
+    typeof fields.source_name === 'string'
+      ? htmlToText(fields.source_name).trim()
+      : '';
+  const url =
+    typeof fields.source_url === 'string' ? fields.source_url.trim() : '';
+  return {
+    sourceName: name || null,
+    sourceUrl: name ? validSourceUrl(url) : null,
+  };
+}
+
+/** An http(s) address without spaces; anything else is not a usable link. */
+export function validSourceUrl(value: unknown): string | null {
+  return typeof value === 'string' && /^https?:\/\/[^\s/?#]\S*$/i.test(value)
+    ? value
+    : null;
+}
+
+/** The author's display name from `_embedded.author`, or null when there is none. */
+export function authorName(authors: { name?: unknown }[] | undefined) {
+  const name = Array.isArray(authors) ? authors[0]?.name : undefined;
+  return typeof name === 'string' && name.trim() ? htmlToText(name) : null;
+}
+
 /** The featured image: a card-sized rendition when WordPress made one, else the original. */
 function featuredImageUrl(post: WordPressPost): string | null {
   const media = post._embedded?.['wp:featuredmedia']?.[0];
@@ -124,6 +165,7 @@ export function mapWordPressPost(raw: unknown): NewsPost | null {
   ) {
     return null;
   }
+  const source = postSource(post.acf);
   return {
     id: post.id,
     title:
@@ -138,5 +180,8 @@ export function mapWordPressPost(raw: unknown): NewsPost | null {
     link: typeof post.link === 'string' ? post.link : '',
     imageUrl: featuredImageUrl(post),
     categories: categoryNames(post._embedded?.['wp:term']),
+    author: authorName(post._embedded?.author),
+    sourceName: source.sourceName,
+    sourceUrl: source.sourceUrl,
   };
 }

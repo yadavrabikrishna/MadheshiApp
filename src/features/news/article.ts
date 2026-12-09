@@ -1,6 +1,13 @@
 import { parseArticleHtml } from './articleHtml';
 import type { NewsArticle } from './articleTypes';
-import { categoryNames, htmlToText, httpUrl } from './wordpress';
+import {
+  authorName,
+  categoryNames,
+  htmlToText,
+  httpUrl,
+  postSource,
+  validSourceUrl,
+} from './wordpress';
 
 interface WordPressMedia {
   source_url?: unknown;
@@ -21,38 +28,6 @@ interface WordPressArticle {
     'wp:featuredmedia'?: WordPressMedia[];
     'wp:term'?: { taxonomy?: unknown; name?: unknown }[][];
   };
-}
-
-/**
- * The original source from the post's own `acf.source_name` / `acf.source_url`.
- * Nothing else is ever used. A blank name gives no source at all; a missing or
- * non-http(s) address leaves the name without a link.
- */
-function articleSource(acf: unknown): {
-  sourceName: string | null;
-  sourceUrl: string | null;
-} {
-  if (typeof acf !== 'object' || acf === null || Array.isArray(acf)) {
-    return { sourceName: null, sourceUrl: null };
-  }
-  const fields = acf as { source_name?: unknown; source_url?: unknown };
-  const name =
-    typeof fields.source_name === 'string'
-      ? htmlToText(fields.source_name).trim()
-      : '';
-  const url =
-    typeof fields.source_url === 'string' ? fields.source_url.trim() : '';
-  return {
-    sourceName: name || null,
-    sourceUrl: name ? validSourceUrl(url) : null,
-  };
-}
-
-/** An http(s) address without spaces; anything else is not a usable link. */
-function validSourceUrl(value: unknown): string | null {
-  return typeof value === 'string' && /^https?:\/\/[^\s/?#]\S*$/i.test(value)
-    ? value
-    : null;
 }
 
 /** The featured image for the article header: the largest sensible rendition. */
@@ -90,10 +65,9 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
     return null;
   }
   const embedded = post._embedded;
-  const authorName = embedded?.author?.[0]?.name;
   const image = articleImage(embedded?.['wp:featuredmedia']?.[0]);
   const categories = categoryNames(embedded?.['wp:term']);
-  const source = articleSource(post.acf);
+  const source = postSource(post.acf);
   const isProtected = post.content?.protected === true;
   const html =
     !isProtected && typeof post.content?.rendered === 'string'
@@ -108,10 +82,7 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
         : '',
     date: typeof post.date === 'string' ? post.date : '',
     link: typeof post.link === 'string' ? post.link : '',
-    author:
-      typeof authorName === 'string' && authorName.trim()
-        ? htmlToText(authorName)
-        : null,
+    author: authorName(embedded?.author),
     sourceName: source.sourceName,
     sourceUrl: source.sourceUrl,
     categories: [...new Set(categories)],

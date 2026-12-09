@@ -29,4 +29,10 @@ export {
 } from './newsApi';
 export type { NewsErrorKind, NewsPage, NewsPost } from './newsTypes';
 export { useNewsFeed, type NewsFeed } from './useNewsFeed';
-export { categoryNames, htmlToText, mapWordPressPost } from './wordpress';
+export {
+  authorName,
+  categoryNames,
+  htmlToText,
+  mapWordPressPost,
+  postSource,
+} from './wordpress';

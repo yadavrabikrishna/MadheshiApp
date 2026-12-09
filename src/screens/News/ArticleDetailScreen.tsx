@@ -1,12 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Fragment, useEffect, type ReactElement } from 'react';
-import {
-  ActivityIndicator,
-  Linking,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { useEffect, type ReactElement } from 'react';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { Button, Icon, type IconName } from '../../components';
 import {
@@ -19,8 +13,8 @@ import { useTranslation } from '../../i18n';
 import type { NewsStackParamList } from '../../navigation/navigation.types';
 import { useAppDispatch } from '../../store';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
-import { fillTemplate } from '../../utils/fillTemplate';
 import { ArticleContent, ArticleImage } from './ArticleContent';
+import { ArticleMeta } from './ArticleMeta';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
 import { useCachedArticle } from './useCachedArticle';
@@ -161,45 +155,6 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
 
   const date = formatPostDate(article.date, language);
   const title = article.title || t('news.feed.untitled');
-  const sourceUrl = article.sourceUrl;
-  const metaParts: { id: string; node: ReactElement }[] = [];
-  if (date) {
-    metaParts.push({ id: 'date', node: <Text>{date}</Text> });
-  }
-  if (article.sourceName) {
-    metaParts.push({
-      id: 'source',
-      node: sourceUrl ? (
-        <Text
-          style={styles.sourceLink}
-          onPress={() => {
-            Linking.openURL(sourceUrl).catch(() => undefined);
-          }}
-          accessibilityRole="link"
-          accessibilityLabel={article.sourceName}
-          accessibilityHint={t('news.article.sourceHint')}
-          testID="article-source"
-        >
-          {article.sourceName}
-        </Text>
-      ) : (
-        <Text testID="article-source">{article.sourceName}</Text>
-      ),
-    });
-  }
-  if (article.author) {
-    metaParts.push({
-      id: 'author',
-      node: (
-        <Text>
-          {fillTemplate(t('news.article.byAuthor'), {
-            author: article.author,
-          })}
-        </Text>
-      ),
-    });
-  }
-
   return (
     <ScrollView
       style={styles.screen}
@@ -220,18 +175,13 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
         <Text style={styles.title} accessibilityRole="header" selectable>
           {title}
         </Text>
-        {metaParts.length ? (
-          // One wrapping line: Date · Source · Author. Only the parts that
-          // exist are shown, so a missing part leaves no gap or separator.
-          <Text style={styles.metaText} testID="article-meta">
-            {metaParts.map((part, index) => (
-              <Fragment key={part.id}>
-                {index > 0 ? <Text>{' · '}</Text> : null}
-                {part.node}
-              </Fragment>
-            ))}
-          </Text>
-        ) : null}
+        <ArticleMeta
+          date={date}
+          sourceName={article.sourceName}
+          sourceUrl={article.sourceUrl}
+          author={article.author}
+          testID="article-meta"
+        />
         {article.categories.length ? (
           <View style={styles.categories}>
             {article.categories.map(name => (
@@ -275,16 +225,6 @@ const createStyles = (theme: AppTheme) => ({
     lineHeight: 36,
     fontWeight: '700' as const,
     color: theme.colors.text,
-  },
-  metaText: {
-    marginTop: 10,
-    fontSize: 14,
-    lineHeight: 22,
-    color: theme.colors.textSecondary,
-  },
-  sourceLink: {
-    color: theme.colors.primary,
-    textDecorationLine: 'underline' as const,
   },
   categories: {
     flexDirection: 'row' as const,

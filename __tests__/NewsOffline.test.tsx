@@ -306,8 +306,12 @@ describe('opening cached articles offline', () => {
     await app.user.press(await card('Second headline'));
     await screen.findByText('Stored body 2');
 
-    expect(screen.getByTestId('article-meta')).toHaveTextContent(
-      'Nov 20, 2026 · दावानल संवाददाता · By Test Author',
+    expect(screen.getByTestId('article-meta-date')).toBeOnTheScreen();
+    expect(screen.getByTestId('article-meta-source')).toHaveTextContent(
+      'दावानल संवाददाता',
+    );
+    expect(screen.getByTestId('article-meta-author')).toHaveTextContent(
+      'By Test Author',
     );
     expect(
       screen.getByRole('link', { name: 'दावानल संवाददाता' }),
@@ -386,8 +390,8 @@ describe('bookmarks are independent of the cache', () => {
     expect(requests('article')).toHaveLength(1); // only the original online fetch
     expect(count(app.database, 'article_bookmarks')).toBe(1);
     // The saved snapshot keeps the original source too (Issue #141).
-    expect(screen.getByTestId('article-meta')).toHaveTextContent(
-      /· दावानल संवाददाता ·/,
+    expect(screen.getByTestId('article-meta-source')).toHaveTextContent(
+      'दावानल संवाददाता',
     );
     expect(
       screen.getByRole('link', { name: 'दावानल संवाददाता' }),

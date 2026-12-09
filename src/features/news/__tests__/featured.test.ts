@@ -13,6 +13,9 @@ const post = (id: number, overrides: Partial<NewsPost> = {}): NewsPost => ({
   link: `https://madheshi.com/p-${id}/`,
   imageUrl: null,
   categories: [],
+  author: null,
+  sourceName: null,
+  sourceUrl: null,
   ...overrides,
 });
 

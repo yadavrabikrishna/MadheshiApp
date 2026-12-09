@@ -10,9 +10,13 @@ export interface FakeWordPressPostOptions {
   imageUrl?: string | null;
   /** Category names to embed (`wp:term`); a tag is also embedded to prove tags are ignored. */
   categories?: string[];
+  /** Embedded author display name (omitted when null or undefined). */
+  author?: string | null;
+  /** The post's `acf` object exactly as WordPress would send it (omitted when undefined). */
+  acf?: unknown;
 }
 
-/** A post in the WordPress REST shape (`_embed=wp:featuredmedia`, `_fields=...`). */
+/** A post in the WordPress REST shape (`_embed=author,wp:featuredmedia,wp:term`, `_fields=...`). */
 export function makeWordPressPost(
   id: number,
   {
@@ -21,6 +25,8 @@ export function makeWordPressPost(
     date = '2026-11-20T09:30:00',
     imageUrl = `https://example.test/images/${id}.jpg`,
     categories = [],
+    author = null,
+    acf,
   }: FakeWordPressPostOptions = {},
 ) {
   return {
@@ -31,9 +37,11 @@ export function makeWordPressPost(
     excerpt: { rendered: excerpt, protected: false },
     featured_media: imageUrl ? id * 10 : 0,
     _links: {},
-    ...(imageUrl || categories.length > 0
+    ...(acf === undefined ? {} : { acf }),
+    ...(imageUrl || categories.length > 0 || author
       ? {
           _embedded: {
+            ...(author ? { author: [{ id: 7, name: author }] } : {}),
             ...(imageUrl
               ? {
                   'wp:featuredmedia': [

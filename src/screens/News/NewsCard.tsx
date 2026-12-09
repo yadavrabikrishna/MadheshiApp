@@ -4,6 +4,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { Icon } from '../../components';
 import { formatPostDate, type NewsPost } from '../../features/news';
 import { useTranslation } from '../../i18n';
+import { ArticleMeta } from './ArticleMeta';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 
 interface NewsCardProps {
@@ -43,7 +44,9 @@ function NewsCardComponent({
   const category = featured || compact ? post.categories[0] : undefined;
   // The compact row has its own test IDs, so it never clashes with a full card.
   const prefix = compact ? 'news-preview' : 'news-card';
-  const label = [title, category, date].filter(Boolean).join(', ');
+  const label = [title, category, date, post.sourceName, post.author]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <Pressable
@@ -102,7 +105,13 @@ function NewsCardComponent({
         >
           {title}
         </Text>
-        {date ? <Text style={styles.date}>{date}</Text> : null}
+        <ArticleMeta
+          date={date}
+          sourceName={post.sourceName}
+          sourceUrl={post.sourceUrl}
+          author={post.author}
+          testID={`${prefix}-meta-${post.id}`}
+        />
         {post.excerpt && !featured && !compact ? (
           <Text style={styles.excerpt} numberOfLines={3}>
             {post.excerpt}
@@ -153,11 +162,6 @@ const createStyles = (theme: AppTheme) => ({
     color: theme.colors.primary,
   },
   featuredTitle: { fontSize: 20, lineHeight: 28 },
-  date: {
-    marginTop: 6,
-    fontSize: 12,
-    color: theme.colors.textSecondary,
-  },
   excerpt: {
     marginTop: 8,
     fontSize: 14,

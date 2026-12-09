@@ -24,6 +24,7 @@ src/
                                (page-at-a-time, fields limited, featured image embedded); wordpress.ts = maps a
                                WordPress post and decodes its HTML title/excerpt (text is never translated);
                                formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
+                               wordpress.ts also maps the feed's author and original source (`postSource`, `authorName`);
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping (including the original source from the post's own `acf.source_name` /
                                `acf.source_url`, Issue #141) and a dependency-free WordPress HTML -> blocks parser
