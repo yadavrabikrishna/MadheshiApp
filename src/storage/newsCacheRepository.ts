@@ -1,6 +1,7 @@
 import { restoreSavedArticle } from '../features/news/article';
 import type { NewsArticle } from '../features/news/articleTypes';
 import type { NewsPost } from '../features/news/newsTypes';
+import { validSourceUrl } from '../features/news/wordpress';
 import type { SqlDatabase } from './types';
 
 /** Version of the JSON stored for a cached article; bump it if the shape changes. */
@@ -25,6 +26,20 @@ export interface NewsCacheRepository {
   getArticle(articleId: number): Promise<NewsArticle | null>;
   /** Cache an opened article, then trim the oldest beyond the limit. */
   putArticle(article: NewsArticle): Promise<void>;
+}
+
+/** The author and original source of a stored post, validated like a saved article's. */
+function restoredByline(value: Record<string, unknown>) {
+  const name =
+    typeof value.sourceName === 'string' && value.sourceName.trim()
+      ? value.sourceName
+      : null;
+  return {
+    author:
+      typeof value.author === 'string' && value.author ? value.author : null,
+    sourceName: name,
+    sourceUrl: name ? validSourceUrl(value.sourceUrl) : null,
+  };
 }
 
 /** Rebuilds a post from stored JSON; null when it is not a usable post. */
@@ -55,6 +70,8 @@ function restorePost(raw: unknown): NewsPost | null {
           (name): name is string => typeof name === 'string' && name !== '',
         )
       : [],
+    // Rows cached before the source and author were kept simply have none.
+    ...restoredByline(value),
   };
 }
 

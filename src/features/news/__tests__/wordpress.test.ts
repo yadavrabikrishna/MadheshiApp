@@ -38,6 +38,9 @@ describe('mapWordPressPost', () => {
       link: 'https://example.test/post-42/',
       imageUrl: 'https://example.test/images/42.jpg',
       categories: [],
+      author: null,
+      sourceName: null,
+      sourceUrl: null,
     });
   });
 
@@ -99,6 +102,48 @@ describe('mapWordPressPost', () => {
       link: '',
       imageUrl: null,
       categories: [],
+      author: null,
+      sourceName: null,
+      sourceUrl: null,
+    });
+  });
+
+  describe('author and original source (feed)', () => {
+    const SOURCE = {
+      source_name: 'दावानल संवाददाता',
+      source_url: 'https://dawanal.com/2026/12/08/21140/',
+    };
+
+    it("reads the embedded author and the post's own acf source fields", () => {
+      expect(
+        mapWordPressPost(
+          makeWordPressPost(5, { author: 'रवि यादव &amp; टोली', acf: SOURCE }),
+        ),
+      ).toMatchObject({
+        author: 'रवि यादव & टोली',
+        sourceName: 'दावानल संवाददाता',
+        sourceUrl: 'https://dawanal.com/2026/12/08/21140/',
+      });
+    });
+
+    it('has no source for missing, false, empty-array or blank-name acf, and never guesses one', () => {
+      for (const acf of [undefined, false, [], { source_name: '  ' }]) {
+        expect(
+          mapWordPressPost(makeWordPressPost(5, { acf, author: 'Desk' })),
+        ).toMatchObject({ sourceName: null, sourceUrl: null });
+      }
+    });
+
+    it('keeps the name as plain text when the address is not a web address', () => {
+      for (const source_url of [undefined, '', 'dawanal.com', 'ftp://x.y/z']) {
+        expect(
+          mapWordPressPost(
+            makeWordPressPost(5, {
+              acf: { source_name: 'दावानल', source_url },
+            }),
+          ),
+        ).toMatchObject({ sourceName: 'दावानल', sourceUrl: null });
+      }
     });
   });
 });

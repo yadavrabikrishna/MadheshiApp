@@ -1,10 +1,11 @@
 /**
  * Issue #104: the Featured News card on Home. It reuses the News feed (same RTK
  * Query data and offline cache), shows the LATEST suitable post with image (or the
- * placeholder), category, title and date, and opens the existing Article Detail.
+ * placeholder), author, title and Date · Source (no category), and opens the existing Article Detail.
  * A fake WordPress API serves fixtures; a Node SQLite database stands in for the device's.
  */
 import { act, screen, waitFor, within } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
 import { en } from '../src/i18n/resources/en';
 import {
@@ -44,6 +45,8 @@ beforeEach(() => {
       title: NEPALI_TITLE,
       date: '2026-11-25T08:00:00',
       categories: ['राजनीति', 'Other'],
+      author: 'रवि यादव',
+      acf: { source_name: 'दावानल', source_url: 'https://dawanal.com/p/1' },
     }),
     makeWordPressPost(20, { title: 'Older headline' }),
   ];
@@ -78,15 +81,26 @@ async function chooseNepali(user: App['user']) {
 }
 
 describe('data selection and rendering', () => {
-  it('features the latest post of the feed, with title, category and date', async () => {
+  it('features the latest post of the feed, with author, title and Date · Source, and no category', async () => {
     await launchApp();
     expect(await featuredCard()).toBeOnTheScreen();
 
     expect(screen.getByText(NEPALI_TITLE)).toBeOnTheScreen();
-    expect(screen.getByTestId('news-card-category')).toHaveTextContent(
-      'राजनीति',
+    // The author takes the place of the category; the category is not shown.
+    expect(screen.getByTestId('news-card-author')).toHaveTextContent(
+      'By रवि यादव',
     );
+    expect(screen.queryByText('राजनीति')).toBeNull();
+    expect(screen.queryByTestId('news-card-category')).toBeNull();
     expect(screen.getByText('Nov 25, 2026')).toBeOnTheScreen();
+    // The row below the image is Date · Source only: the author is not repeated.
+    const row = screen.getByTestId('news-card-meta-30');
+    expect(
+      within(row)
+        .getAllByTestId(/-(date|source|author)$/)
+        .map(node => (node.props.testID as string).split('-').pop()),
+    ).toEqual(['date', 'source']);
+    expect(screen.getAllByText(/रवि यादव/)).toHaveLength(1);
     // Only one card, and it is the newest post, not the older one.
     expect(within(slot()).queryByText('Older headline')).toBeNull();
     expect(screen.getAllByTestId('news-card-image')).toHaveLength(1);
@@ -120,11 +134,24 @@ describe('data selection and rendering', () => {
     expect(screen.queryByTestId('news-card-image')).toBeNull();
   });
 
-  it('has no category line when the post has no category', async () => {
-    feed[0] = makeWordPressPost(30, { title: NEPALI_TITLE });
+  it('has no author line, and still no category, when the post has no author', async () => {
+    feed[0] = makeWordPressPost(30, {
+      title: NEPALI_TITLE,
+      categories: ['राजनीति'],
+    });
     await launchApp();
     await featuredCard();
-    expect(screen.queryByTestId('news-card-category')).toBeNull();
+    expect(screen.queryByTestId('news-card-author')).toBeNull();
+    expect(screen.queryByText('राजनीति')).toBeNull();
+  });
+
+  it('keeps the source link working and does not open the article', async () => {
+    const { user, navigationRef } = await launchApp();
+    await featuredCard();
+    jest.mocked(Linking.openURL).mockReset().mockResolvedValue(undefined);
+    await user.press(screen.getByRole('link', { name: 'दावानल' }));
+    expect(Linking.openURL).toHaveBeenCalledWith('https://dawanal.com/p/1');
+    expect(navigationRef.getCurrentRoute()?.name).not.toBe('ArticleDetail');
   });
 
   it('is a static card with no excerpt (the Latest News slot holds only compact previews)', async () => {
@@ -150,14 +177,14 @@ describe('data selection and rendering', () => {
 });
 
 describe('language and theme', () => {
-  it('keeps the WordPress title and category exactly as published when the language changes, and localizes only the interface', async () => {
+  it('keeps the WordPress title and author exactly as published when the language changes, and localizes only the interface', async () => {
     const { user } = await launchApp();
     await featuredCard();
     await chooseNepali(user);
 
     expect(screen.getByText(NEPALI_TITLE)).toBeOnTheScreen();
-    expect(screen.getByTestId('news-card-category')).toHaveTextContent(
-      'राजनीति',
+    expect(screen.getByTestId('news-card-author')).toHaveTextContent(
+      'लेखक: रवि यादव',
     );
     // Interface text and the date are localized...
     expect(screen.getByText('विशेष समाचार')).toBeOnTheScreen();

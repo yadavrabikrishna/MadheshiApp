@@ -35,6 +35,7 @@ export const np: Translations = {
   'news.article.noContent': 'यस लेखको पाठ उपलब्ध छैन।',
   'news.article.protected': 'यो लेख पासवर्डले सुरक्षित छ।',
   'news.article.byAuthor': 'लेखक: {author}',
+  'news.article.sourceHint': 'मूल लेख तपाईंको ब्राउजरमा खुल्छ',
   'news.article.openEmbed': 'जडान गरिएको सामग्री खोल्नुहोस्',
   'news.share.action': 'सेयर',
   'news.share.label': 'लेख सेयर गर्नुहोस्',

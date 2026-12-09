@@ -24,6 +24,9 @@ const post = (id: number, title = `Post ${id}`): NewsPost => ({
   link: `https://madheshi.com/post-${id}/`,
   imageUrl: id % 2 ? `https://example.test/${id}.jpg` : null,
   categories: id % 2 ? ['Politics'] : [],
+  author: null,
+  sourceName: null,
+  sourceUrl: null,
 });
 
 const article = (id: number): NewsArticle => {

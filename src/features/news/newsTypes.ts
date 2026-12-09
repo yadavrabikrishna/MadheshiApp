@@ -16,6 +16,12 @@ export interface NewsPost {
   imageUrl: string | null;
   /** WordPress category names as published (never translated); empty when none. */
   categories: string[];
+  /** Author display name (`_embedded.author`), or null when WordPress did not send one. */
+  author: string | null;
+  /** The original publisher from the post's own `acf.source_name`; null when missing or empty. */
+  sourceName: string | null;
+  /** `acf.source_url` when it is an http(s) address, else null. */
+  sourceUrl: string | null;
 }
 
 /** One fetched page of the feed. */

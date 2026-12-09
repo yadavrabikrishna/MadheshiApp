@@ -48,6 +48,8 @@ beforeEach(() => {
       title: NEPALI_TITLE,
       date: '2026-11-25T08:00:00',
       categories: ['समाज', 'Other'],
+      author: 'सुनिता साह',
+      acf: { source_name: 'दावानल', source_url: 'https://dawanal.com/p/1' },
     }),
     makeWordPressPost(50, { title: 'Second preview', imageUrl: null }),
     makeWordPressPost(40, { title: 'Third preview' }),
@@ -84,16 +86,25 @@ async function chooseNepali(user: App['user']) {
 }
 
 describe('rendering and selection', () => {
-  it('lists the posts after the featured one, newest first, with title, category and date', async () => {
+  it('lists the posts after the featured one, newest first, with author, title and Date · Source (no category)', async () => {
     await launchApp();
     await ready();
     expect(previewIds()).toEqual(['60', '50', '40']);
     const first = within(screen.getByTestId('news-preview-60'));
     expect(first.getByText(NEPALI_TITLE)).toBeOnTheScreen();
-    expect(first.getByTestId('news-preview-category')).toHaveTextContent(
-      'समाज',
+    expect(first.getByTestId('news-preview-author')).toHaveTextContent(
+      'By सुनिता साह',
     );
+    expect(first.queryByText('समाज')).toBeNull();
+    expect(first.queryByTestId('news-preview-category')).toBeNull();
     expect(first.getByText('Nov 25, 2026')).toBeOnTheScreen();
+    // The row below is Date · Source only: the author is not repeated there.
+    expect(
+      first
+        .getAllByTestId(/^news-preview-meta-60-(date|source|author)$/)
+        .map(node => (node.props.testID as string).split('-').pop()),
+    ).toEqual(['date', 'source']);
+    expect(first.getAllByText(/सुनिता साह/)).toHaveLength(1);
     expect(first.queryByText('Test summary 60')).toBeNull();
   });
 
@@ -209,8 +220,8 @@ describe('language and theme', () => {
     await chooseNepali(user);
     const first = within(screen.getByTestId('news-preview-60'));
     expect(first.getByText(NEPALI_TITLE)).toBeOnTheScreen();
-    expect(first.getByTestId('news-preview-category')).toHaveTextContent(
-      'समाज',
+    expect(first.getByTestId('news-preview-author')).toHaveTextContent(
+      'लेखक: सुनिता साह',
     );
     expect(first.getByText(/२०२६/)).toBeOnTheScreen();
     expect(screen.getByText(np['home.sections.latestNews'])).toBeOnTheScreen();
@@ -247,5 +258,21 @@ describe('language and theme', () => {
       borderColor: appColors.dark.border,
     });
     expect(title()).toBe(appColors.dark.text);
+  });
+});
+
+describe('thumbnail', () => {
+  it('fills the full height of the row at a fixed width the text cannot squeeze', async () => {
+    await launchApp();
+    await ready();
+    const image = within(screen.getByTestId('news-preview-60')).getByTestId(
+      'news-preview-image',
+    );
+    expect(StyleSheet.flatten(image.props.style)).toMatchObject({
+      width: 96,
+      alignSelf: 'stretch',
+      flexShrink: 0,
+    });
+    expect(StyleSheet.flatten(image.props.style).aspectRatio).toBeUndefined();
   });
 });

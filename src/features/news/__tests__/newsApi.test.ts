@@ -35,8 +35,13 @@ describe('newsApi.getPosts', () => {
     expect(`${url.origin}${url.pathname}`).toBe(`${WORDPRESS_API_URL}posts`);
     expect(url.searchParams.get('page')).toBe('1');
     expect(url.searchParams.get('per_page')).toBe(String(NEWS_PAGE_SIZE));
-    expect(url.searchParams.get('_embed')).toBe('wp:featuredmedia,wp:term');
-    expect(url.searchParams.get('_fields')).toContain('_embedded');
+    expect(url.searchParams.get('_embed')).toBe(
+      'author,wp:featuredmedia,wp:term',
+    );
+    const fields = url.searchParams.get('_fields')?.split(',');
+    expect(fields).toEqual(
+      expect.arrayContaining(['_embedded', 'acf', 'author']),
+    );
   });
 
   it('maps posts and reads the WordPress page count from the header', async () => {

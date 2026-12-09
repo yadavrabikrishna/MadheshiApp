@@ -5,7 +5,7 @@ import {
   makeWordPressArticle,
   makeWordPressPost,
 } from '../../../test-utils/fakeWordPress';
-import { mapWordPressArticle } from '../article';
+import { mapWordPressArticle, restoreSavedArticle } from '../article';
 import { WORDPRESS_API_URL, getArticleErrorKind, newsApi } from '../newsApi';
 
 describe('mapWordPressArticle', () => {
@@ -41,6 +41,8 @@ describe('mapWordPressArticle', () => {
   it('copes with every optional field missing', () => {
     expect(mapWordPressArticle({ id: 5 })).toEqual({
       id: 5,
+      sourceName: null,
+      sourceUrl: null,
       title: '',
       date: '',
       link: '',
@@ -151,5 +153,136 @@ describe('newsApi.getArticle', () => {
     );
     expect(result.isError).toBe(true);
     expect(getArticleErrorKind(result.error)).toBe('server');
+  });
+});
+
+describe('original source (Issue #141)', () => {
+  const SOURCE = {
+    source_name: 'दावानल संवाददाता',
+    source_url: 'https://dawanal.com/2026/12/08/21140/',
+  };
+  const map = (acf: unknown) =>
+    mapWordPressArticle(makeWordPressArticle(5, { acf }));
+
+  it('reads acf.source_name and acf.source_url exactly as supplied', () => {
+    expect(map(SOURCE)).toMatchObject({
+      sourceName: 'दावानल संवाददाता',
+      sourceUrl: 'https://dawanal.com/2026/12/08/21140/',
+    });
+  });
+
+  it('has no source when the post has no acf, or acf is false or an empty array', () => {
+    for (const acf of [undefined, false, [], null, 'text', 7]) {
+      expect(map(acf)).toMatchObject({ sourceName: null, sourceUrl: null });
+    }
+  });
+
+  it('never invents a source from the author, title, link or site', () => {
+    const article = mapWordPressArticle(
+      makeWordPressArticle(5, {
+        title: 'Source: Somewhere',
+        author: 'Madheshi Desk',
+        contentHtml: '<p>Source: Kantipur</p>',
+      }),
+    );
+    expect(article).toMatchObject({ sourceName: null, sourceUrl: null });
+  });
+
+  it('hides a blank or non-text name, and its address with it', () => {
+    for (const source_name of ['', '   ', null, 5, undefined]) {
+      expect(map({ ...SOURCE, source_name })).toMatchObject({
+        sourceName: null,
+        sourceUrl: null,
+      });
+    }
+  });
+
+  it('keeps the name as plain text when the address is missing or not a web address', () => {
+    for (const source_url of [
+      undefined,
+      '',
+      '   ',
+      null,
+      42,
+      'dawanal.com/post',
+      'mailto:a@b.co',
+      'ftp://dawanal.com/x',
+      'https://',
+      'https://dawanal.com/a b',
+    ]) {
+      expect(map({ source_name: 'दावानल', source_url })).toMatchObject({
+        sourceName: 'दावानल',
+        sourceUrl: null,
+      });
+    }
+  });
+
+  it('accepts an http address and trims surrounding spaces', () => {
+    expect(
+      map({ source_name: ' दावानल ', source_url: ' http://dawanal.com/p ' }),
+    ).toMatchObject({
+      sourceName: 'दावानल',
+      sourceUrl: 'http://dawanal.com/p',
+    });
+  });
+
+  it('decodes HTML entities in the name like every other WordPress text', () => {
+    expect(
+      map({ source_name: 'Ram &amp; Sons &#8211; News', source_url: '' }),
+    ).toMatchObject({ sourceName: 'Ram & Sons – News' });
+  });
+
+  it('asks WordPress for the acf field on the article request', async () => {
+    const fetchMock = installFakeWordPress(() => ({
+      body: makeWordPressArticle(9, { acf: SOURCE }),
+    }));
+    const store = configureStore({
+      reducer: { [newsApi.reducerPath]: newsApi.reducer },
+      middleware: getDefault => getDefault().concat(newsApi.middleware),
+    });
+    const result = await store.dispatch(
+      newsApi.endpoints.getArticle.initiate(9),
+    );
+    const url = new URL((fetchMock.mock.calls[0][0] as Request).url);
+    expect(url.searchParams.get('_fields')?.split(',')).toContain('acf');
+    expect(result.data).toMatchObject({ sourceName: 'दावानल संवाददाता' });
+  });
+
+  describe('a saved snapshot (offline cache and bookmarks)', () => {
+    it('round-trips the name and address through JSON', () => {
+      const article = map(SOURCE);
+      const restored = restoreSavedArticle(JSON.parse(JSON.stringify(article)));
+      expect(restored).toEqual(article);
+      expect(restored).toMatchObject(
+        SOURCE && {
+          sourceName: 'दावानल संवाददाता',
+          sourceUrl: 'https://dawanal.com/2026/12/08/21140/',
+        },
+      );
+    });
+
+    it('a snapshot saved before the source existed simply has none', () => {
+      const legacy = JSON.parse(JSON.stringify(map(SOURCE)));
+      delete legacy.sourceName;
+      delete legacy.sourceUrl;
+      expect(restoreSavedArticle(legacy)).toMatchObject({
+        sourceName: null,
+        sourceUrl: null,
+      });
+    });
+
+    it('drops a damaged address, and an address without a name', () => {
+      const base = JSON.parse(JSON.stringify(map(SOURCE)));
+      expect(
+        restoreSavedArticle({ ...base, sourceUrl: 'mailto:a@b.co' }),
+      ).toMatchObject({ sourceName: 'दावानल संवाददाता', sourceUrl: null });
+      expect(restoreSavedArticle({ ...base, sourceName: '  ' })).toMatchObject({
+        sourceName: null,
+        sourceUrl: null,
+      });
+      expect(
+        restoreSavedArticle({ ...base, sourceName: 5, sourceUrl: 5 }),
+      ).toMatchObject({ sourceName: null, sourceUrl: null });
+    });
   });
 });

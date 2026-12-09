@@ -41,6 +41,13 @@ export interface NewsArticle {
   link: string;
   /** Author display name, or null when WordPress did not provide it. */
   author: string | null;
+  /**
+   * The original publisher, exactly as WordPress supplied it in `acf.source_name`
+   * (null when missing or empty). Never inferred from anything else.
+   */
+  sourceName: string | null;
+  /** `acf.source_url`: an http(s) address of the original article, else null. */
+  sourceUrl: string | null;
   /** Names of the categories the post is filed under (shown, not browsable). */
   categories: string[];
   imageUrl: string | null;

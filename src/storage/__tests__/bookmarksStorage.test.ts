@@ -128,6 +128,8 @@ describe('bookmarks storage (real SQLite)', () => {
       date: '',
       link: '',
       author: null,
+      sourceName: null,
+      sourceUrl: null,
       categories: [],
       imageUrl: null,
       imageAlt: '',
@@ -263,6 +265,8 @@ describe('bookmarks storage (real SQLite)', () => {
       await insertRaw(db, 8, JSON.stringify({ id: 8, blocks: [] }));
       expect((await repository.get(8))?.article).toEqual({
         id: 8,
+        sourceName: null,
+        sourceUrl: null,
         title: '',
         date: '',
         link: '',
