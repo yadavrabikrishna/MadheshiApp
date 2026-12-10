@@ -2,13 +2,15 @@
 
 All notable changes to the Madheshi app. Each release has detailed notes and a test report in `docs/releases/`.
 
-## v1.0.1 — Unreleased (Android)
+## v1.0.1 — Closed testing (Android)
 
-Release preparation: version raised to 1.0.1 (Android `versionCode` 2, iOS build number 2). Add user-facing changes here as they are merged into `develop`.
+Version preparation: version name `1.0.1`, Android `versionCode 2`, and iOS build number 2.
 
-- News: the original news source (`acf.source_name`, linked to `acf.source_url` when it is a valid web address) is shown between the date and the author on Article Detail, the News list and Home (featured card and latest previews), always in the same order, Date · Source · Author, on one row spread across the full width; hidden when no source name is supplied. On Home the author is shown above the title in place of the category and the row below is Date · Source. It is kept in the offline cache and in saved articles (Issue #141, PR pending owner review).
-- Settings > About & Support > Contact Us: new screen showing the contact email `madheshi.p2@gmail.com`; tapping it opens the device's email app (Issue #140, PR pending owner review).
-- Compound Interest: new independent **Compounding Period** setting in Calculator Settings (Same as rate period, Yearly, Half-yearly, Quarterly, Monthly, Weekly, Daily), in both Percentage and Rupees modes. The rate period still only says how the entered rate is read; the compounding period decides when interest is capitalized. The default, Same as rate period, keeps every existing result unchanged. Simple Interest is unchanged (Issue #135, PR pending owner review).
+- **Compound Interest (PR #138):** Added an independent Compounding Period setting: Same as rate period, Yearly, Half-yearly, Quarterly, Monthly, Weekly or Daily. Available in Percentage and Rupees rate modes. Simple Interest is unchanged; the default Same as rate period preserves the previous behaviour.
+- **News attribution (PR #143):** Displays the original source name and source link when valid, alongside date and author on Article Detail and the News list. On Home, the author appears above the title and the date/source row below the image. Metadata is retained in cached and saved articles.
+- **Contact Us (PR #142):** Added Settings > About & Support > Contact Us with the publisher contact email `madheshi.p2@gmail.com`, opening the device email app.
+- **Google Play News and Magazines policy remediation:** Publisher contact details are available through the website contact page and the in-app Contact Us entry; the Play declaration contact URL is configured separately in Play Console.
+- **Distribution status:** V1.0.1 AAB generated and submitted to closed testing. More than 15 tester email addresses were submitted and all testers have installed the app, according to the release owner. The 14-day testing period and production-access process are still in progress. This is not a public production release.
 
 - Release notes: [docs/releases/V1.0.1-RELEASE-NOTES.md](docs/releases/V1.0.1-RELEASE-NOTES.md)
 - Test report: [docs/releases/V1.0.1-TEST-REPORT.md](docs/releases/V1.0.1-TEST-REPORT.md)
