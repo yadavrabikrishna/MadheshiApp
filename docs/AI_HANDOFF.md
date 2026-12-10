@@ -139,25 +139,26 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 ## Active task handoff
 
-> This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
+> This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** No interrupted or active implementation task. Issue #141 (original news source in the article metadata row) is complete on branch `feature/article-source-metadata` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). Issue #140 (Contact Us screen) is complete on branch `feature/settings-contact-us` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). Issue #135 (Compound Interest compounding period) is complete on branch `feature/compound-interest-compounding-period` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). The v1.0.1 version bump and release docs are done on branch `chore/prepare-v1.0.1` (PR to `develop`). v1.0.0 is released from `main` and tagged `v1.0.0`.
+**Handoff status:** No interrupted implementation task is currently recorded. V1.0.1 release preparation was merged into `main` through PR #144 and tagged `v1.0.1` at commit `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`. PRs #138 (Compound Interest compounding period), #142 (Contact Us) and #143 (News attribution) are included in that release.
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-10
 
-**Current project context (verified against `main` @ `d7e00d8` / tag `v1.0.0`, plus the v1.0.1 preparation branch)**
+**Current project context**
 
-- All V1 feature PRs through #130 are merged into `develop`.
-- App identity is final: `Madheshi`, `com.madheshi`, version `1.0.1`, Android `versionCode` 2 (v1.0.0 shipped with `versionCode` 1).
-- Android launcher and round icons are committed. Release builds are signed with the upload key from git-ignored `android/keystore.properties` and optimized with R8 (`docs/RELEASE_PREPARATION.md`). Never commit the keystore or its properties file.
-- The owner built the signed release APK and tested every implemented feature on a physical phone (2026-12-04).
-- Agents have no Android SDK, emulator or Xcode; they cannot build or device-test.
-- Generated snapshots in `docs/notion/` update through the sync workflow; never edit them by hand.
+- `main` contains the V1.0.1 release snapshot and tag `v1.0.1`; `develop` remains the integration branch for future work.
+- V1.0.1 has been submitted to Google Play closed testing. The owner reports more than 15 tester email addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
+- The exact source commit used to generate the submitted AAB is not recorded. Do not infer it from the Git tag. Artifact SHA-256 and independent package/signing verification are also not recorded.
+- The test report documents PR-level automated checks and owner-reported physical-device verification. It does not claim a fresh complete test run on the final release commit.
+- Release notes, test report, changelog, README, project status and release-preparation documentation are being aligned with the tagged state in the current documentation-maintenance PR.
+- Generated snapshots in `docs/notion/` are synchronized from Notion; never edit them manually.
 
 **Next action**
 
-- Owner: develop the v1.0.1 changes on task branches from `develop`, record them in `CHANGELOG.md` and `docs/releases/V1.0.1-RELEASE-NOTES.md`, then build, device-test, fill `docs/releases/V1.0.1-TEST-REPORT.md`, release `develop` to `main` and tag `v1.0.1`.
-- Owner (v1.0.0, if not already done): upload the v1.0.0 AAB to Play closed testing, then run the in-app update checks in `docs/IN_APP_UPDATES.md` section 7 on the Play-distributed build.
+- Owner: define the next feature or bug-fix scope and its acceptance criteria. Start the task from the latest `develop` using a task-specific branch, following `CONTRIBUTING.md`.
+- Do not bump the app version, Android `versionCode`, iOS build number or `ReleaseIdentity.test.ts` merely to begin development. Agree the next release target first, then update all version identity files together.
+- Owner: continue monitoring Google Play closed-testing eligibility and production-access status. Update the V1.0.1 test report only when new evidence or a confirmed Play outcome is available.
 
 ## Handoff quality checklist
 

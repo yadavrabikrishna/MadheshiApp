@@ -4,14 +4,16 @@
 
 ## Repository baseline
 
-- Repository: yadavrabikrishna/MadheshiApp
-- Integration branch: `develop`
-- Audited develop commit: `5f1c722` (merge of PR #130, checked 2026-12-04). It includes PR #125 (Google Play in-app updates), PR #127 (app identity and Android launcher icons), PR #128 (Notion snapshot sync) and PR #130 (round launcher icons, commit `f3b8f73`). Release signing and R8 optimization are on `chore/release-v1.0.0-android`. Older audit commits recorded in earlier versions of this file are stale.
-- Release: V1 — Android v1.0.0 (versionCode 1) built, signed with the upload key and device-tested; Google Play upload in progress. Released from `main` (PR #133) and tagged `v1.0.0`. Version raised to 1.0.1 (`versionCode` 2) on `develop` for the next release (2026-12-06).
+- Repository: `yadavrabikrishna/MadheshiApp`.
+- Integration branch: `develop`; stable release branch: `main`.
+- Current app release: **V1.0.1 for Android**, version name `1.0.1`, Android `versionCode 2`; iOS build number `2` remains recorded but no iOS release is included.
+- Git release: annotated tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`, the PR #144 merge commit on `main` (2026-12-10).
+- Google Play: V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
+- AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
 - Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
 - V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.3.0, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
-- Decimal arithmetic: `decimal.js` is declared as `^10.6.0`; the generated Notion snapshots now show the same range.
-- App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; version `1.0.1`; Android `versionCode` 2; iOS build number 2 (see `docs/RELEASE_PREPARATION.md`).
+- Decimal arithmetic: `decimal.js` is declared as `^10.6.0`.
+- App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; see `docs/RELEASE_PREPARATION.md` for identity files and release checks.
 
 ## Current application implementation
 
@@ -28,13 +30,15 @@ Do not interpret the presence of a view file or navigation destination as proof 
 
 ## Verified merged work
 
-Verified through the GitHub API on 2026-12-03: every pull request to `develop` up to and including #128 is merged, except three superseded automatic Notion-sync PRs (#32, #38, #55) that were closed without merging. No pull request or issue is open. Recent milestones (all merged):
+The following V1.0.1 work is merged into `main` through PR #144 and is also integrated in `develop`:
 
-- PR #115 Startup screen setting; #121 About & Support group; #122 About Madheshi screen; #123 Help & FAQ; #124 Privacy Policy access.
-- PR #125 Google Play update checks and in-app update prompts (Issue #119).
-- PR #127 Madheshi V1 app identity (Issue #126) plus the Android launcher icon commit `2ab8f2d`.
-- PR #128 Notion specification snapshot sync (includes the 2026-12-03 "Current implementation record").
-- Earlier work (navigation, Interest, Age, Land, Basic Calculator, News, bookmarks, offline cache, Home) is listed in the per-issue checkpoints below and in the PR list on GitHub.
+- PR #138 — Compound Interest independent compounding-period options (Percentage and Rupees modes); Simple Interest remains unchanged.
+- PR #142 — Contact Us under Settings > About & Support.
+- PR #143 — News source and author metadata across Article Detail, News list and Home, including cached/saved metadata.
+- PR #144 — release preparation for V1.0.1, including version identity, release notes, test report and changelog.
+- Earlier V1 work includes the navigation, calculators, News, saved/offline reading, app identity, launcher icons, support screens and in-app update flow. Consult Git history and the merged PR list for the complete implementation record.
+
+Do not treat old per-task checkpoint entries later in this file as current branch or PR status; they are retained as historical handoff records.
 
 ## Documentation and automation
 
@@ -69,21 +73,25 @@ Source-of-truth boundaries:
 - `react-native-nitro-modules` remains pinned to `0.37.2`.
 - Do not reinstall Decimal.js or create another dependency-install task: it is already installed and merged.
 
-## Release status (v1.0.0, Android)
+## Release status
 
-Done (details in `docs/RELEASE_PREPARATION.md`):
+### V1.0.0 (Android)
 
-- Release signing with an upload key kept outside the repository (`android/keystore.properties`, git-ignored); release tasks fail before compilation without it.
-- R8 code and resource optimization; no keep rules were needed.
-- Android launcher and round icons (Madheshi logo).
-- Signed, R8-optimized release APK built and tested on a physical phone; every implemented feature works.
+V1.0.0 was the first Android release, tagged `v1.0.0`. Historical build/signing details are retained in `docs/RELEASE_PREPARATION.md` and `docs/releases/V1.0.0-TEST-REPORT.md`.
 
-Remaining outside the code:
+### V1.0.1 (Android)
 
-1. Build the AAB (`./gradlew :app:bundleRelease`) and upload it to Play Console closed testing (12+ testers for 14 days, then production access).
-2. Real Google Play in-app update behaviour can only be tested on a Play-distributed build (`docs/IN_APP_UPDATES.md` section 7).
-3. Owner decisions: Nepali copy review by a native speaker; the published privacy policy covers the website only (see the Issue #120 checkpoint).
-4. iOS is not part of the v1.0.0 Android release (no `AppIcon` images, no signing/provisioning).
+- **Git:** PR #144 merged to `main`; annotated tag `v1.0.1` pushed and points to commit `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`.
+- **Release documentation:** `docs/releases/V1.0.1-RELEASE-NOTES.md`, `docs/releases/V1.0.1-TEST-REPORT.md`, and `CHANGELOG.md` are present on `main`.
+- **Google Play:** submitted to closed testing. Owner-reported tester enrollment/installation is documented; the 14-day requirement and production-access review are not yet complete/confirmed.
+- **Policy remediation:** website contact page, in-app Contact Us, Play declaration contact URL and store-listing contact details were addressed during submission. Do not claim Google policy approval until Play Console confirms it.
+- **Test evidence:** PR-level automated results and owner-reported device checks are detailed in the test report. No fresh full test run on the final release commit is recorded. PR #138 and #142 Jest commands reported all listed tests passing but exited non-zero due the known React Native teardown timer error.
+- **Artifact provenance:** exact AAB source commit, SHA-256, and independent signature/package identity verification are not recorded. Keep these unknown unless verified from the actual artifact/build environment.
+- **GitHub Release:** should remain marked as a pre-release while public production availability is pending. Do not attach the Play AAB.
+
+### Next release
+
+No subsequent version number or feature scope has been approved in this status record. Start new development tasks from the latest `develop` using a task-specific branch. Do not bump `package.json`, Android `versionCode`, iOS build number, or `ReleaseIdentity.test.ts` until the next release scope and version are agreed. For every Play upload, Android `versionCode` must increase.
 
 ## Required agent handoff protocol
 
@@ -106,6 +114,18 @@ At the end of substantive work, update this file with:
 Never report a check as passed unless it was executed and its output reviewed. Never put secrets, access tokens, personal credentials or private account data in repository handoff files.
 
 ## Current handoff
+
+### Current repository and release state — 2026-12-10
+
+- `main` contains the V1.0.1 release-preparation merge (PR #144); tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`.
+- `develop` is the integration branch for the next development work. Verify its current head and working tree before starting a task.
+- V1.0.1 is in Google Play closed testing; production access/public production is not confirmed.
+- Current known verification gaps: AAB source commit and artifact hash not recorded; no fresh complete automated test run against the final release commit; compound-period feature has no recorded physical-device verification.
+- Next action: owner defines the next feature/bug scope. Create a task-specific branch from the latest `develop`; defer any next-version bump until a release target is agreed.
+
+### Historical task checkpoints
+
+The checkpoints below preserve earlier task-specific implementation notes. Their branch names, PR states, next actions and test records are historical snapshots, not current repository status. Always verify against GitHub and the source tree before relying on them.
 
 > Status lines in the older checkpoints below describe the state when each was written (for example "PR pending owner review"). The "Verified merged work" section above is the current PR state.
 
