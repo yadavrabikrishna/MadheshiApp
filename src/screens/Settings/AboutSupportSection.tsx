@@ -13,7 +13,7 @@ import { useTranslation, type TranslationKey } from '../../i18n';
 import type { RootStackParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 
-type EntryId = 'about' | 'help' | 'privacy';
+type EntryId = 'about' | 'help' | 'privacy' | 'contact';
 
 interface SupportEntry {
   id: EntryId;
@@ -42,6 +42,12 @@ const ENTRIES: readonly SupportEntry[] = [
     labelKey: 'settings.support.privacy',
     descriptionKey: 'settings.support.privacy.description',
   },
+  {
+    id: 'contact',
+    icon: 'mail-outline',
+    labelKey: 'settings.support.contact',
+    descriptionKey: 'settings.support.contact.description',
+  },
 ];
 
 /**
@@ -59,10 +65,11 @@ function useOpeners(
     about: () => navigation.navigate('About'),
     help: () => navigation.navigate('Help'),
     privacy: openPrivacyPolicy,
+    contact: () => navigation.navigate('Contact'),
   };
 }
 
-/** The "About & Support" group of the Settings screen (three entries; Privacy Policy opens the official web page). */
+/** The "About & Support" group of the Settings screen (four entries; Privacy Policy opens the official web page). */
 export function AboutSupportSection() {
   const { t } = useTranslation();
   const theme = useAppTheme();

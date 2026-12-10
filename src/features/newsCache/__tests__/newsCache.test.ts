@@ -21,6 +21,9 @@ const post = (id: number): NewsPost => ({
   link: `https://madheshi.com/p-${id}/`,
   imageUrl: null,
   categories: [],
+  author: null,
+  sourceName: null,
+  sourceUrl: null,
 });
 
 function setup(overrides: Partial<NewsCacheRepository> = {}) {

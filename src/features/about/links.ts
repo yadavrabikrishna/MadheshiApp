@@ -94,3 +94,10 @@ export const ABOUT_LINKS: readonly AboutLink[] = [
  * Issue #120). The policy lives on the website and is not copied into the app.
  */
 export const PRIVACY_POLICY_URL = 'https://madheshi.com/privacy-policy/';
+
+/**
+ * The one contact method (Issue #140): an email address, shown on the Contact Us
+ * screen and opened with a `mailto:` link. No form, phone number or other
+ * contact detail is part of the app.
+ */
+export const CONTACT_EMAIL = 'madheshi.p2@gmail.com';

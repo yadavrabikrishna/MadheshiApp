@@ -141,14 +141,14 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when the task is complete or no task is active.
 
-**Handoff status:** No interrupted or active implementation task. Android v1.0.0 release preparation is complete on branch `chore/release-v1.0.0-android` (PR to `develop` pending owner review).
+**Handoff status:** No interrupted or active implementation task. Issue #141 (original news source in the article metadata row) is complete on branch `feature/article-source-metadata` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). Issue #140 (Contact Us screen) is complete on branch `feature/settings-contact-us` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). Issue #135 (Compound Interest compounding period) is complete on branch `feature/compound-interest-compounding-period` (PR to `develop`, not merged; details in `PROJECT_STATUS.md`). The v1.0.1 version bump and release docs are done on branch `chore/prepare-v1.0.1` (PR to `develop`). v1.0.0 is released from `main` and tagged `v1.0.0`.
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-06
 
-**Current project context (verified against `develop` @ `5f1c722` plus the release branch)**
+**Current project context (verified against `main` @ `d7e00d8` / tag `v1.0.0`, plus the v1.0.1 preparation branch)**
 
 - All V1 feature PRs through #130 are merged into `develop`.
-- App identity is final: `Madheshi`, `com.madheshi`, version `1.0.0`, Android `versionCode` 1.
+- App identity is final: `Madheshi`, `com.madheshi`, version `1.0.1`, Android `versionCode` 2 (v1.0.0 shipped with `versionCode` 1).
 - Android launcher and round icons are committed. Release builds are signed with the upload key from git-ignored `android/keystore.properties` and optimized with R8 (`docs/RELEASE_PREPARATION.md`). Never commit the keystore or its properties file.
 - The owner built the signed release APK and tested every implemented feature on a physical phone (2026-12-04).
 - Agents have no Android SDK, emulator or Xcode; they cannot build or device-test.
@@ -156,7 +156,8 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Next action**
 
-- Owner: merge the release branch, release `develop` to `main`, tag `v1.0.0`, upload the AAB to Play closed testing, then run the in-app update checks in `docs/IN_APP_UPDATES.md` section 7 on the Play-distributed build.
+- Owner: develop the v1.0.1 changes on task branches from `develop`, record them in `CHANGELOG.md` and `docs/releases/V1.0.1-RELEASE-NOTES.md`, then build, device-test, fill `docs/releases/V1.0.1-TEST-REPORT.md`, release `develop` to `main` and tag `v1.0.1`.
+- Owner (v1.0.0, if not already done): upload the v1.0.0 AAB to Play closed testing, then run the in-app update checks in `docs/IN_APP_UPDATES.md` section 7 on the Play-distributed build.
 
 ## Handoff quality checklist
 

@@ -13,8 +13,8 @@ import { useTranslation } from '../../i18n';
 import type { NewsStackParamList } from '../../navigation/navigation.types';
 import { useAppDispatch } from '../../store';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
-import { fillTemplate } from '../../utils/fillTemplate';
 import { ArticleContent, ArticleImage } from './ArticleContent';
+import { ArticleMeta } from './ArticleMeta';
 import { BookmarkButton } from './BookmarkButton';
 import { ShareButton } from './ShareButton';
 import { useCachedArticle } from './useCachedArticle';
@@ -155,7 +155,6 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
 
   const date = formatPostDate(article.date, language);
   const title = article.title || t('news.feed.untitled');
-
   return (
     <ScrollView
       style={styles.screen}
@@ -176,18 +175,13 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
         <Text style={styles.title} accessibilityRole="header" selectable>
           {title}
         </Text>
-        {article.author || date ? (
-          <View style={styles.meta}>
-            {article.author ? (
-              <Text style={styles.metaText}>
-                {fillTemplate(t('news.article.byAuthor'), {
-                  author: article.author,
-                })}
-              </Text>
-            ) : null}
-            {date ? <Text style={styles.metaText}>{date}</Text> : null}
-          </View>
-        ) : null}
+        <ArticleMeta
+          date={date}
+          sourceName={article.sourceName}
+          sourceUrl={article.sourceUrl}
+          author={article.author}
+          testID="article-meta"
+        />
         {article.categories.length ? (
           <View style={styles.categories}>
             {article.categories.map(name => (
@@ -232,14 +226,6 @@ const createStyles = (theme: AppTheme) => ({
     fontWeight: '700' as const,
     color: theme.colors.text,
   },
-  meta: {
-    marginTop: 10,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    gap: 8,
-  },
-  metaText: { fontSize: 14, color: theme.colors.textSecondary },
   categories: {
     flexDirection: 'row' as const,
     flexWrap: 'wrap' as const,

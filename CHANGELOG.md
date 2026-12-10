@@ -2,6 +2,19 @@
 
 All notable changes to the Madheshi app. Each release has detailed notes and a test report in `docs/releases/`.
 
+## v1.0.1 — Closed testing (Android)
+
+Version preparation: version name `1.0.1`, Android `versionCode 2`, and iOS build number 2.
+
+- **Compound Interest (PR #138):** Added an independent Compounding Period setting: Same as rate period, Yearly, Half-yearly, Quarterly, Monthly, Weekly or Daily. Available in Percentage and Rupees rate modes. Simple Interest is unchanged; the default Same as rate period preserves the previous behaviour.
+- **News attribution (PR #143):** Displays the original source name and source link when valid, alongside date and author on Article Detail and the News list. On Home, the author appears above the title and the date/source row below the image. Metadata is retained in cached and saved articles.
+- **Contact Us (PR #142):** Added Settings > About & Support > Contact Us with the publisher contact email `madheshi.p2@gmail.com`, opening the device email app.
+- **Google Play News and Magazines policy remediation:** Publisher contact details are available through the website contact page and the in-app Contact Us entry; the Play declaration contact URL is configured separately in Play Console.
+- **Distribution status:** V1.0.1 AAB generated and submitted to closed testing. More than 15 tester email addresses were submitted and all testers have installed the app, according to the release owner. The 14-day testing period and production-access process are still in progress. This is not a public production release.
+
+- Release notes: [docs/releases/V1.0.1-RELEASE-NOTES.md](docs/releases/V1.0.1-RELEASE-NOTES.md)
+- Test report: [docs/releases/V1.0.1-TEST-REPORT.md](docs/releases/V1.0.1-TEST-REPORT.md)
+
 ## v1.0.0 — 2026-12-05 (Android)
 
 First release: News from Madheshi.com (with Saved News and offline reading), Interest (Simple/Compound), Age (AD/BS) and Land (Terai, Hill/Mountain) calculators, optional Basic Calculator, English/नेपाली, light/dark theme and Google Play in-app updates.

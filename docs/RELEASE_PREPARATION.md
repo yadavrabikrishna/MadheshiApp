@@ -4,6 +4,8 @@ App identity, branding and Android release build configuration for the first Mad
 
 The Android V1 release build is complete: it is signed with the upload key, optimized with R8, and every implemented feature was tested on a physical phone (see "Verification").
 
+**v1.0.1 preparation (2026-12-06):** the version is raised to `1.0.1`, Android `versionCode` to `2` and the iOS build number to `2` in `package.json`, `package-lock.json`, `android/app/build.gradle`, `ios/MadheshiApp.xcodeproj/project.pbxproj` and `__tests__/ReleaseIdentity.test.ts`. The Identity table below shows the current values. v1.0.0 (`versionCode` 1) was released from `main` and tagged `v1.0.0`.
+
 ## Identity
 
 | Item                                | Value                              | Where                                                                                                  |
@@ -11,9 +13,9 @@ The Android V1 release build is complete: it is signed with the upload key, opti
 | Display / launcher name             | `Madheshi`                         | Android `strings.xml` (`app_name`), iOS `Info.plist` (`CFBundleDisplayName`), `app.json`               |
 | Android applicationId and namespace | `com.madheshi`                     | `android/app/build.gradle`; Kotlin package `com.madheshi` in `android/app/src/main/java/com/madheshi/` |
 | iOS bundle identifier               | `com.madheshi` (Debug and Release) | `ios/MadheshiApp.xcodeproj/project.pbxproj`                                                            |
-| App version                         | `1.0.0`                            | `package.json`, Android `versionName`, iOS `MARKETING_VERSION`                                         |
-| Android `versionCode`               | `1`                                | `android/app/build.gradle` (raise for every Play upload)                                               |
-| iOS build number                    | `1`                                | `CURRENT_PROJECT_VERSION` (raise for every App Store upload)                                           |
+| App version                         | `1.0.1`                            | `package.json`, Android `versionName`, iOS `MARKETING_VERSION`                                         |
+| Android `versionCode`               | `2`                                | `android/app/build.gradle` (raise for every Play upload)                                               |
+| iOS build number                    | `2`                                | `CURRENT_PROJECT_VERSION` (raise for every App Store upload)                                           |
 | React Native component name         | `Madheshi`                         | `app.json` `name`, `MainActivity.getMainComponentName()`, iOS `SceneDelegate` `withModuleName`         |
 | npm package name                    | `madheshi`                         | `package.json` (lowercase, valid)                                                                      |
 

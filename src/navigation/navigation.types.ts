@@ -27,4 +27,6 @@ export type RootStackParamList = {
   About: undefined;
   /** Help & FAQ (opened from Settings > About & Support). */
   Help: undefined;
+  /** Contact Us (opened from Settings > About & Support). */
+  Contact: undefined;
 };

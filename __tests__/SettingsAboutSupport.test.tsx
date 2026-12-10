@@ -35,11 +35,12 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
-const IDS = ['about', 'help', 'privacy'] as const;
+const IDS = ['about', 'help', 'privacy', 'contact'] as const;
 const EN = [
   en['settings.support.about'],
   en['settings.support.help'],
   en['settings.support.privacy'],
+  en['settings.support.contact'],
 ];
 
 async function openSettings() {
@@ -53,7 +54,7 @@ const entry = (id: (typeof IDS)[number]) =>
   screen.getByTestId(`settings-support-${id}`);
 
 describe('rendering', () => {
-  it('shows an About & Support group with the three entries in the approved order', async () => {
+  it('shows an About & Support group with the four entries in the approved order', async () => {
     await openSettings();
     expect(
       within(group()).getByRole('header', {
@@ -87,7 +88,7 @@ describe('rendering', () => {
     );
   });
 
-  it('has all three entries available, with no "Coming soon" left', async () => {
+  it('has all four entries available, with no "Coming soon" left', async () => {
     await openSettings();
     IDS.forEach(id =>
       expect(entry(id).props.accessibilityState).toMatchObject({
@@ -120,6 +121,13 @@ describe('navigation safety', () => {
     const { user, navigationRef } = await openSettings();
     await user.press(entry('help'));
     expect(navigationRef.getCurrentRoute()?.name).toBe('Help');
+  });
+
+  it('opens the Contact Us screen from its entry without opening a link', async () => {
+    const { user, navigationRef } = await openSettings();
+    await user.press(entry('contact'));
+    expect(navigationRef.getCurrentRoute()?.name).toBe('Contact');
+    expect(Linking.openURL).not.toHaveBeenCalled();
   });
 
   it('leaves the Saved News entry working', async () => {
@@ -198,6 +206,7 @@ describe('localization and theme', () => {
       np['settings.support.about'],
       np['settings.support.help'],
       np['settings.support.privacy'],
+      np['settings.support.contact'],
     ].forEach(name =>
       expect(within(group()).getByRole('button', { name })).toBeOnTheScreen(),
     );
@@ -205,6 +214,7 @@ describe('localization and theme', () => {
       np['settings.support.about.description'],
       np['settings.support.help.description'],
       np['settings.support.privacy.description'],
+      np['settings.support.contact.description'],
     ].forEach(text =>
       expect(within(group()).getByText(text)).toBeOnTheScreen(),
     );

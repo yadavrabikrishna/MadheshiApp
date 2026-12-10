@@ -1,6 +1,13 @@
 import { parseArticleHtml } from './articleHtml';
 import type { NewsArticle } from './articleTypes';
-import { categoryNames, htmlToText, httpUrl } from './wordpress';
+import {
+  authorName,
+  categoryNames,
+  htmlToText,
+  httpUrl,
+  postSource,
+  validSourceUrl,
+} from './wordpress';
 
 interface WordPressMedia {
   source_url?: unknown;
@@ -14,6 +21,8 @@ interface WordPressArticle {
   link?: unknown;
   title?: { rendered?: unknown };
   content?: { rendered?: unknown; protected?: unknown };
+  /** Advanced Custom Fields; WordPress sends `false` or `[]` when there are none. */
+  acf?: unknown;
   _embedded?: {
     author?: { name?: unknown }[];
     'wp:featuredmedia'?: WordPressMedia[];
@@ -56,9 +65,9 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
     return null;
   }
   const embedded = post._embedded;
-  const authorName = embedded?.author?.[0]?.name;
   const image = articleImage(embedded?.['wp:featuredmedia']?.[0]);
   const categories = categoryNames(embedded?.['wp:term']);
+  const source = postSource(post.acf);
   const isProtected = post.content?.protected === true;
   const html =
     !isProtected && typeof post.content?.rendered === 'string'
@@ -73,10 +82,9 @@ export function mapWordPressArticle(raw: unknown): NewsArticle | null {
         : '',
     date: typeof post.date === 'string' ? post.date : '',
     link: typeof post.link === 'string' ? post.link : '',
-    author:
-      typeof authorName === 'string' && authorName.trim()
-        ? htmlToText(authorName)
-        : null,
+    author: authorName(embedded?.author),
+    sourceName: source.sourceName,
+    sourceUrl: source.sourceUrl,
     categories: [...new Set(categories)],
     imageUrl: image.url,
     imageAlt: image.alt,
@@ -131,6 +139,17 @@ export function restoreSavedArticle(raw: unknown): NewsArticle | null {
     link: text(saved.link),
     author:
       typeof saved.author === 'string' && saved.author ? saved.author : null,
+    // Saved before the source existed (or damaged): no source, never a guess.
+    sourceName:
+      typeof saved.sourceName === 'string' && saved.sourceName.trim()
+        ? saved.sourceName
+        : null,
+    sourceUrl:
+      typeof saved.sourceName === 'string' &&
+      saved.sourceName.trim() &&
+      validSourceUrl(saved.sourceUrl)
+        ? (saved.sourceUrl as string)
+        : null,
     categories: Array.isArray(saved.categories)
       ? saved.categories.filter(
           (name): name is string => typeof name === 'string',

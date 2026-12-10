@@ -104,6 +104,7 @@ function sameRateConfig(a: InterestRateConfig, b: InterestRateConfig) {
     a.rateInputMode === b.rateInputMode &&
     a.percentagePeriod === b.percentagePeriod &&
     a.rupeesPeriod === b.rupeesPeriod &&
+    a.compoundingPeriod === b.compoundingPeriod &&
     a.denominatorMode === b.denominatorMode &&
     a.customDenominator === b.customDenominator
   );

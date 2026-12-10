@@ -4,19 +4,22 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { Icon } from '../../components';
 import { formatPostDate, type NewsPost } from '../../features/news';
 import { useTranslation } from '../../i18n';
+import { fillTemplate } from '../../utils/fillTemplate';
+import { ArticleMeta } from './ArticleMeta';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 
 interface NewsCardProps {
   post: NewsPost;
   onPress: (post: NewsPost) => void;
   /**
-   * The Home "featured" presentation: the first category above a larger title,
-   * and no excerpt. Image, fallback, date and accessibility are the same.
+   * The Home "featured" presentation: the author above a larger title (where
+   * the category used to be), and no excerpt. The metadata row below is Date ·
+   * Source. Image, fallback and accessibility are the same.
    */
   featured?: boolean;
   /**
-   * The Home "latest" preview row: a small thumbnail beside the first category,
-   * title and date; no excerpt. Same image fallback, date and accessibility.
+   * The Home "latest" preview row: a small thumbnail beside the author, title
+   * and Date · Source; no excerpt. Same image fallback and accessibility.
    */
   compact?: boolean;
 }
@@ -40,10 +43,17 @@ function NewsCardComponent({
   const title = post.title || t('news.feed.untitled');
   const date = formatPostDate(post.date, language);
   const showImage = post.imageUrl !== null && !imageFailed;
-  const category = featured || compact ? post.categories[0] : undefined;
+  // Home cards show the author where the category used to be; the category is not shown.
+  const isHome = featured || compact;
+  const byline =
+    isHome && post.author
+      ? fillTemplate(t('news.article.byAuthor'), { author: post.author })
+      : undefined;
   // The compact row has its own test IDs, so it never clashes with a full card.
   const prefix = compact ? 'news-preview' : 'news-card';
-  const label = [title, category, date].filter(Boolean).join(', ');
+  const label = [title, byline, date, post.sourceName, !isHome && post.author]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <Pressable
@@ -83,13 +93,13 @@ function NewsCardComponent({
         </View>
       )}
       <View style={[styles.body, compact && styles.compactBody]}>
-        {category ? (
+        {byline ? (
           <Text
             style={styles.category}
             numberOfLines={1}
-            testID={`${prefix}-category`}
+            testID={`${prefix}-author`}
           >
-            {category}
+            {byline}
           </Text>
         ) : null}
         <Text
@@ -102,7 +112,14 @@ function NewsCardComponent({
         >
           {title}
         </Text>
-        {date ? <Text style={styles.date}>{date}</Text> : null}
+        <ArticleMeta
+          date={date}
+          sourceName={post.sourceName}
+          sourceUrl={post.sourceUrl}
+          author={post.author}
+          showAuthor={!isHome}
+          testID={`${prefix}-meta-${post.id}`}
+        />
         {post.excerpt && !featured && !compact ? (
           <Text style={styles.excerpt} numberOfLines={3}>
             {post.excerpt}
@@ -130,7 +147,14 @@ const createStyles = (theme: AppTheme) => ({
   },
   compactCard: { flexDirection: 'row' as const, marginBottom: 10 },
   pressed: { opacity: 0.85 },
-  compactImage: { width: 96, aspectRatio: 4 / 3 },
+  // The thumbnail fills the full height of the row (the text beside it can be
+  // taller than a 4:3 box), at a fixed width that the text can never squeeze.
+  compactImage: {
+    width: 96,
+    minHeight: 72,
+    alignSelf: 'stretch' as const,
+    flexShrink: 0,
+  },
   compactBody: { flex: 1, padding: 10, justifyContent: 'center' as const },
   compactTitle: { fontSize: 15, lineHeight: 21 },
   image: { width: '100%' as const, aspectRatio: 16 / 9 },
@@ -153,11 +177,6 @@ const createStyles = (theme: AppTheme) => ({
     color: theme.colors.primary,
   },
   featuredTitle: { fontSize: 20, lineHeight: 28 },
-  date: {
-    marginTop: 6,
-    fontSize: 12,
-    color: theme.colors.textSecondary,
-  },
   excerpt: {
     marginTop: 8,
     fontSize: 14,

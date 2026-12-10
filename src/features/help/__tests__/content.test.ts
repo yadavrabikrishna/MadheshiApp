@@ -6,10 +6,12 @@
 import { en, type TranslationKey } from '../../../i18n/resources/en';
 import { np } from '../../../i18n/resources/np';
 import { DEFAULT_ENABLED_CALCULATORS } from '../../../types/calculators';
+import { DEFAULT_INTEREST_RATE_CONFIG } from '../../../types/interestRateConfig';
 import { calculateAge } from '../../age';
 import {
   calculateCompoundInterest,
   calculateSimpleInterest,
+  calculateWithConfiguredRate,
   normalizeDirectDuration,
   parseNeutralDate,
 } from '../../interest';
@@ -184,6 +186,31 @@ describe('help examples match the real engines', () => {
     expect(outcome.value.interest.toString()).toBe('612.08');
     expect(text('help.interest.compound.5')).toContain('Rs. 10,612.08');
     expect(text('help.interest.compound.5')).toContain('Rs. 612.08');
+  });
+
+  it('Compound Interest: Rs. 3 per Rs. 100 per month for 1 year, monthly vs yearly compounding', () => {
+    const interestFor = (compoundingPeriod: 'monthly' | 'yearly') => {
+      const outcome = calculateWithConfiguredRate(calculateCompoundInterest, {
+        principal: '100000',
+        rate: '3',
+        rateConfig: {
+          ...DEFAULT_INTEREST_RATE_CONFIG,
+          rateInputMode: 'rupees',
+          rupeesPeriod: 'monthly',
+          compoundingPeriod,
+        },
+        startDate: '2025/01/01',
+        endDate: '2026/01/01',
+      });
+      if (!outcome.ok) {
+        throw new Error('expected a result');
+      }
+      return outcome.value.interest.toDecimalPlaces(2).toFixed(2);
+    };
+    expect(interestFor('monthly')).toBe('42576.09');
+    expect(interestFor('yearly')).toBe('36000.00');
+    expect(text('help.interest.compound.6')).toContain('Rs. 42,576.09');
+    expect(text('help.interest.compound.6')).toContain('Rs. 36,000');
   });
 
   it('Age: both borrowing examples', () => {

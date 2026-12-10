@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../components';
 import { selectStartupScreen } from '../features/preferences';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { AboutScreen } from '../screens/About/AboutScreen';
+import { ContactScreen } from '../screens/Contact/ContactScreen';
 import { HelpScreen } from '../screens/Help/HelpScreen';
 import { CalculatorScreen } from '../screens/Calculator/CalculatorScreen';
 import { CalculatorSettingsScreen } from '../screens/Settings/CalculatorSettingsScreen';
@@ -152,6 +153,15 @@ export function AppNavigator() {
         options={{
           ...getHeaderOptions(theme.colors),
           title: t('help.title'),
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      />
+      <Stack.Screen
+        name="Contact"
+        component={ContactScreen}
+        options={{
+          ...getHeaderOptions(theme.colors),
+          title: t('contact.title'),
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       />

@@ -55,6 +55,10 @@ beforeEach(() => {
           body: makeWordPressArticle(postId, {
             title: `Live article ${postId}`,
             contentHtml: `<p>Stored body ${postId}</p>`,
+            acf: {
+              source_name: 'दावानल संवाददाता',
+              source_url: 'https://dawanal.com/2026/12/08/21140/',
+            },
           }),
         };
   });
@@ -289,6 +293,31 @@ describe('opening cached articles offline', () => {
     expect(screen.queryByText(en['news.article.error.title'])).toBeNull();
   });
 
+  it('a cached article still shows its original source, as a link, when offline (Issue #141)', async () => {
+    const first = await launchApp();
+    await openNews(first.user);
+    await first.user.press(await card('Second headline'));
+    await screen.findByText('Stored body 2');
+    await waitFor(() =>
+      expect(count(first.database, 'news_article_cache')).toBe(1),
+    );
+    const app = await restart(first, 'offline');
+    await openNews(app.user);
+    await app.user.press(await card('Second headline'));
+    await screen.findByText('Stored body 2');
+
+    expect(screen.getByTestId('article-meta-date')).toBeOnTheScreen();
+    expect(screen.getByTestId('article-meta-source')).toHaveTextContent(
+      'दावानल संवाददाता',
+    );
+    expect(screen.getByTestId('article-meta-author')).toHaveTextContent(
+      'By Test Author',
+    );
+    expect(
+      screen.getByRole('link', { name: 'दावानल संवाददाता' }),
+    ).toBeOnTheScreen();
+  });
+
   it('an article never opened before shows the normal offline message', async () => {
     const app = await cacheFeedThenRestart('offline');
     await openNews(app.user);
@@ -360,6 +389,13 @@ describe('bookmarks are independent of the cache', () => {
     expect(await screen.findByText('Stored body 2')).toBeOnTheScreen();
     expect(requests('article')).toHaveLength(1); // only the original online fetch
     expect(count(app.database, 'article_bookmarks')).toBe(1);
+    // The saved snapshot keeps the original source too (Issue #141).
+    expect(screen.getByTestId('article-meta-source')).toHaveTextContent(
+      'दावानल संवाददाता',
+    );
+    expect(
+      screen.getByRole('link', { name: 'दावानल संवाददाता' }),
+    ).toBeOnTheScreen();
   });
 
   it('removing a bookmark does not touch the cached feed or articles', async () => {
