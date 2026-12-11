@@ -15,9 +15,10 @@ import {
   useKeyboardAwareForm,
 } from '../../../components';
 import { normalizeDirectDuration } from '../../../features/interest';
+import { recordCalculation } from '../../../features/calculationHistory';
 import { selectInterestRateConfig } from '../../../features/interestRateConfig';
 import { useTranslation } from '../../../i18n';
-import { useAppSelector } from '../../../store';
+import { useAppDispatch, useAppSelector } from '../../../store';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../../theme';
 import {
   dateMask,
@@ -26,6 +27,8 @@ import {
   plainDecimalMask,
   wholeNumberMask,
 } from '../../../utils';
+import { InterestHistory } from '../history/InterestHistory';
+import { buildInterestRecord } from '../history/interestHistory';
 import { SimpleInterestResultCard } from './SimpleInterestResultCard';
 import { formatDuration } from './simpleInterestDisplay';
 import type { InterestCalculatorConfig } from './interestCalculatorConfig';
@@ -78,6 +81,21 @@ export function InterestCalculatorForm({
     dispatch({ type: 'setRateConfig', config: rateConfig });
   }, [rateConfig]);
   const canCalculate = config.engine !== null;
+
+  // Every successful calculation is saved to this calculator's own history;
+  // an identical one only refreshes its entry. Edits clear `result`, so this
+  // runs once per Calculate.
+  const appDispatch = useAppDispatch();
+  const calculated = form.result;
+  useEffect(() => {
+    if (calculated) {
+      appDispatch(
+        recordCalculation(buildInterestRecord(config.type, form, calculated)),
+      );
+    }
+    // Only a new result is recorded, not later renders of the same one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calculated]);
 
   const keyboardForm = useKeyboardAwareForm();
   const { scrollToTop } = keyboardForm;
@@ -349,6 +367,8 @@ export function InterestCalculatorForm({
             showDates={form.durationMode === 'dateRange'}
           />
         ) : null}
+
+        <InterestHistory config={config} />
       </ScrollView>
     </View>
   );

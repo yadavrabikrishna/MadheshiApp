@@ -130,6 +130,14 @@ Never report a check as passed unless it was executed and its output reviewed. N
 - Current known verification gaps: AAB source commit and artifact hash not recorded; no fresh complete automated test run against the final release commit; compound-period feature has no recorded physical-device verification.
 - Next action: owner defines the next feature/bug scope. Create a task-specific branch from the latest `develop`; defer any next-version bump until a release target is agreed.
 
+### Checkpoint — Issue #148: separate calculation history, 2026-12-11 (branch `feature/calculation-history` from `develop` @ `f178172`, which includes #147; PR to `develop` not merged)
+
+- Added migration 4 `calculation_history` (stable text `id`, `calculator_type`, unique `(calculator_type, fingerprint)`, `payload`/`result` JSON with `snapshot_version`, `pinned`/`pinned_at`, `calculated_at`/`created_at`/`updated_at`, tombstone `deleted_at`, nullable `account_id`). Deleting blanks the stored data; no row limit is imposed.
+- `HistoryRepository` (`src/storage/historyRepository.ts`) takes the calculator type on every call; `calculationHistory` slice and selector are per type, with no combined list. Redux holds live state; SQLite holds the data.
+- One reusable `CalculationHistory` component (`src/screens/Calculator/history`) is used by `InterestHistory` (Simple, Compound) and `LandHistory` (Terai, Hill). Entries are recalculated from their stored inputs and drawn with the existing `SimpleInterestResultCard` / `LandResultCard`, so Copy, Share and Save Image are the existing actions and the live inputs are untouched. BS Age and AD Age are unchanged.
+- Verification: see the PR description. No Android/iOS device or emulator testing was done.
+- Next action: owner review of the PR; account sync is future work (columns are prepared only).
+
 ### Historical task checkpoints
 
 The checkpoints below preserve earlier task-specific implementation notes. Their branch names, PR states, next actions and test records are historical snapshots, not current repository status. Always verify against GitHub and the source tree before relying on them.

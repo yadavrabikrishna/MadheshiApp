@@ -18,6 +18,7 @@ src/
                                inset + scroll-into-view hook)
     header/                    Top-right header controls (theme, language)
   features/                  One folder per feature: Redux slice, selectors, tests
+    calculationHistory/        Per-calculator history (Simple/Compound Interest, Terai/Hill Land): types, fingerprint, slice (load/record/pin/delete/clear), per-type selector; no combined list
     bookmarks/                 bookmarksSlice (ids, pending, failed; hydrate / addBookmark / removeBookmark
                                thunks) and selectors; Redux holds the live state, SQLite the durable one
     news/                      newsApi.ts = RTK Query infinite query on the Madheshi.com WordPress REST API
@@ -165,7 +166,11 @@ src/
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2;
-                               newsCacheRepository = tables `news_feed_cache` + `news_article_cache`, migration 3)
+                               newsCacheRepository = tables `news_feed_cache` + `news_article_cache`, migration 3;
+                               historyRepository = table `calculation_history`, migration 4: one row per
+                               calculation, always scoped by `calculator_type`, with a unique
+                               (calculator_type, fingerprint) key, pin state, tombstone `deleted_at` and a
+                               nullable `account_id` kept for future sync; local only)
   store/                     Redux store factory and typed hooks
   test-utils/                Jest helpers (real SQLite via node:sqlite, fakeClipboard, fakeWordPress = fake
                                WordPress API + fixtures, launchApp = the real app on a test database); not shipped

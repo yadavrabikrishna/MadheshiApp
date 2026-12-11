@@ -7,7 +7,7 @@ import {
 } from '../../test-utils/createTestDatabase';
 import { makeWordPressArticle } from '../../test-utils/fakeWordPress';
 import { createBookmarksRepository } from '../bookmarksRepository';
-import { MIGRATIONS, runMigrations } from '../migrations';
+import { MIGRATIONS, latestVersion, runMigrations } from '../migrations';
 import {
   NEWS_ARTICLE_CACHE_LIMIT,
   NEWS_CACHE_SNAPSHOT_VERSION,
@@ -230,7 +230,7 @@ describe('isolation from bookmarks', () => {
     await runMigrations(db, MIGRATIONS.slice(0, 2));
     await createBookmarksRepository(db).add(article(1));
 
-    expect(await runMigrations(db)).toBe(3);
+    expect(await runMigrations(db)).toBe(latestVersion(MIGRATIONS));
     const upgraded = await openDevice(file);
     expect(await upgraded.bookmarks.loadIds()).toEqual([1]);
     expect(await upgraded.cache.loadFeed()).toEqual([]);
