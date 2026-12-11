@@ -3,6 +3,7 @@ import {
   type HistoryCalculatorType,
   type HistoryRecordInput,
 } from '../../../features/calculationHistory';
+import { parseDecimalInput } from '../../../features/interest/decimal';
 import type {
   LandConversionGroups,
   LandFamily,
@@ -19,6 +20,16 @@ export const LAND_HISTORY_TYPE: Record<LandFamily, HistoryCalculatorType> = {
 export type LandHistoryPayload =
   | { kind: 'single'; value: string; unit: LandUnit }
   | { kind: 'mixed'; fields: Partial<Record<LandUnit, string>> };
+
+/** "2.50" and "2.5" match; blank means zero; unreadable text is kept as typed. */
+const canonicalAmount = (text: string): string => {
+  const trimmed = text.trim();
+  if (trimmed === '') {
+    return '0';
+  }
+  const parsed = parseDecimalInput(trimmed);
+  return parsed.kind === 'ok' ? parsed.value.toFixed() : trimmed;
+};
 
 export function buildLandRecord(
   config: LandFamilyConfig,
@@ -41,8 +52,13 @@ export function buildLandRecord(
     fingerprint: buildFingerprint(
       calculatorType,
       payload.kind === 'single'
-        ? ['single', payload.unit, payload.value]
-        : ['mixed', ...config.units.map(unit => payload.fields[unit] ?? '')],
+        ? ['single', payload.unit, canonicalAmount(payload.value)]
+        : [
+            'mixed',
+            ...config.units.map(unit =>
+              canonicalAmount(payload.fields[unit] ?? ''),
+            ),
+          ],
     ),
     payload,
     result: groups,

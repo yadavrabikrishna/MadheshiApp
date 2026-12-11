@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import type { HistoryEntry } from '../../../features/calculationHistory';
 import { useTranslation } from '../../../i18n';
 import { fillTemplate, groupDecimalString } from '../../../utils';
@@ -10,10 +8,15 @@ import { CalculationHistory } from './CalculationHistory';
 import {
   INTEREST_HISTORY_TYPE,
   parseInterestPayload,
-  replayInterest,
+  reviveInterestResult,
 } from './interestHistory';
 
-/** History for one interest calculator (Simple or Compound), on its own screen only. */
+/**
+ * History for one interest calculator (Simple or Compound), on its own screen
+ * only. An entry shows exactly what was saved (its inputs and its saved
+ * result); nothing is recalculated, so later changes to the calculation logic
+ * never rewrite old entries.
+ */
 export function InterestHistory({
   config,
 }: {
@@ -21,14 +24,11 @@ export function InterestHistory({
 }) {
   const { t, formatDigits } = useTranslation();
 
-  const read = useCallback(
-    (entry: HistoryEntry) => {
-      const payload = parseInterestPayload(entry.payload);
-      const result = payload ? replayInterest(payload, config.engine) : null;
-      return payload && result ? { payload, result } : null;
-    },
-    [config.engine],
-  );
+  const read = (entry: HistoryEntry) => {
+    const payload = parseInterestPayload(entry.payload);
+    const result = reviveInterestResult(entry.result);
+    return payload && result ? { payload, result } : null;
+  };
 
   const summarize = (entry: HistoryEntry) => {
     const parsed = read(entry);

@@ -121,11 +121,11 @@ let isNepali = false;
 const repoList = (raw: ReturnType<typeof createRawTestDatabase>, kind: Kind) =>
   createHistoryRepository(createTestDatabase(raw)).list(TYPE[kind] as never);
 
-describe('history on every supported calculator', () => {
-  beforeEach(() => {
-    isNepali = false;
-  });
+beforeEach(() => {
+  isNepali = false;
+});
 
+describe('history on every supported calculator', () => {
   it.each(['simple', 'compound'] as const)(
     'records an interest calculation on %s only',
     async kind => {
@@ -296,6 +296,41 @@ describe('history on every supported calculator', () => {
     expect(await screen.findByText(np['history.title'])).toBeOnTheScreen();
     await openHistory(user, 'simple');
     expect(screen.getByText(np['history.empty'])).toBeOnTheScreen();
+  });
+});
+
+describe('saved results are shown as saved', () => {
+  it('does not recalculate an expanded interest entry', async () => {
+    const raw = await makeDevice();
+    const first = await open('simple', raw);
+    await calcInterest(first.user);
+    await waitFor(async () =>
+      expect((await repoList(raw, 'simple')).length).toBe(1),
+    );
+    await first.view.unmount();
+
+    // Alter the saved result so it differs from what the engine would give.
+    const [entry] = await repoList(raw, 'simple');
+    const saved = {
+      ...(entry.result as Record<string, unknown>),
+      interest: '123456789',
+      total: '223456789',
+    };
+    raw
+      .prepare('UPDATE calculation_history SET result = ? WHERE id = ?')
+      .run(JSON.stringify(saved), entry.id);
+
+    const { user } = await open('simple', raw);
+    await openHistory(user, 'simple');
+    await waitFor(() => expect(entries('simple').length).toBe(1));
+    await user.press(
+      within(entries('simple')[0]).getByTestId(
+        'history-simpleInterest-entry-toggle',
+      ),
+    );
+    expect(
+      await within(entries('simple')[0]).findByText(/22,34,56,789/),
+    ).toBeOnTheScreen();
   });
 });
 

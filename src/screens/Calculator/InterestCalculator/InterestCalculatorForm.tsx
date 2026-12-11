@@ -89,7 +89,9 @@ export function InterestCalculatorForm({
   const calculated = form.result;
   useEffect(() => {
     if (calculated) {
-      appDispatch(recordCalculation(buildInterestRecord(config.type, form)));
+      appDispatch(
+        recordCalculation(buildInterestRecord(config.type, form, calculated)),
+      );
     }
     // Only a new result is recorded, not later renders of the same one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
