@@ -8,7 +8,7 @@ The application is being developed using React Native CLI and TypeScript. V1 use
 
 **V1.0.1 (Android)** is merged into `main` and tagged `v1.0.1`. It has been submitted to Google Play closed testing; public production availability and production access are still pending confirmation in Play Console. The previous release is **V1.0.0**, tagged `v1.0.0`.
 
-The `develop` branch is the integration branch for ongoing work. The `main` branch holds reviewed release snapshots; each release is identified by an annotated Git tag. See `CHANGELOG.md`, `PROJECT_STATUS.md` and `docs/RELEASE_PREPARATION.md`.
+The next development baseline is V1.0.2 (version `1.0.2`, Android `versionCode 3`, iOS build number `3`). Its feature scope is not yet defined and it is not a release. The `develop` branch is the integration branch for ongoing work. The `main` branch holds reviewed release snapshots; each release is identified by an annotated Git tag. See `CHANGELOG.md`, `PROJECT_STATUS.md` and `docs/RELEASE_PREPARATION.md`.
 
 ## Technology Stack
 
