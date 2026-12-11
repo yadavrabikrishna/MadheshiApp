@@ -32,6 +32,10 @@ import {
 } from './landDisplay';
 import { unitLabelKey, type LandFamilyConfig } from './landFamilyConfig';
 import { LandResultCard } from './LandResultCard';
+import { LandHistory } from '../history/LandHistory';
+import { buildLandRecord } from '../history/landHistory';
+import { recordCalculation } from '../../../features/calculationHistory';
+import { useAppDispatch } from '../../../store';
 
 const ERROR_KEY: Record<LandErrorCode, TranslationKey> = {
   empty: 'land.error.empty',
@@ -79,6 +83,7 @@ export function LandCalculator({
   const styles = useThemedStyles(createStyles);
   const keyboardForm = useKeyboardAwareForm();
   const { units } = config;
+  const dispatch = useAppDispatch();
   const inputRef = useRef<TextInputInstance>(null);
   // One ref per Mixed Units field, in field order (any number of units).
   const mixedRefs = useRef<(TextInputInstance | null)[]>([]);
@@ -126,10 +131,11 @@ export function LandCalculator({
         ) as LandMixedInput<typeof config.family>,
       );
       if (outcome.ok) {
-        setCalculated({
-          groups: outcome.value,
-          input: { kind: 'mixed', fields: { ...mixed } },
-        });
+        const input = { kind: 'mixed' as const, fields: { ...mixed } };
+        setCalculated({ groups: outcome.value, input });
+        dispatch(
+          recordCalculation(buildLandRecord(config, input, outcome.value)),
+        );
       } else {
         setMixedErrors(outcome.fieldErrors);
         setMixedEmpty(outcome.formError === 'empty');
@@ -138,10 +144,11 @@ export function LandCalculator({
     }
     const outcome = service.convert({ value, unit });
     if (outcome.ok) {
-      setCalculated({
-        groups: outcome.value,
-        input: { kind: 'single', value, unit },
-      });
+      const input = { kind: 'single' as const, value, unit };
+      setCalculated({ groups: outcome.value, input });
+      dispatch(
+        recordCalculation(buildLandRecord(config, input, outcome.value)),
+      );
     } else {
       setErrors(outcome.errors);
     }
@@ -308,6 +315,8 @@ export function LandCalculator({
             </Text>
           </View>
         ) : null}
+
+        <LandHistory config={config} service={service} />
       </ScrollView>
     </View>
   );

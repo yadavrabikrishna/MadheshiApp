@@ -6,6 +6,8 @@ All notable changes to the Madheshi app. Each release has detailed notes and a t
 
 Version identity prepared: version name `1.0.2`, Android `versionCode 3`, and iOS build number `3`. Feature scope and release contents have not yet been defined. This entry will be updated as approved work is merged.
 
+- **Calculation history (Issue #148):** Simple Interest, Compound Interest, Terai Land and Hill Land each keep their own history on their own screen. Successful calculations are saved automatically in SQLite; a repeat of the same inputs refreshes its entry. Entries can be expanded (with Copy, Share and Save Image), pinned, deleted, or cleared with Clear All (pinned entries are kept). Age calculators are unchanged. Local only; account sync is not implemented.
+
 - Release notes: [docs/releases/V1.0.2-RELEASE-NOTES.md](docs/releases/V1.0.2-RELEASE-NOTES.md)
 - Test report: [docs/releases/V1.0.2-TEST-REPORT.md](docs/releases/V1.0.2-TEST-REPORT.md)
 

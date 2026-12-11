@@ -70,6 +70,7 @@ describe('interest rate configuration storage (real SQLite)', () => {
       'create_preferences',
       'create_article_bookmarks',
       'create_news_cache',
+      'create_calculation_history',
     ]);
   });
 
