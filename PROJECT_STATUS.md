@@ -15,6 +15,13 @@
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`.
 - App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; see `docs/RELEASE_PREPARATION.md` for identity files and release checks.
 
+## V1.0.2 preparation
+
+- Version identity baseline: app version `1.0.2`, Android `versionCode 3`, iOS build number `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
+- Feature scope is not yet defined. No V1.0.2 feature implementation, build, AAB, tag, Play upload or release is claimed.
+- Next step: define the V1.0.2 feature/bug-fix scope and create task branches from the latest `develop`.
+- V1.0.1 remains the latest submitted Play version; its closed-testing and production-access status is tracked separately above.
+
 ## Current application implementation
 
 The as-built description lives in the "Current implementation record" at the top of `docs/notion/V1_RELEASE_SCOPE.md` (generated; its authority is `develop`) and in `docs/PROJECT_STRUCTURE.md`. Summary of what is merged into `develop`:
@@ -91,7 +98,7 @@ V1.0.0 was the first Android release, tagged `v1.0.0`. Historical build/signing 
 
 ### Next release
 
-No subsequent version number or feature scope has been approved in this status record. Start new development tasks from the latest `develop` using a task-specific branch. Do not bump `package.json`, Android `versionCode`, iOS build number, or `ReleaseIdentity.test.ts` until the next release scope and version are agreed. For every Play upload, Android `versionCode` must increase.
+The next version is V1.0.2 (see "V1.0.2 preparation" above): its identity baseline is prepared, but its feature scope is not yet defined or approved in this status record. Start new development tasks from the latest `develop` using a task-specific branch. For a release after V1.0.2, agree the target version first, then update `package.json`, `package-lock.json`, Android `versionCode`, iOS build number and `ReleaseIdentity.test.ts` together. For every Play upload, Android `versionCode` must increase.
 
 ## Required agent handoff protocol
 

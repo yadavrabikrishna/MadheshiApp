@@ -141,24 +141,22 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** No interrupted implementation task is currently recorded. V1.0.1 release preparation was merged into `main` through PR #144 and tagged `v1.0.1` at commit `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`. PRs #138 (Compound Interest compounding period), #142 (Contact Us) and #143 (News attribution) are included in that release.
+**Handoff status:** No interrupted implementation task is recorded. V1.0.2 version-identity preparation (`1.0.2`, Android `versionCode 3`, iOS build number `3`) is the current baseline; no application feature implementation is active.
 
 **Last updated:** 2026-12-10
 
 **Current project context**
 
-- `main` contains the V1.0.1 release snapshot and tag `v1.0.1`; `develop` remains the integration branch for future work.
-- V1.0.1 has been submitted to Google Play closed testing. The owner reports more than 15 tester email addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
-- The exact source commit used to generate the submitted AAB is not recorded. Do not infer it from the Git tag. Artifact SHA-256 and independent package/signing verification are also not recorded.
-- The test report documents PR-level automated checks and owner-reported physical-device verification. It does not claim a fresh complete test run on the final release commit.
-- Release notes, test report, changelog, README, project status and release-preparation documentation are being aligned with the tagged state in the current documentation-maintenance PR.
-- Generated snapshots in `docs/notion/` are synchronized from Notion; never edit them manually.
+- V1.0.1 remains the latest release tag and the latest version submitted to Google Play closed testing. The owner reports more than 15 tester addresses submitted and all testers installed; the 14-day period and production-access process remain in progress. Public production availability is not confirmed.
+- V1.0.2 version identity is prepared as app version `1.0.2`, Android `versionCode 3`, and iOS build number `3`. The values are synchronized across `package.json`, `package-lock.json`, Android Gradle, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
+- V1.0.2 feature scope has not yet been defined. The release notes and test report are initial templates; no feature, build, AAB, tag, Play upload or release is claimed.
+- Do not edit generated snapshots under `docs/notion/`; they are synchronized from Notion.
 
 **Next action**
 
-- Owner: define the next feature or bug-fix scope and its acceptance criteria. Start the task from the latest `develop` using a task-specific branch, following `CONTRIBUTING.md`.
-- Do not bump the app version, Android `versionCode`, iOS build number or `ReleaseIdentity.test.ts` merely to begin development. Agree the next release target first, then update all version identity files together.
-- Owner: continue monitoring Google Play closed-testing eligibility and production-access status. Update the V1.0.1 test report only when new evidence or a confirmed Play outcome is available.
+- Owner: define the V1.0.2 feature or bug-fix scope and acceptance criteria. Create each task-specific branch from the latest `develop`, following `CONTRIBUTING.md`.
+- Keep V1.0.1 Play testing and production-access status separate from V1.0.2 development. Update the V1.0.1 report only when new evidence or a confirmed Play outcome is available.
+- The exact source commit of the submitted V1.0.1 AAB is not recorded (see `docs/RELEASE_PREPARATION.md`); do not infer it from the Git tag.
 
 ## Handoff quality checklist
 

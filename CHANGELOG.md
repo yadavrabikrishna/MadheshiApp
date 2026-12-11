@@ -2,6 +2,13 @@
 
 All notable changes to the Madheshi app. Each release has detailed notes and a test report in `docs/releases/`.
 
+## v1.0.2 — In development
+
+Version identity prepared: version name `1.0.2`, Android `versionCode 3`, and iOS build number `3`. Feature scope and release contents have not yet been defined. This entry will be updated as approved work is merged.
+
+- Release notes: [docs/releases/V1.0.2-RELEASE-NOTES.md](docs/releases/V1.0.2-RELEASE-NOTES.md)
+- Test report: [docs/releases/V1.0.2-TEST-REPORT.md](docs/releases/V1.0.2-TEST-REPORT.md)
+
 ## v1.0.1 — Closed testing (Android)
 
 Version preparation: version name `1.0.1`, Android `versionCode 2`, and iOS build number 2.
