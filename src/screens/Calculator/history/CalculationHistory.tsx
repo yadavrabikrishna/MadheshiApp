@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button, ExpandableSection, Icon } from '../../../components';
 import {
@@ -25,7 +25,14 @@ interface CalculationHistoryProps {
    * own result component (so Copy, Share and Save Image are the existing
    * ones). It must not touch the calculator's current inputs.
    */
-  renderResult: (entry: HistoryEntry) => ReactNode;
+  renderResult?: (entry: HistoryEntry) => ReactNode;
+  /**
+   * When given, tapping an entry calls this (for example to restore it into the
+   * calculator) instead of expanding it, and `renderResult` is not used.
+   */
+  onSelect?: (entry: HistoryEntry) => void;
+  /** Keep the open list compact: a fixed maximum height that scrolls. */
+  scrollable?: boolean;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -45,6 +52,8 @@ export function CalculationHistory({
   calculatorType,
   summarize,
   renderResult,
+  onSelect,
+  scrollable = false,
 }: CalculationHistoryProps) {
   const { t, formatDigits } = useTranslation();
   const theme = useAppTheme();
@@ -73,9 +82,17 @@ export function CalculationHistory({
         <View style={styles.entryHeader}>
           <Pressable
             style={styles.entryMain}
-            onPress={() => setOpenId(expanded ? null : entry.id)}
+            onPress={() => {
+              if (onSelect) {
+                if (summary !== null) {
+                  onSelect(entry);
+                }
+                return;
+              }
+              setOpenId(expanded ? null : entry.id);
+            }}
             accessibilityRole="button"
-            accessibilityState={{ expanded }}
+            accessibilityState={onSelect ? undefined : { expanded }}
             accessibilityLabel={summary ?? t('history.unreadable')}
             testID={`${testId}-entry-toggle`}
           >
@@ -130,7 +147,9 @@ export function CalculationHistory({
             />
           </Pressable>
         </View>
-        {expanded && summary !== null ? renderResult(entry) : null}
+        {expanded && summary !== null && renderResult
+          ? renderResult(entry)
+          : null}
       </View>
     );
   };
@@ -152,7 +171,7 @@ export function CalculationHistory({
       {items.length === 0 ? (
         <Text style={styles.empty}>{t('history.empty')}</Text>
       ) : (
-        <View style={styles.list}>
+        <ListContainer scrollable={scrollable} style={styles.list}>
           {pinned.length > 0 ? (
             <>
               <Text style={styles.heading}>{t('history.pinnedHeading')}</Text>
@@ -193,9 +212,36 @@ export function CalculationHistory({
               />
             )
           ) : null}
-        </View>
+        </ListContainer>
       )}
     </ExpandableSection>
+  );
+}
+
+const scrollBoxStyle = { maxHeight: 260 };
+
+/** The list, optionally in a compact, scrollable box (nested scrolling enabled). */
+function ListContainer({
+  scrollable,
+  style,
+  children,
+}: {
+  scrollable: boolean;
+  style: object;
+  children: ReactNode;
+}) {
+  return scrollable ? (
+    <ScrollView
+      style={scrollBoxStyle}
+      contentContainerStyle={style}
+      nestedScrollEnabled
+      keyboardShouldPersistTaps="always"
+      testID="history-scroll"
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={style}>{children}</View>
   );
 }
 

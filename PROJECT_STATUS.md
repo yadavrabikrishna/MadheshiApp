@@ -130,6 +130,13 @@ Never report a check as passed unless it was executed and its output reviewed. N
 - Current known verification gaps: AAB source commit and artifact hash not recorded; no fresh complete automated test run against the final release commit; compound-period feature has no recorded physical-device verification.
 - Next action: owner defines the next feature/bug scope. Create a task-specific branch from the latest `develop`; defer any next-version bump until a release target is agreed.
 
+### Checkpoint — Issue #150: Basic Calculator history, 2026-12-11 (branch `feature/basic-calculator-history` from `develop` @ `47b6a38`, which includes #148/#149; PR to `develop` not merged)
+
+- Reuses the #148 infrastructure: a fifth type `basicCalculator` in `HISTORY_CALCULATOR_TYPES` (no migration; `calculator_type` is plain text), the same repository, slice, selector and `CalculationHistory` component.
+- `CalculationHistory` gained two optional props: `onSelect` (tap restores instead of expanding) and `scrollable` (compact, scrolling list). Other calculators are unaffected.
+- `BasicCalculatorView` saves a calculation only when `=` has just finished it; restore sets the saved tokens and result and is not saved again. Fingerprint = the expression.
+- Verification: see the PR description. No Android/iOS device or emulator testing was done.
+
 ### Checkpoint — Issue #148: separate calculation history, 2026-12-11 (branch `feature/calculation-history` from `develop` @ `f178172`, which includes #147; PR to `develop` not merged)
 
 - Added migration 4 `calculation_history` (stable text `id`, `calculator_type`, unique `(calculator_type, fingerprint)`, `payload`/`result` JSON with `snapshot_version`, `pinned`/`pinned_at`, `calculated_at`/`created_at`/`updated_at`, tombstone `deleted_at`, nullable `account_id`). Deleting blanks the stored data; no row limit is imposed.

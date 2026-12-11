@@ -2,13 +2,15 @@
  * The calculators that keep a history. Each has its own, completely separate
  * history: every query and mutation is scoped by one of these identifiers. The
  * values are stored in SQLite, so they are stable and must never be renamed.
- * The Age calculators deliberately have no entry.
+ * The Age calculators deliberately have no entry. `basicCalculator` is the
+ * Basic Calculator's own history: its entries are expressions, not saved forms.
  */
 export const HISTORY_CALCULATOR_TYPES = [
   'simpleInterest',
   'compoundInterest',
   'teraiLand',
   'hillLand',
+  'basicCalculator',
 ] as const;
 
 export type HistoryCalculatorType = (typeof HISTORY_CALCULATOR_TYPES)[number];
