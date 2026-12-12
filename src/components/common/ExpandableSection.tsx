@@ -12,6 +12,11 @@ export interface ExpandableSectionProps {
   hint?: string;
   /** `category` is a top-level group; `item` is a row nested inside one. */
   variant?: 'category' | 'item';
+  /**
+   * An optional control drawn in the header, to the left of the chevron. It is
+   * a sibling of the header button (never inside it), so both stay pressable.
+   */
+  headerAccessory?: ReactNode;
   testID?: string;
   children: ReactNode;
 }
@@ -26,6 +31,7 @@ export function ExpandableSection({
   onToggle,
   hint,
   variant = 'item',
+  headerAccessory,
   testID,
   children,
 }: ExpandableSectionProps) {
@@ -60,6 +66,9 @@ export function ExpandableSection({
           color={theme.colors.textSecondary}
         />
       </Pressable>
+      {headerAccessory ? (
+        <View style={styles.accessory}>{headerAccessory}</View>
+      ) : null}
       {expanded ? <View style={styles.content}>{children}</View> : null}
     </View>
   );
@@ -89,6 +98,13 @@ const createStyles = (theme: AppTheme) => ({
   categoryHeader: { minHeight: 56 },
   itemHeader: {},
   pressed: { opacity: 0.7 },
+  accessory: {
+    position: 'absolute' as const,
+    top: 0,
+    right: 46,
+    height: 48,
+    justifyContent: 'center' as const,
+  },
   categoryTitle: {
     flex: 1,
     fontSize: 17,

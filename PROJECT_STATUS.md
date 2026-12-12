@@ -134,7 +134,7 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 - Reuses the #148 infrastructure: a fifth type `basicCalculator` in `HISTORY_CALCULATOR_TYPES` (no migration; `calculator_type` is plain text), the same repository, slice, selector and `CalculationHistory` component.
 - `CalculationHistory` gained two optional props: `onSelect` (tap restores instead of expanding) and `scrollable` (compact, scrolling list). Other calculators are unaffected.
-- `BasicCalculatorView` saves a calculation only when `=` has just finished it; restore sets the saved tokens and result and is not saved again. Fingerprint = the expression.
+- `BasicCalculatorView` saves a calculation only when `=` has just finished it; restore sets the saved tokens and result and is not saved again. Fingerprint = the expression. Device-testing follow-up: `CalculationHistory` has a `compact` mode (used only by the Basic Calculator) with oldest-first order, no pins, no times and a header Clear All; the Basic screen no longer scrolls (only the history list does). The four other histories are unchanged.
 - Verification: see the PR description. No Android/iOS device or emulator testing was done.
 
 ### Checkpoint — Issue #148: separate calculation history, 2026-12-11 (branch `feature/calculation-history` from `develop` @ `f178172`, which includes #147; PR to `develop` not merged)

@@ -36,6 +36,7 @@ export function BasicCalculatorHistory({
       calculatorType="basicCalculator"
       summarize={summarize}
       scrollable
+      compact
       onSelect={entry => {
         const payload = parseBasicPayload(entry.payload);
         if (payload) {

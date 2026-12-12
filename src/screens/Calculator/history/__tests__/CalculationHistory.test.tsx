@@ -299,6 +299,27 @@ describe('history on every supported calculator', () => {
   });
 });
 
+describe('the four existing histories keep their behavior', () => {
+  it('lists newest first, with times, pins and a Clear All row', async () => {
+    const raw = await makeDevice();
+    const { user } = await open('terai', raw);
+    await calcLand(user, 'terai', '1');
+    await calcLand(user, 'terai', '2');
+    await openHistory(user, 'terai');
+    await waitFor(() => expect(entries('terai').length).toBe(2));
+    // Newest first: the last calculation (2) is the top row, then 1.
+    const labels = screen
+      .getAllByTestId('history-teraiLand-entry-toggle')
+      .map(row => String(row.props.accessibilityLabel));
+    expect(labels[0]).toMatch(/Input: 2 /);
+    expect(labels[1]).toMatch(/Input: 1 /);
+    expect(screen.getAllByText(/\d{4}-\d{2}-\d{2}/).length).toBe(2);
+    expect(screen.getAllByTestId('history-teraiLand-pin').length).toBe(2);
+    expect(screen.getByText(en['history.clearAll'])).toBeOnTheScreen();
+    expect(screen.queryByTestId('history-teraiLand-clear')).toBeNull();
+  });
+});
+
 describe('saved results are shown as saved', () => {
   it('does not recalculate an expanded interest entry', async () => {
     const raw = await makeDevice();

@@ -76,7 +76,7 @@ const openHistory = (user: User, title = en['history.title']) =>
   user.press(screen.getByRole('button', { name: title }));
 
 describe('Basic Calculator history', () => {
-  it('saves a finished calculation, newest first, and survives a restart', async () => {
+  it('saves a finished calculation, lists oldest first, and survives a restart', async () => {
     const raw = await makeDevice();
     const first = await open(raw);
     await type(first.user, ['1', '2', '+', '3', 'equals']);
@@ -90,8 +90,9 @@ describe('Basic Calculator history', () => {
     const second = await open(raw);
     await openHistory(second.user);
     await waitFor(() => expect(rows().length).toBe(2));
-    expect(within(rows()[0]).getByText(/9 × 2 = 18/)).toBeOnTheScreen();
-    expect(within(rows()[1]).getByText(/12 \+ 3 = 15/)).toBeOnTheScreen();
+    // Oldest at the top, newest at the bottom.
+    expect(within(rows()[0]).getByText(/12 \+ 3 = 15/)).toBeOnTheScreen();
+    expect(within(rows()[1]).getByText(/9 × 2 = 18/)).toBeOnTheScreen();
   });
 
   it('does not save incomplete, erroring or live (un-finished) calculations', async () => {
@@ -170,17 +171,13 @@ describe('Basic Calculator history', () => {
     );
     await waitFor(() => expect(rows().length).toBe(1));
 
-    await user.press(
-      screen.getByRole('button', { name: en['history.clearAll'] }),
-    );
+    await user.press(screen.getByTestId('history-basicCalculator-clear'));
     expect(screen.getByText(en['history.clearConfirm'])).toBeOnTheScreen();
     await user.press(
       screen.getByRole('button', { name: en['history.clearConfirmNo'] }),
     );
     expect(rows().length).toBe(1);
-    await user.press(
-      screen.getByRole('button', { name: en['history.clearAll'] }),
-    );
+    await user.press(screen.getByTestId('history-basicCalculator-clear'));
     await user.press(
       screen.getByRole('button', { name: en['history.clearConfirmYes'] }),
     );
@@ -188,7 +185,7 @@ describe('Basic Calculator history', () => {
     expect(await repoOf(raw).list('basicCalculator')).toEqual([]);
   });
 
-  it('Clear All keeps pinned entries', async () => {
+  it('has no pin controls, no times, and Clear All only in the header', async () => {
     const raw = await makeDevice();
     const { user } = await open(raw);
     await type(user, [
@@ -204,19 +201,45 @@ describe('Basic Calculator history', () => {
     ]);
     await openHistory(user);
     await waitFor(() => expect(rows().length).toBe(2));
-    await user.press(
-      within(rows()[1]).getByTestId('history-basicCalculator-pin'),
-    );
+    expect(screen.queryByTestId('history-basicCalculator-pin')).toBeNull();
+    expect(screen.queryByLabelText(en['history.pinLabel'])).toBeNull();
+    expect(screen.queryByText(/\d{4}-\d{2}-\d{2}/)).toBeNull();
+    expect(screen.queryByText(/\d{2}:\d{2}/)).toBeNull();
+    // One Clear All, a small button in the header; no separate row.
+    expect(screen.getAllByLabelText(en['history.clearAll']).length).toBe(1);
+    expect(screen.queryByText(en['history.clearAll'])).toBeNull();
+    // Stored timestamps are kept in the data model.
+    expect(
+      (await repoOf(raw).list('basicCalculator'))[0].calculatedAt,
+    ).toBeGreaterThan(0);
+  });
+
+  it('only the history list scrolls, not the calculator screen', async () => {
+    const raw = await makeDevice();
+    const { user } = await open(raw);
+    await type(user, ['1', '+', '1', 'equals']);
+    await openHistory(user);
+    await waitFor(() => expect(rows().length).toBe(1));
+    const scrollViews = JSON.stringify(screen.toJSON()).match(/RCTScrollView/g);
+    expect(scrollViews?.length).toBe(1);
+    expect(screen.getByTestId('history-scroll')).toBeOnTheScreen();
+  });
+
+  it('the header Clear All opens the confirmation and works from a collapsed section', async () => {
+    const raw = await makeDevice();
+    const { user } = await open(raw);
+    await type(user, ['6', '÷', '3', 'equals']);
     await waitFor(async () =>
-      expect((await repoOf(raw).list('basicCalculator'))[0].pinned).toBe(true),
+      expect((await repoOf(raw).list('basicCalculator')).length).toBe(1),
     );
-    await user.press(
-      screen.getByRole('button', { name: en['history.clearAll'] }),
-    );
+    await user.press(screen.getByTestId('history-basicCalculator-clear'));
+    expect(screen.getByText(en['history.clearConfirm'])).toBeOnTheScreen();
     await user.press(
       screen.getByRole('button', { name: en['history.clearConfirmYes'] }),
     );
-    await waitFor(() => expect(rows().length).toBe(1));
+    await waitFor(async () =>
+      expect(await repoOf(raw).list('basicCalculator')).toEqual([]),
+    );
   });
 
   it('is collapsed by default and shows its list above the display', async () => {
@@ -253,9 +276,7 @@ describe('Basic Calculator history', () => {
       expect((await repo.list('basicCalculator')).length).toBe(1),
     );
     await openHistory(user);
-    await user.press(
-      screen.getByRole('button', { name: en['history.clearAll'] }),
-    );
+    await user.press(screen.getByTestId('history-basicCalculator-clear'));
     await user.press(
       screen.getByRole('button', { name: en['history.clearConfirmYes'] }),
     );

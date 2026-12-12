@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { recordCalculation } from '../../../features/calculationHistory';
 import {
@@ -78,10 +78,7 @@ export function BasicCalculatorView() {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="always"
-    >
+    <View style={styles.content}>
       <BasicCalculatorHistory onRestore={setState} />
       <View
         style={styles.display}
@@ -121,15 +118,16 @@ export function BasicCalculatorView() {
         )}
       </View>
       <CalculatorKeypad onPress={press} />
-    </ScrollView>
+    </View>
   );
 }
 
 const createStyles = (theme: AppTheme) => ({
-  content: { flexGrow: 1, padding: 16, gap: 16 },
+  // The screen itself never scrolls: only the open history list does.
+  content: { flex: 1, padding: 16, gap: 16 },
   display: {
-    flexGrow: 1,
-    minHeight: 120,
+    flex: 1,
+    minHeight: 72,
     justifyContent: 'flex-end' as const,
     alignItems: 'flex-end' as const,
     gap: 6,
