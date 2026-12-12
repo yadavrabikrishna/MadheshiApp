@@ -1,5 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { Button, ExpandableSection, Icon } from '../../../components';
 import {
@@ -25,7 +37,21 @@ interface CalculationHistoryProps {
    * own result component (so Copy, Share and Save Image are the existing
    * ones). It must not touch the calculator's current inputs.
    */
-  renderResult: (entry: HistoryEntry) => ReactNode;
+  renderResult?: (entry: HistoryEntry) => ReactNode;
+  /**
+   * When given, tapping an entry calls this (for example to restore it into the
+   * calculator) instead of expanding it, and `renderResult` is not used.
+   */
+  onSelect?: (entry: HistoryEntry) => void;
+  /** Keep the open list compact: a fixed maximum height that scrolls. */
+  scrollable?: boolean;
+  /**
+   * The compact layout (used by the Basic Calculator): oldest entry first with
+   * the list scrolled to the newest, no pinning and no time on entries, and a
+   * small Clear All button in the header instead of a row under the list.
+   * Off, the section is the one the four other calculators use.
+   */
+  compact?: boolean;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -45,6 +71,9 @@ export function CalculationHistory({
   calculatorType,
   summarize,
   renderResult,
+  onSelect,
+  scrollable = false,
+  compact = false,
 }: CalculationHistoryProps) {
   const { t, formatDigits } = useTranslation();
   const theme = useAppTheme();
@@ -56,13 +85,18 @@ export function CalculationHistory({
   const [open, setOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     dispatch(loadHistory(calculatorType));
   }, [dispatch, calculatorType]);
 
-  const pinned = items.filter(item => item.pinned);
-  const recent = items.filter(item => !item.pinned);
+  // Compact history has no pins; the repository gives newest first, so it is
+  // reversed to read oldest to newest.
+  const pinned = compact ? [] : items.filter(item => item.pinned);
+  const recent = compact
+    ? [...items].reverse()
+    : items.filter(item => !item.pinned);
   const testId = `history-${calculatorType}`;
 
   const row = (entry: HistoryEntry) => {
@@ -73,43 +107,55 @@ export function CalculationHistory({
         <View style={styles.entryHeader}>
           <Pressable
             style={styles.entryMain}
-            onPress={() => setOpenId(expanded ? null : entry.id)}
+            onPress={() => {
+              if (onSelect) {
+                if (summary !== null) {
+                  onSelect(entry);
+                }
+                return;
+              }
+              setOpenId(expanded ? null : entry.id);
+            }}
             accessibilityRole="button"
-            accessibilityState={{ expanded }}
+            accessibilityState={onSelect ? undefined : { expanded }}
             accessibilityLabel={summary ?? t('history.unreadable')}
             testID={`${testId}-entry-toggle`}
           >
             <Text style={styles.summary}>
               {summary ?? t('history.unreadable')}
             </Text>
-            <Text style={styles.time}>
-              {formatDigits(formatTime(entry.calculatedAt))}
-            </Text>
+            {compact ? null : (
+              <Text style={styles.time}>
+                {formatDigits(formatTime(entry.calculatedAt))}
+              </Text>
+            )}
           </Pressable>
-          <Pressable
-            onPress={() =>
-              dispatch(
-                setHistoryPinned({
-                  calculatorType,
-                  id: entry.id,
-                  pinned: !entry.pinned,
-                }),
-              )
-            }
-            accessibilityRole="button"
-            accessibilityLabel={
-              entry.pinned ? t('history.unpinLabel') : t('history.pinLabel')
-            }
-            hitSlop={8}
-            style={styles.iconButton}
-            testID={`${testId}-pin`}
-          >
-            <Icon
-              name={entry.pinned ? 'pin' : 'pin-outline'}
-              size={20}
-              color={theme.colors.textSecondary}
-            />
-          </Pressable>
+          {compact ? null : (
+            <Pressable
+              onPress={() =>
+                dispatch(
+                  setHistoryPinned({
+                    calculatorType,
+                    id: entry.id,
+                    pinned: !entry.pinned,
+                  }),
+                )
+              }
+              accessibilityRole="button"
+              accessibilityLabel={
+                entry.pinned ? t('history.unpinLabel') : t('history.pinLabel')
+              }
+              hitSlop={8}
+              style={styles.iconButton}
+              testID={`${testId}-pin`}
+            >
+              <Icon
+                name={entry.pinned ? 'pin' : 'pin-outline'}
+                size={20}
+                color={theme.colors.textSecondary}
+              />
+            </Pressable>
+          )}
           <Pressable
             onPress={() => {
               if (expanded) {
@@ -130,18 +176,67 @@ export function CalculationHistory({
             />
           </Pressable>
         </View>
-        {expanded && summary !== null ? renderResult(entry) : null}
+        {expanded && summary !== null && renderResult
+          ? renderResult(entry)
+          : null}
       </View>
     );
   };
+
+  const confirmRow = (
+    <View style={styles.confirm}>
+      <Text style={styles.summary}>{t('history.clearConfirm')}</Text>
+      <View style={styles.confirmRow}>
+        <Button
+          label={t('history.clearConfirmNo')}
+          onPress={() => setConfirming(false)}
+        />
+        <Button
+          variant="primary"
+          label={t('history.clearConfirmYes')}
+          onPress={() => {
+            setConfirming(false);
+            dispatch(clearHistory(calculatorType));
+          }}
+        />
+      </View>
+    </View>
+  );
+  const clearControl = confirming ? (
+    confirmRow
+  ) : (
+    <Button label={t('history.clearAll')} onPress={() => setConfirming(true)} />
+  );
 
   return (
     <ExpandableSection
       title={t('history.title')}
       expanded={open}
       onToggle={() => setOpen(value => !value)}
+      headerAccessory={
+        compact && items.length > 0 ? (
+          <Pressable
+            onPress={() => {
+              setOpen(true);
+              setConfirming(true);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t('history.clearAll')}
+            hitSlop={8}
+            style={styles.iconButton}
+            testID={`${testId}-clear`}
+          >
+            <Icon
+              name="trash-bin-outline"
+              size={20}
+              color={theme.colors.textSecondary}
+            />
+          </Pressable>
+        ) : undefined
+      }
       testID={testId}
     >
+      {compact && confirming ? confirmRow : null}
       {error ? (
         <Text style={styles.error}>
           {status === 'error'
@@ -152,7 +247,12 @@ export function CalculationHistory({
       {items.length === 0 ? (
         <Text style={styles.empty}>{t('history.empty')}</Text>
       ) : (
-        <View style={styles.list}>
+        <ListContainer
+          scrollable={scrollable}
+          style={styles.list}
+          scrollRef={scrollRef}
+          stickToEnd={compact}
+        >
           {pinned.length > 0 ? (
             <>
               <Text style={styles.heading}>{t('history.pinnedHeading')}</Text>
@@ -167,35 +267,47 @@ export function CalculationHistory({
               {recent.map(row)}
             </>
           ) : null}
-          {recent.length > 0 ? (
-            confirming ? (
-              <View style={styles.confirm}>
-                <Text style={styles.summary}>{t('history.clearConfirm')}</Text>
-                <View style={styles.confirmRow}>
-                  <Button
-                    label={t('history.clearConfirmNo')}
-                    onPress={() => setConfirming(false)}
-                  />
-                  <Button
-                    variant="primary"
-                    label={t('history.clearConfirmYes')}
-                    onPress={() => {
-                      setConfirming(false);
-                      dispatch(clearHistory(calculatorType));
-                    }}
-                  />
-                </View>
-              </View>
-            ) : (
-              <Button
-                label={t('history.clearAll')}
-                onPress={() => setConfirming(true)}
-              />
-            )
-          ) : null}
-        </View>
+          {!compact && recent.length > 0 ? clearControl : null}
+        </ListContainer>
       )}
     </ExpandableSection>
+  );
+}
+
+const scrollBoxStyle = { maxHeight: 170 };
+
+/** The list, optionally in a compact, scrollable box (nested scrolling enabled). */
+function ListContainer({
+  scrollable,
+  style,
+  scrollRef,
+  stickToEnd,
+  children,
+}: {
+  scrollable: boolean;
+  style: object;
+  scrollRef: RefObject<ScrollViewInstance | null>;
+  stickToEnd: boolean;
+  children: ReactNode;
+}) {
+  return scrollable ? (
+    <ScrollView
+      ref={scrollRef}
+      onContentSizeChange={() => {
+        if (stickToEnd) {
+          scrollRef.current?.scrollToEnd({ animated: false });
+        }
+      }}
+      style={scrollBoxStyle}
+      contentContainerStyle={style}
+      nestedScrollEnabled
+      keyboardShouldPersistTaps="always"
+      testID="history-scroll"
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={style}>{children}</View>
   );
 }
 

@@ -1,15 +1,21 @@
-import { useMemo, useReducer } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Text, View } from 'react-native';
 
+import { recordCalculation } from '../../../features/calculationHistory';
 import {
   INITIAL_CALCULATOR_STATE,
   evaluateExpression,
   expressionText,
   formatCalculatorResult,
   pressKey,
+  type CalculatorInputState,
+  type CalculatorKey,
 } from '../../../features/simpleCalculator';
 import { useTranslation } from '../../../i18n';
+import { useAppDispatch } from '../../../store';
 import { useThemedStyles, type AppTheme } from '../../../theme';
+import { BasicCalculatorHistory } from '../history/BasicCalculatorHistory';
+import { buildBasicRecord } from '../history/basicCalculatorHistory';
 import { CalculatorKeypad } from './CalculatorKeypad';
 
 /** Display text for an engine value: the minus sign, and no `-0`. */
@@ -19,12 +25,32 @@ const displayNumber = (value: string) => value.replace('-', '−');
  * Basic Calculator: a feature of Madheshi App itself (not the device's
  * calculator app). Every key goes through the input state machine and every
  * value comes from `evaluateExpression`; nothing is parsed or calculated here.
- * Local state only (it is not saved).
+ * The live calculator is local state; each finished calculation is saved to
+ * the Basic Calculator's own history (Issue #150).
  */
 export function BasicCalculatorView() {
   const { t, formatDigits } = useTranslation();
   const styles = useThemedStyles(createStyles);
-  const [state, press] = useReducer(pressKey, INITIAL_CALCULATOR_STATE);
+  const dispatch = useAppDispatch();
+  const [state, setState] = useState<CalculatorInputState>(
+    INITIAL_CALCULATOR_STATE,
+  );
+
+  const press = useCallback(
+    (key: CalculatorKey) => {
+      const next = pressKey(state, key);
+      setState(next);
+      // Only a calculation that "=" has just finished is saved.
+      if (key === 'equals' && state.result === null && next.result !== null) {
+        dispatch(
+          recordCalculation(
+            buildBasicRecord({ tokens: next.tokens, result: next.result }),
+          ),
+        );
+      }
+    },
+    [state, dispatch],
+  );
 
   const expression = expressionText(state.tokens);
   const evaluation = useMemo(
@@ -52,10 +78,8 @@ export function BasicCalculatorView() {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="always"
-    >
+    <View style={styles.content}>
+      <BasicCalculatorHistory onRestore={setState} />
       <View
         style={styles.display}
         accessibilityLabel={t('calculator.basic.display.label')}
@@ -94,15 +118,16 @@ export function BasicCalculatorView() {
         )}
       </View>
       <CalculatorKeypad onPress={press} />
-    </ScrollView>
+    </View>
   );
 }
 
 const createStyles = (theme: AppTheme) => ({
-  content: { flexGrow: 1, padding: 16, gap: 16 },
+  // The screen itself never scrolls: only the open history list does.
+  content: { flex: 1, padding: 16, gap: 16 },
   display: {
-    flexGrow: 1,
-    minHeight: 120,
+    flex: 1,
+    minHeight: 72,
     justifyContent: 'flex-end' as const,
     alignItems: 'flex-end' as const,
     gap: 6,

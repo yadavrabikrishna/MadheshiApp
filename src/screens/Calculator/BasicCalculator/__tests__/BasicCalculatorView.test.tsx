@@ -108,6 +108,10 @@ describe('rendering', () => {
     await launch();
     const order = screen
       .getAllByRole('button')
+      // The history header above the display is a button too; only keys here.
+      .filter(button =>
+        String(button.props.testID).startsWith('calculator-key-'),
+      )
       .map(button => button.props.testID.replace('calculator-key-', ''));
     expect(order).toEqual([
       'clear',
