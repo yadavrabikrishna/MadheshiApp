@@ -401,6 +401,11 @@ export const np: Translations = {
   'settings.support.contact': 'हामीलाई सम्पर्क गर्नुहोस्',
   'settings.support.contact.description':
     'इमेलमार्फत हामीसँग सम्पर्क गर्नुहोस्',
+  'settings.support.share': 'एप साझा गर्नुहोस्',
+  'settings.support.share.description':
+    'साथीभाइ र परिवारलाई मधेशीमा निम्त्याउनुहोस्',
+  'settings.support.share.message':
+    'मधेशी पत्ता लगाउनुहोस्!\n\nनेपाली समाचार पढ्नुहोस् र ब्याज, उमेर तथा जग्गा नापका उपयोगी क्यालकुलेटरहरू प्रयोग गर्नुहोस् — सबै एउटै एपमा।\n\nगुगल प्लेबाट मधेशी डाउनलोड गर्नुहोस्:',
   'settings.support.comingSoon': 'छिट्टै आउँदैछ',
   'contact.title': 'हामीलाई सम्पर्क गर्नुहोस्',
   'contact.email.label': 'इमेल',

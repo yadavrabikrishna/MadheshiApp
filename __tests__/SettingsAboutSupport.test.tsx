@@ -5,7 +5,7 @@
  * test database.
  */
 import { screen, within } from '@testing-library/react-native';
-import { Linking, StyleSheet } from 'react-native';
+import { Linking, Share, StyleSheet } from 'react-native';
 
 import { PRIVACY_POLICY_URL, isSafeExternalUrl } from '../src/features/about';
 import { en } from '../src/i18n/resources/en';
@@ -35,12 +35,13 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
-const IDS = ['about', 'help', 'privacy', 'contact'] as const;
+const IDS = ['about', 'help', 'privacy', 'contact', 'share'] as const;
 const EN = [
   en['settings.support.about'],
   en['settings.support.help'],
   en['settings.support.privacy'],
   en['settings.support.contact'],
+  en['settings.support.share'],
 ];
 
 async function openSettings() {
@@ -54,7 +55,7 @@ const entry = (id: (typeof IDS)[number]) =>
   screen.getByTestId(`settings-support-${id}`);
 
 describe('rendering', () => {
-  it('shows an About & Support group with the four entries in the approved order', async () => {
+  it('shows an About & Support group with the five entries in the approved order', async () => {
     await openSettings();
     expect(
       within(group()).getByRole('header', {
@@ -88,7 +89,7 @@ describe('rendering', () => {
     );
   });
 
-  it('has all four entries available, with no "Coming soon" left', async () => {
+  it('has all five entries available, with no "Coming soon" left', async () => {
     await openSettings();
     IDS.forEach(id =>
       expect(entry(id).props.accessibilityState).toMatchObject({
@@ -128,6 +129,37 @@ describe('navigation safety', () => {
     await user.press(entry('contact'));
     expect(navigationRef.getCurrentRoute()?.name).toBe('Contact');
     expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  it('opens the share sheet with the invitation and the Play Store link', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({
+      action: Share.sharedAction,
+      activityType: undefined,
+    });
+    const { user, navigationRef } = await openSettings();
+    await user.press(entry('share'));
+    expect(share).toHaveBeenCalledTimes(1);
+    const { message } = share.mock.calls[0][0] as { message: string };
+    expect(message).toBe(
+      `${en['settings.support.share.message']}\nhttps://play.google.com/store/apps/details?id=com.madheshi`,
+    );
+    expect(message).toContain('Discover Madheshi!');
+    // It stays on Settings and opens no link.
+    expect(navigationRef.getCurrentRoute()?.name).not.toBe('About');
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  it('shares the Nepali invitation when the app is in Nepali', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({
+      action: Share.sharedAction,
+      activityType: undefined,
+    });
+    const { user } = await openSettings();
+    await user.press(screen.getByRole('radio', { name: 'नेपाली' }));
+    await user.press(entry('share'));
+    const { message } = share.mock.calls[0][0] as { message: string };
+    expect(message.startsWith(np['settings.support.share.message'])).toBe(true);
+    expect(message.endsWith('id=com.madheshi')).toBe(true);
   });
 
   it('leaves the Saved News entry working', async () => {
@@ -207,6 +239,7 @@ describe('localization and theme', () => {
       np['settings.support.help'],
       np['settings.support.privacy'],
       np['settings.support.contact'],
+      np['settings.support.share'],
     ].forEach(name =>
       expect(within(group()).getByRole('button', { name })).toBeOnTheScreen(),
     );
@@ -215,6 +248,7 @@ describe('localization and theme', () => {
       np['settings.support.help.description'],
       np['settings.support.privacy.description'],
       np['settings.support.contact.description'],
+      np['settings.support.share.description'],
     ].forEach(text =>
       expect(within(group()).getByText(text)).toBeOnTheScreen(),
     );

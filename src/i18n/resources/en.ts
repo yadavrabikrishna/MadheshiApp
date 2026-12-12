@@ -396,6 +396,10 @@ export const en = {
     'The Privacy Policy could not be opened. Please try again later.',
   'settings.support.contact': 'Contact Us',
   'settings.support.contact.description': 'Reach us by email',
+  'settings.support.share': 'Share App',
+  'settings.support.share.description': 'Invite friends and family to Madheshi',
+  'settings.support.share.message':
+    'Discover Madheshi!\n\nRead Nepali news and use useful calculators for interest, age, and land measurement — all in one app.\n\nDownload Madheshi from Google Play:',
   'settings.support.comingSoon': 'Coming soon',
   'contact.title': 'Contact Us',
   'contact.email.label': 'Email',

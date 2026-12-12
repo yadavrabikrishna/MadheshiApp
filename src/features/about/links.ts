@@ -96,6 +96,13 @@ export const ABOUT_LINKS: readonly AboutLink[] = [
 export const PRIVACY_POLICY_URL = 'https://madheshi.com/privacy-policy/';
 
 /**
+ * The Madheshi listing on Google Play (Issue #152): shared by the Share App row
+ * so an invitation always carries the right address.
+ */
+export const PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.madheshi';
+
+/**
  * The one contact method (Issue #140): an email address, shown on the Contact Us
  * screen and opened with a `mailto:` link. No form, phone number or other
  * contact detail is part of the app.
