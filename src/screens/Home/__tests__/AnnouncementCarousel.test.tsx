@@ -143,6 +143,44 @@ describe('rendering', () => {
   });
 });
 
+describe('text stays inside the card', () => {
+  const flat = (node: { props: { style?: unknown } }) =>
+    Object.assign({}, ...[node.props.style].flat(3).filter(Boolean));
+
+  it('sizes every page to the carousel width once measured', async () => {
+    await show(ITEMS);
+    const card = screen.getByTestId('announcement-card-unit-converter');
+    expect(flat(card.parent as never).width).toBe(WIDTH);
+  });
+
+  it('lets text wrap: no line limits, shrinkable text column, clipped card', async () => {
+    await show(ITEMS);
+    const card = screen.getByTestId('announcement-card-unit-converter');
+    const title = screen.getByText(en['announcements.unitConverter.title']);
+    const description = screen.getByText(
+      en['announcements.unitConverter.description'],
+    );
+    [title, description].forEach(text => {
+      expect(text.props.numberOfLines).toBeUndefined();
+      expect(flat(text).flexShrink).toBe(1);
+    });
+    expect(flat(title.parent as never).minWidth).toBe(0);
+    expect(flat(card).overflow).toBe('hidden');
+    expect(flat(card).minHeight).toBeGreaterThanOrEqual(116);
+  });
+
+  it('keeps the original font sizes', async () => {
+    await show(ITEMS);
+    expect(
+      flat(screen.getByText(en['announcements.unitConverter.title'])).fontSize,
+    ).toBe(16);
+    expect(
+      flat(screen.getByText(en['announcements.unitConverter.description']))
+        .fontSize,
+    ).toBe(13);
+  });
+});
+
 describe('empty and single item', () => {
   it('renders nothing for an empty list', async () => {
     await show([]);

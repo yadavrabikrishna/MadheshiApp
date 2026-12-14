@@ -5,6 +5,7 @@ import {
   ScrollView,
   Text,
   View,
+  useWindowDimensions,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -57,6 +58,10 @@ export function AnnouncementCarousel({
   const currentRef = useRef(0);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [width, setWidth] = useState(0);
+  // Until the real width is measured, pages are sized from the window (less
+  // Home's side padding) so text is never laid out unbounded and overflowing.
+  const windowWidth = useWindowDimensions().width;
+  const pageWidth = width > 0 ? width : Math.max(windowWidth - 32, 0);
   const [current, setCurrent] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [foreground, setForeground] = useState(
@@ -203,7 +208,7 @@ export function AnnouncementCarousel({
           return (
             <View
               key={`${item.id}-${page}`}
-              style={[styles.page, width > 0 && { width }]}
+              style={[styles.page, { width: pageWidth }]}
               // The two clones are for the looping illusion only.
               accessibilityElementsHidden={isClone}
               importantForAccessibility={
@@ -264,20 +269,25 @@ export function AnnouncementCarousel({
 }
 
 const createStyles = (theme: AppTheme) => ({
+  // A page is exactly one carousel wide; the card fills it.
   page: { paddingRight: 1 },
   card: {
-    flex: 1,
+    flexGrow: 1,
+    // Long words or Nepali text never paint outside the rounded card.
+    overflow: 'hidden' as const,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: 14,
-    minHeight: 104,
-    padding: 14,
+    minHeight: 116,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
   },
   iconWrap: {
+    flexShrink: 0,
     width: 48,
     height: 48,
     borderRadius: 24,
@@ -285,9 +295,11 @@ const createStyles = (theme: AppTheme) => ({
     justifyContent: 'center' as const,
     backgroundColor: theme.colors.background,
   },
-  body: { flex: 1, gap: 2 },
+  // minWidth 0 lets the text column shrink to the card so its text wraps.
+  body: { flex: 1, flexShrink: 1, minWidth: 0, gap: 4 },
   metaRow: {
     flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     justifyContent: 'space-between' as const,
     gap: 8,
   },
@@ -298,12 +310,14 @@ const createStyles = (theme: AppTheme) => ({
     color: theme.colors.primary,
   },
   title: {
+    flexShrink: 1,
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '700' as const,
     color: theme.colors.text,
   },
   description: {
+    flexShrink: 1,
     fontSize: 13,
     lineHeight: 19,
     color: theme.colors.textSecondary,
