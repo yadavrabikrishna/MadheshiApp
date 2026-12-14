@@ -130,6 +130,12 @@ Never report a check as passed unless it was executed and its output reviewed. N
 - Current known verification gaps: AAB source commit and artifact hash not recorded; no fresh complete automated test run against the final release commit; compound-period feature has no recorded physical-device verification.
 - Next action: owner defines the next feature/bug scope. Create a task-specific branch from the latest `develop`; defer any next-version bump until a release target is agreed.
 
+### Checkpoint — Issue #154: Home announcement carousel, 2026-12-14 (branch `feature/home-announcement-carousel` from `develop` @ `38c2806`; no PR, not merged)
+
+- `src/features/announcements`: source-independent `Announcement` model (stable id, category, `{en,np}` title/description, Ionicons icon, status, sortOrder, active, optional target), `AnnouncementProvider` interface, bundled `localAnnouncementProvider` (words come from the translation files), `selectAnnouncements` (active only, sorted, de-duplicated) and `useAnnouncements` (failure shows nothing; no state set after unmount). A future Firebase/WordPress provider only has to map into the model.
+- `src/screens/Home`: reusable `AnnouncementCarousel` (presentational; `items` prop) and `HomeAnnouncements` (heading + provider), rendered inside `HomeGreeting`. Looping uses one clone page at each end; auto-advance every 5 s only with 2+ items, app in foreground, no drag and reduce-motion off; timers and the AppState/AccessibilityInfo subscriptions are removed on unmount. Empty renders nothing; one item is a plain card.
+- Out of scope and not done: the announced tools, Firebase/WordPress, remote requests, tap targets.
+
 ### Checkpoint — Issue #150: Basic Calculator history, 2026-12-11 (branch `feature/basic-calculator-history` from `develop` @ `47b6a38`, which includes #148/#149; PR to `develop` not merged)
 
 - Reuses the #148 infrastructure: a fifth type `basicCalculator` in `HISTORY_CALCULATOR_TYPES` (no migration; `calculator_type` is plain text), the same repository, slice, selector and `CalculationHistory` component.
