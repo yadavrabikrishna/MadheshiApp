@@ -2,11 +2,13 @@ import { Text, View } from 'react-native';
 
 import { useTranslation } from '../../i18n';
 import { useThemedStyles, type AppTheme } from '../../theme';
+import { HomeAnnouncements } from './HomeAnnouncements';
 
 /**
  * The compact greeting at the top of Home: a short hello and a one-line
  * subtitle in the app language. Deliberately plain (no hero banner or image).
  * Not a heading role: the screen's single heading is the shared header title.
+ * Below it sits the "Coming to Madheshi" announcement carousel (Issue #154).
  */
 export function HomeGreeting() {
   const { t } = useTranslation();
@@ -16,6 +18,7 @@ export function HomeGreeting() {
     <View style={styles.container} testID="home-greeting">
       <Text style={styles.title}>{t('home.greeting.title')}</Text>
       <Text style={styles.subtitle}>{t('home.greeting.subtitle')}</Text>
+      <HomeAnnouncements />
     </View>
   );
 }

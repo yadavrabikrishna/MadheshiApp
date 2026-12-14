@@ -8,6 +8,33 @@ export const en = {
   'screens.home.headerTitle': 'Madheshi',
   'home.greeting.title': 'Hello!',
   'home.greeting.subtitle': "Today's news and useful services",
+  'home.announcements.title': 'Coming to Madheshi',
+  'home.announcements.calculator': 'Calculator',
+  'home.announcements.tool': 'Tool',
+  'home.announcements.planned': 'Planned',
+  'home.announcements.upcoming': 'Upcoming',
+  'home.announcements.position': 'Announcement {current} of {total}',
+  'announcements.bsAdConverter.title': 'BS ↔ AD Date Converter',
+  'announcements.bsAdConverter.description':
+    'Convert dates between Bikram Sambat and the English calendar',
+  'announcements.unitConverter.title': 'Unit Converter',
+  'announcements.unitConverter.description':
+    'Convert length, weight, area, volume and more',
+  'announcements.traditionalMeasurements.title':
+    'Traditional Nepali Measurements',
+  'announcements.traditionalMeasurements.description':
+    'Work with measures like muri, pathi and mana',
+  'announcements.emi.title': 'EMI Calculator',
+  'announcements.emi.description': 'Plan loan installments and total interest',
+  'announcements.loanManager.title': 'Loan Manager',
+  'announcements.loanManager.description':
+    'Track loans you give or take, with dues and payments',
+  'announcements.shareManager.title': 'Share Manager',
+  'announcements.shareManager.description':
+    'Keep track of your share holdings and records',
+  'announcements.groupSaving.title': 'Group Saving',
+  'announcements.groupSaving.description':
+    'Manage savings circles with your group',
   'home.sections.featuredNews': 'Featured News',
   'home.sections.quickTools': 'Quick Tools',
   'home.sections.latestNews': 'Latest News',

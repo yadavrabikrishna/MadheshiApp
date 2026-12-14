@@ -10,6 +10,32 @@ export const np: Translations = {
   'screens.home.headerTitle': 'मधेशी',
   'home.greeting.title': 'नमस्कार!',
   'home.greeting.subtitle': 'आजका समाचार र उपयोगी सेवाहरू',
+  'home.announcements.title': 'मधेशीमा छिट्टै आउँदैछ',
+  'home.announcements.calculator': 'क्यालकुलेटर',
+  'home.announcements.tool': 'उपकरण',
+  'home.announcements.planned': 'योजनामा',
+  'home.announcements.upcoming': 'छिट्टै आउँदैछ',
+  'home.announcements.position': 'सूचना {current} / {total}',
+  'announcements.bsAdConverter.title': 'वि.सं. ↔ ई.सं. मिति परिवर्तक',
+  'announcements.bsAdConverter.description':
+    'विक्रम संवत् र अंग्रेजी पात्रो बीच मिति परिवर्तन गर्नुहोस्',
+  'announcements.unitConverter.title': 'एकाइ परिवर्तक',
+  'announcements.unitConverter.description':
+    'लम्बाइ, तौल, क्षेत्रफल, आयतन आदि परिवर्तन गर्नुहोस्',
+  'announcements.traditionalMeasurements.title': 'परम्परागत नेपाली नाप',
+  'announcements.traditionalMeasurements.description':
+    'मुरी, पाथी, माना जस्ता नाप प्रयोग गर्नुहोस्',
+  'announcements.emi.title': 'ईएमआई क्यालकुलेटर',
+  'announcements.emi.description': 'ऋणको किस्ता र कुल ब्याजको योजना बनाउनुहोस्',
+  'announcements.loanManager.title': 'ऋण व्यवस्थापक',
+  'announcements.loanManager.description':
+    'दिएका वा लिएका ऋण, बाँकी र भुक्तानी ट्र्याक गर्नुहोस्',
+  'announcements.shareManager.title': 'सेयर व्यवस्थापक',
+  'announcements.shareManager.description':
+    'आफ्ना सेयर होल्डिङ र अभिलेख राख्नुहोस्',
+  'announcements.groupSaving.title': 'समूह बचत',
+  'announcements.groupSaving.description':
+    'समूहसँग मिलेर बचत व्यवस्थापन गर्नुहोस्',
   'home.sections.featuredNews': 'विशेष समाचार',
   'home.sections.quickTools': 'छिटो औजारहरू',
   'home.sections.latestNews': 'ताजा समाचार',

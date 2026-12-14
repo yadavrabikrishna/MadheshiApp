@@ -107,6 +107,8 @@ describe('layout structure', () => {
     expect(order).toEqual([
       'home-scroll',
       'home-greeting',
+      // The announcement carousel (Issue #154) sits inside the greeting block.
+      'home-announcements',
       'home-section-featuredNews',
       'home-section-quickTools',
       'home-section-latestNews',
