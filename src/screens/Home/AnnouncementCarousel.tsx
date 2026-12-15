@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
-  AppState,
   ScrollView,
   Text,
   View,
@@ -17,6 +15,7 @@ import type { Announcement } from '../../features/announcements';
 import { useTranslation } from '../../i18n';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { fillTemplate } from '../../utils';
+import { useAppForeground, useReduceMotion } from './carouselHooks';
 
 /** How long each announcement stays before the next one slides in. */
 export const AUTO_ADVANCE_MS = 5000;
@@ -64,39 +63,8 @@ export function AnnouncementCarousel({
   const pageWidth = width > 0 ? width : Math.max(windowWidth - 32, 0);
   const [current, setCurrent] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [foreground, setForeground] = useState(
-    AppState.currentState !== 'background' &&
-      AppState.currentState !== 'inactive',
-  );
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  // Pause while the app is in the background; the listener is removed on unmount.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', next =>
-      setForeground(next === 'active'),
-    );
-    return () => subscription.remove();
-  }, []);
-
-  // Respect the system "reduce motion" setting: then nothing moves by itself.
-  useEffect(() => {
-    let cancelled = false;
-    Promise.resolve(AccessibilityInfo.isReduceMotionEnabled?.())
-      .then(enabled => {
-        if (!cancelled) {
-          setReduceMotion(Boolean(enabled));
-        }
-      })
-      .catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener?.(
-      'reduceMotionChanged',
-      enabled => setReduceMotion(Boolean(enabled)),
-    );
-    return () => {
-      cancelled = true;
-      subscription?.remove();
-    };
-  }, []);
+  const foreground = useAppForeground();
+  const reduceMotion = useReduceMotion();
 
   const clearSettleTimer = useCallback(() => {
     if (settleTimer.current !== null) {

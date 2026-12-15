@@ -101,10 +101,11 @@ src/
     Home/                      HomeScreen = the scrollable dashboard page (no second header; side safe-area
                                insets added to its padding), HomeGreeting = compact localized hello + subtitle,
                                HomeSection = a slot (`home-section-<id>`) that renders nothing until given
-                               children, FeaturedNewsSection = the Featured News slot: ONE static `NewsCard`
-                               (`featured` variant: category above a larger title, no excerpt) for the first
-                               suitable post of the existing News feed (`useNewsFeed`, so the same RTK Query data
-                               and offline cache; `selectFeaturedPost` in `features/news/featured.ts`); compact
+                               children, FeaturedNewsSection = the Featured News slot: a looping `ResponsiveCarousel`
+                               (1 / 2 / 3 cards by width, auto-advance 5 s; shared `carouselHooks`) of `NewsCard`s
+                               (`featured` variant) for the first four suitable posts of the existing News feed
+                               (`useNewsFeed`, so the same RTK Query data and offline cache; `selectFeaturedPosts`
+                               in `features/news/featured.ts`); compact
                                skeleton card while loading; it also OWNS the news status for all of Home
                                (Latest News stays silent, so each state has one message and one Retry): a saved
                                copy shown after a failed refresh gets a "saved on this device, may be out of

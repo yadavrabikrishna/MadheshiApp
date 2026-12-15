@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import {
-  selectFeaturedPost,
+  selectFeaturedPosts,
   selectLatestPosts,
   useNewsFeed,
   type NewsPost,
@@ -18,7 +18,7 @@ import { HomeSection } from './HomeSection';
 /**
  * Home's Latest News slot: a compact preview of the existing News feed (same RTK
  * Query data and offline cache as the News tab and Featured News; no second
- * request). It shows the next few posts after the featured one, so an article is
+ * request). It shows the next few posts after the featured ones, so an article is
  * never listed twice on Home. Loading, error and empty states are carried by the
  * Featured News slot, so this one simply stays empty (no heading) until it has
  * posts. Titles and categories are shown as published, whatever the app language.
@@ -45,7 +45,7 @@ export function LatestNewsSection() {
     [navigation],
   );
 
-  const latest = selectLatestPosts(feed.posts, selectFeaturedPost(feed.posts));
+  const latest = selectLatestPosts(feed.posts, selectFeaturedPosts(feed.posts));
 
   return (
     <HomeSection
