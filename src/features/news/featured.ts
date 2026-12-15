@@ -16,6 +16,31 @@ export function selectFeaturedPost(
   return posts.find(isSuitable) ?? null;
 }
 
+/** How many articles Home's Featured News carousel shows at most. */
+export const HOME_FEATURED_NEWS_LIMIT = 4;
+
+/**
+ * The posts of Home's Featured News carousel: the newest suitable posts of the
+ * feed (already newest first), at most `limit`, each ID once.
+ */
+export function selectFeaturedPosts(
+  posts: readonly NewsPost[],
+  limit: number = HOME_FEATURED_NEWS_LIMIT,
+): NewsPost[] {
+  const seen = new Set<number>();
+  const featured: NewsPost[] = [];
+  for (const post of posts) {
+    if (featured.length >= limit) {
+      break;
+    }
+    if (isSuitable(post) && !seen.has(post.id)) {
+      seen.add(post.id);
+      featured.push(post);
+    }
+  }
+  return featured;
+}
+
 /** How many previews Home's Latest News shows at most. */
 export const HOME_LATEST_NEWS_LIMIT = 5;
 
@@ -26,10 +51,15 @@ export const HOME_LATEST_NEWS_LIMIT = 5;
  */
 export function selectLatestPosts(
   posts: readonly NewsPost[],
-  featured: NewsPost | null,
+  featured: NewsPost | readonly NewsPost[] | null,
   limit: number = HOME_LATEST_NEWS_LIMIT,
 ): NewsPost[] {
-  const seen = new Set<number>(featured ? [featured.id] : []);
+  const excluded: readonly NewsPost[] = featured
+    ? 'id' in featured
+      ? [featured]
+      : featured
+    : [];
+  const seen = new Set<number>(excluded.map(post => post.id));
   const latest: NewsPost[] = [];
   for (const post of posts) {
     if (latest.length >= limit) {
