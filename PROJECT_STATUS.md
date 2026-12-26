@@ -18,8 +18,8 @@
 ## V1.0.2 preparation
 
 - Version identity baseline: app version `1.0.2`, Android `versionCode 3`, iOS build number `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
-- Features from Issues #146 to #156 are on `develop` (see `CHANGELOG.md`). Issue #158 (edge-to-edge layout fix) is on branch `fix/android-edge-to-edge-layout`, awaiting owner review and device testing. No V1.0.2 build, AAB, tag, Play upload or release is claimed.
-- Next step: owner reviews and device-tests Issue #158.
+- Features from Issues #146 to #156 and the Issue #158 edge-to-edge layout fix (PR #159) are on `develop` (see `CHANGELOG.md`). The calculator history filename case fix is on branch `fix/history-module-case-collision`, awaiting owner review. No V1.0.2 build, AAB, tag, Play upload or release is claimed.
+- Next step: owner reviews and merges the filename case fix; device testing of Issue #158 is not recorded.
 - V1.0.1 remains the latest submitted Play version; its closed-testing and production-access status is tracked separately above.
 
 ## Current application implementation
@@ -121,6 +121,15 @@ At the end of substantive work, update this file with:
 Never report a check as passed unless it was executed and its output reviewed. Never put secrets, access tokens, personal credentials or private account data in repository handoff files.
 
 ## Current handoff
+
+### Checkpoint — Calculator history filename case collision, 2026-12-26 (branch `fix/history-module-case-collision` from `develop` @ `45cc906`; not merged)
+
+- Cause: `X.tsx` and `x.ts` pairs in `src/screens/Calculator/history/`. TypeScript and Jest try `.ts` before `.tsx`, so on a case-insensitive filesystem the component import loaded the helper.
+- Fix: `git mv` of `basicCalculatorHistory.ts`, `interestHistory.ts`, `landHistory.ts` (now `*HistoryUtils.ts`) and `interestHistory.test.ts` (now `interestHistoryUtils.test.ts`); import paths updated in six source files and that test. Exports and behaviour unchanged.
+- Run on Linux (case-sensitive): `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npx eslint src/screens/Calculator` exit 0; `npx jest --ci --no-cache` 110/110 suites and 2736/2736 tests passed but **exit 1** ("Jest environment has been torn down" errors, also seen before this change); Android and iOS Metro release bundles exit 0.
+- Before this change, the same rename was also checked on an emulated case-insensitive filesystem (`tsc` passed, 2736/2736 tests passed, both bundles built).
+- Not run: real Windows or macOS, Gradle or Xcode build, device test. No AAB.
+- Next action: owner reviews the branch, runs `npx tsc --noEmit` on Windows, then merges into `develop`.
 
 ### Checkpoint — Issue #158: Android edge-to-edge layout, 2026-12-26 (branch `fix/android-edge-to-edge-layout` from `develop` @ `e82e64e`; not merged)
 

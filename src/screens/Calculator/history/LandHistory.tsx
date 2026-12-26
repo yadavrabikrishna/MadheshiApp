@@ -13,7 +13,7 @@ import {
 import type { LandFamilyConfig } from '../LandCalculator/landFamilyConfig';
 import { LandResultCard } from '../LandCalculator/LandResultCard';
 import { CalculationHistory } from './CalculationHistory';
-import { LAND_HISTORY_TYPE, parseLandPayload } from './landHistory';
+import { LAND_HISTORY_TYPE, parseLandPayload } from './landHistoryUtils';
 
 interface LandHistoryProps {
   config: LandFamilyConfig;

@@ -141,19 +141,20 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #158 implementation is complete on `fix/android-edge-to-edge-layout` (based on `develop` @ `e82e64e`); waiting for owner review and device testing. No implementation work is interrupted.
+**Handoff status:** The calculator history filename case fix is complete on `fix/history-module-case-collision` (based on `develop` @ `45cc906`); waiting for owner review. No implementation work is interrupted.
 
 **Last updated:** 2026-12-26
 
 **Current project context**
 
-- Verify the push and any pull request on GitHub. Checks, results and the manual test matrix are in the Issue #158 checkpoint in `PROJECT_STATUS.md`.
-- Android build and device tests were not run.
+- Issue #158 was merged into `develop` through PR #159; its device testing is not recorded.
+- Checks and results for the filename fix are in its checkpoint in `PROJECT_STATUS.md`. `npx jest` exits 1 although all tests pass.
+- Verify the push on GitHub. No pull request was opened.
 - Do not edit generated snapshots under `docs/notion/`; they are synchronized from Notion.
 
 **Next action**
 
-- Owner: run the manual test matrix, then review and merge into `develop`.
+- Owner: review the branch, run `npx tsc --noEmit` on Windows, then merge into `develop`.
 
 ## Handoff quality checklist
 

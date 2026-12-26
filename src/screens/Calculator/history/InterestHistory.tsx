@@ -9,7 +9,7 @@ import {
   INTEREST_HISTORY_TYPE,
   parseInterestPayload,
   reviveInterestResult,
-} from './interestHistory';
+} from './interestHistoryUtils';
 
 /**
  * History for one interest calculator (Simple or Compound), on its own screen
