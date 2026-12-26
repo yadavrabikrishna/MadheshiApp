@@ -5,7 +5,7 @@ import {
 } from '../../../features/simpleCalculator';
 import { useTranslation } from '../../../i18n';
 import { CalculationHistory } from './CalculationHistory';
-import { parseBasicPayload } from './basicCalculatorHistory';
+import { parseBasicPayload } from './basicCalculatorHistoryUtils';
 
 const displayNumber = (value: string) => value.replace('-', '−');
 

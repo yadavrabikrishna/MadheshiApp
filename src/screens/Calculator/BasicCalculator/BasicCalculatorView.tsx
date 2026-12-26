@@ -15,7 +15,7 @@ import { useTranslation } from '../../../i18n';
 import { useAppDispatch } from '../../../store';
 import { useThemedStyles, type AppTheme } from '../../../theme';
 import { BasicCalculatorHistory } from '../history/BasicCalculatorHistory';
-import { buildBasicRecord } from '../history/basicCalculatorHistory';
+import { buildBasicRecord } from '../history/basicCalculatorHistoryUtils';
 import { CalculatorKeypad } from './CalculatorKeypad';
 
 /** Display text for an engine value: the minus sign, and no `-0`. */

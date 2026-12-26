@@ -33,7 +33,7 @@ import {
 import { unitLabelKey, type LandFamilyConfig } from './landFamilyConfig';
 import { LandResultCard } from './LandResultCard';
 import { LandHistory } from '../history/LandHistory';
-import { buildLandRecord } from '../history/landHistory';
+import { buildLandRecord } from '../history/landHistoryUtils';
 import { recordCalculation } from '../../../features/calculationHistory';
 import { useAppDispatch } from '../../../store';
 

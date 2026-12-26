@@ -9,7 +9,7 @@ import {
   buildInterestRecord,
   reviveInterestResult,
   serializeInterestResult,
-} from '../interestHistory';
+} from '../interestHistoryUtils';
 
 type Overrides = Partial<InterestFormState>;
 function record(type: 'simple' | 'compound', overrides: Overrides = {}) {

@@ -28,7 +28,7 @@ import {
   wholeNumberMask,
 } from '../../../utils';
 import { InterestHistory } from '../history/InterestHistory';
-import { buildInterestRecord } from '../history/interestHistory';
+import { buildInterestRecord } from '../history/interestHistoryUtils';
 import { SimpleInterestResultCard } from './SimpleInterestResultCard';
 import { formatDuration } from './simpleInterestDisplay';
 import type { InterestCalculatorConfig } from './interestCalculatorConfig';
