@@ -18,8 +18,8 @@
 ## V1.0.2 preparation
 
 - Version identity baseline: app version `1.0.2`, Android `versionCode 3`, iOS build number `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
-- Feature scope is not yet defined. No V1.0.2 feature implementation, build, AAB, tag, Play upload or release is claimed.
-- Next step: define the V1.0.2 feature/bug-fix scope and create task branches from the latest `develop`.
+- Features from Issues #146 to #156 are on `develop` (see `CHANGELOG.md`). Issue #158 (edge-to-edge layout fix) is on branch `fix/android-edge-to-edge-layout`, awaiting owner review and device testing. No V1.0.2 build, AAB, tag, Play upload or release is claimed.
+- Next step: owner reviews and device-tests Issue #158.
 - V1.0.1 remains the latest submitted Play version; its closed-testing and production-access status is tracked separately above.
 
 ## Current application implementation
@@ -121,6 +121,27 @@ At the end of substantive work, update this file with:
 Never report a check as passed unless it was executed and its output reviewed. Never put secrets, access tokens, personal credentials or private account data in repository handoff files.
 
 ## Current handoff
+
+### Checkpoint — Issue #158: Android edge-to-edge layout, 2026-12-26 (branch `fix/android-edge-to-edge-layout` from `develop` @ `e82e64e`; not merged)
+
+- Side safe-area insets: Calculator (tabs and content), Calculator Settings (content and footer), Settings, News list, Article Detail and Saved Articles. Backgrounds stay full width.
+- Calculator Settings uses `useKeyboardAwareForm` (hook unchanged); the footer moves above the keyboard.
+- The update progress banner sits above the tab bar: bottom inset + 49 (React Navigation's Android tab bar height) + 12. A test compares 49 with the rendered tab bar. On screens without a tab bar it keeps the same position.
+- Files: `TopTabs.tsx`, `AppUpdateHost.tsx`, `CalculatorScreen.tsx`, `ArticleDetailScreen.tsx`, `NewsListScreen.tsx`, `SavedArticlesScreen.tsx`, `CalculatorSettingsScreen.tsx`, `InterestRateSettingsSection.tsx`, `SettingsScreen.tsx`, new `__tests__/SafeAreaLayout.test.tsx`, `CHANGELOG.md`, this file and `docs/AI_HANDOFF.md`.
+- Checks: `npx jest`: 110 suites, 2730 tests passed, but exit code 1 with "Jest environment has been torn down" errors, which `develop` also has (2717 tests passed, exit code 1). `npx tsc --noEmit` and `npm run lint`: exit code 0. The 13 new tests fail when `src` is reverted.
+- Not run: Android build (no Android SDK in the agent environment) and all device tests.
+
+| Manual test | Status |
+|---|---|
+| Android 15/16 portrait | NOT TESTED |
+| Gesture navigation | NOT TESTED |
+| Three-button navigation | NOT TESTED |
+| Landscape left | NOT TESTED |
+| Landscape right | NOT TESTED |
+| Calculator Settings keyboard | NOT TESTED |
+| Update progress overlay | NOT TESTED |
+
+- Next action: owner runs the matrix above, then reviews and merges.
 
 ### Current repository and release state — 2026-12-10
 

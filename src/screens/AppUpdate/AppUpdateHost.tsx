@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AppState, Modal, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../components';
 import {
@@ -20,6 +21,17 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import { useThemedStyles, type AppTheme } from '../../theme';
 
 /**
+ * The bottom tab bar's height on Android, without the system inset (React
+ * Navigation's default). This host is outside the tab navigator, so it cannot
+ * read it from there; a test compares it with the rendered tab bar.
+ */
+const TAB_BAR_HEIGHT = 49;
+/** Space between the progress banner and the tab bar. */
+const PROGRESS_GAP = 12;
+/** Space between the progress banner and the screen's sides. */
+const PROGRESS_MARGIN = 16;
+
+/**
  * Runs the Google Play update flow for the whole app and shows its dialogs.
  * It loads what was remembered, checks once at startup and again when the app
  * returns to the foreground (both throttled and quiet, see `checkForUpdates`),
@@ -30,6 +42,7 @@ export function AppUpdateHost() {
   const dispatch = useAppDispatch();
   const { t, formatDigits } = useTranslation();
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
   const { prompt, available, status, progress } = useAppSelector(
     s => s.appUpdate,
   );
@@ -148,7 +161,14 @@ export function AppUpdateHost() {
 
       {status === 'downloading' ? (
         <View
-          style={styles.progress}
+          style={[
+            styles.progress,
+            {
+              left: PROGRESS_MARGIN + insets.left,
+              right: PROGRESS_MARGIN + insets.right,
+              bottom: insets.bottom + TAB_BAR_HEIGHT + PROGRESS_GAP,
+            },
+          ]}
           pointerEvents="none"
           accessibilityLiveRegion="polite"
           testID="update-progress"
@@ -190,9 +210,6 @@ const createStyles = (theme: AppTheme) => ({
   actions: { flexDirection: 'row' as const, gap: 10, marginTop: 4 },
   progress: {
     position: 'absolute' as const,
-    left: 16,
-    right: 16,
-    bottom: 24,
     gap: 6,
     padding: 12,
     borderRadius: 12,

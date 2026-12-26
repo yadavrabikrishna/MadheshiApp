@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, SwitchRow } from '../../components';
+import { Button, SwitchRow, useKeyboardAwareForm } from '../../components';
 import {
   GROUP_CALCULATORS,
   GROUP_ORDER,
@@ -34,6 +34,9 @@ const ALL_OFF = Object.fromEntries(
   CALCULATOR_IDS.map(id => [id, false]),
 ) as EnabledCalculators;
 
+/** Page padding; safe-area insets are added on top. */
+const PAGE_PADDING = 16;
+
 const SPECIALIST_GROUPS = GROUP_ORDER.filter(group => group !== 'basic');
 
 /** Settings shows the calculators in their fallback order (AD before BS). */
@@ -51,6 +54,13 @@ export function CalculatorSettingsScreen() {
   const dispatch = useAppDispatch();
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
+  const keyboardForm = useKeyboardAwareForm();
+  const sidePadding = {
+    paddingLeft: PAGE_PADDING + insets.left,
+    paddingRight: PAGE_PADDING + insets.right,
+  };
+  // The open keyboard already covers the bottom system inset.
+  const bottomInset = keyboardForm.keyboardInset > 0 ? 0 : insets.bottom;
   const saved = useAppSelector(selectEnabledCalculators);
   const saveFailed = useAppSelector(selectCalculatorsSaveError);
 
@@ -87,10 +97,19 @@ export function CalculatorSettingsScreen() {
   );
 
   return (
-    <View style={styles.screen}>
+    // collapsable={false}: Android must keep this view so it can be measured.
+    <View
+      testID="calculator-settings"
+      ref={keyboardForm.containerRef}
+      collapsable={false}
+      style={[styles.screen, { paddingBottom: keyboardForm.keyboardInset }]}
+    >
       <ScrollView
+        ref={keyboardForm.scrollRef}
+        {...keyboardForm.scrollProps}
+        testID="calculator-settings-scroll"
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, sidePadding]}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.intro}>{t('calculatorSettings.intro')}</Text>
@@ -145,12 +164,27 @@ export function CalculatorSettingsScreen() {
             {t('interestRate.title')}
           </Text>
           <Text style={styles.intro}>{t('interestRate.intro')}</Text>
-          <InterestRateSettingsSection calculator="simple" />
-          <InterestRateSettingsSection calculator="compound" />
+          <InterestRateSettingsSection
+            calculator="simple"
+            onFieldFocus={keyboardForm.onFieldFocus}
+            onFieldBlur={keyboardForm.onFieldBlur}
+          />
+          <InterestRateSettingsSection
+            calculator="compound"
+            onFieldFocus={keyboardForm.onFieldFocus}
+            onFieldBlur={keyboardForm.onFieldBlur}
+          />
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: 16 + insets.bottom }]}>
+      <View
+        testID="calculator-settings-footer"
+        style={[
+          styles.footer,
+          sidePadding,
+          { paddingBottom: PAGE_PADDING + bottomInset },
+        ]}
+      >
         <Button
           label={t('calculatorSettings.cancel')}
           onPress={() => navigation.goBack()}
@@ -170,7 +204,7 @@ export function CalculatorSettingsScreen() {
 const createStyles = (theme: AppTheme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   scroll: { flex: 1 },
-  content: { padding: 16, gap: 24 },
+  content: { padding: PAGE_PADDING, gap: 24 },
   intro: { fontSize: 14, lineHeight: 21, color: theme.colors.textSecondary },
   bulkRow: { flexDirection: 'row' as const, gap: 12 },
   section: { gap: 12 },
@@ -200,7 +234,7 @@ const createStyles = (theme: AppTheme) => ({
   footer: {
     flexDirection: 'row' as const,
     gap: 12,
-    padding: 16,
+    padding: PAGE_PADDING,
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
     backgroundColor: theme.colors.surface,

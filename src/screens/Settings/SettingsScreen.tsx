@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '../../components';
 import { SegmentedControl } from '../../components/common/SegmentedControl';
@@ -40,7 +41,11 @@ const STARTUP_LABEL_KEYS = {
   Calculator: 'tabs.calculator',
 } as const;
 
+/** Page padding; side safe-area insets are added on top. */
+const PAGE_PADDING = 16;
+
 export function SettingsScreen() {
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const themeMode = useAppSelector(selectThemeMode);
   const language = useAppSelector(selectLanguage);
@@ -72,8 +77,15 @@ export function SettingsScreen() {
 
   return (
     <ScrollView
+      testID="settings-scroll"
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingLeft: PAGE_PADDING + insets.left,
+          paddingRight: PAGE_PADDING + insets.right,
+        },
+      ]}
       keyboardShouldPersistTaps="handled"
     >
       {loadError !== null ? (
@@ -218,7 +230,7 @@ export function SettingsScreen() {
 
 const createStyles = (theme: AppTheme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: 16, gap: 24 },
+  content: { padding: PAGE_PADDING, gap: 24 },
   section: { gap: 10 },
   sectionTitle: {
     fontSize: 13,
