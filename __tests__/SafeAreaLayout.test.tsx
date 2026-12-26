@@ -16,6 +16,7 @@ import {
   makeWordPressPost,
 } from '../src/test-utils/fakeWordPress';
 import { launchApp } from '../src/test-utils/launchApp';
+import { themes } from '../src/theme';
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 let mockInsets = NO_INSETS;
@@ -240,44 +241,104 @@ describe('Calculator Settings with the keyboard open', () => {
   });
 });
 
+/** Jest has no layout engine: report a view's height as Android would. */
+const layOut = (testID: string, height: number) =>
+  fireEvent(
+    screen.getByTestId(testID, { includeHiddenElements: true }),
+    'layout',
+    {
+      nativeEvent: { layout: { x: 0, y: 0, width: 360, height } },
+    },
+  );
+
+async function startDownload(
+  app: App,
+  play: ReturnType<typeof createFakePlay>,
+) {
+  const prompt = await screen.findByTestId('update-prompt');
+  await app.user.press(
+    within(prompt).getByRole('button', { name: 'Update Now' }),
+  );
+  await act(async () => play.emitResult('accepted'));
+  await act(async () =>
+    play.emitInstall({
+      status: INSTALL_STATUS.DOWNLOADING,
+      bytesDownloaded: 500,
+    }),
+  );
+}
+
+// Every height below is arbitrary on purpose: the banner must follow whatever
+// is measured, not an assumed tab bar or footer size.
 describe('update progress banner', () => {
-  it.each([
-    ['gesture navigation', { ...NO_INSETS, bottom: 24 }],
-    ['three-button navigation', { ...NO_INSETS, bottom: 48 }],
-    ['landscape, side navigation', { ...NO_INSETS, left: 44, right: 48 }],
-  ])('sits above the tab bar: %s', async (_, insets) => {
-    mockInsets = insets;
+  const bannerBottom = () => styleOf('update-progress').bottom as number;
+
+  async function launchDownloading() {
     const play = createFakePlay();
     setPlayUpdates(play);
     const app = await launchApp();
-    const prompt = await screen.findByTestId('update-prompt');
-    await app.user.press(
-      within(prompt).getByRole('button', { name: 'Update Now' }),
-    );
-    await act(async () => play.emitResult('accepted'));
-    await act(async () =>
-      play.emitInstall({
-        status: INSTALL_STATUS.DOWNLOADING,
-        bytesDownloaded: 500,
-      }),
-    );
+    await startDownload(app, play);
+    return app;
+  }
 
-    // The height React Navigation really gives the tab bar.
-    let node = screen.getByRole('button', { name: /^Home, tab/ }).parent;
-    while (
-      node &&
-      typeof StyleSheet.flatten(node.props.style)?.height !== 'number'
-    ) {
+  it.each([73, 97, 140])(
+    'sits above a tab bar measured at %i',
+    async height => {
+      mockInsets = { ...NO_INSETS, bottom: 24 };
+      await launchDownloading();
+      await layOut('tab-bar-measure', height);
+      expect(bannerBottom()).toBeGreaterThan(height);
+      expect(bannerBottom()).toBeLessThanOrEqual(height + 16);
+    },
+  );
+
+  it.each([80, 128, 190])(
+    'sits above a Calculator Settings footer measured at %i, then returns',
+    async footer => {
+      mockInsets = { ...NO_INSETS, bottom: 48 };
+      const app = await launchDownloading();
+      await layOut('tab-bar-measure', 70);
+      const overTabBar = bannerBottom();
+
+      await tab(app, 'Settings');
+      await app.user.press(
+        screen.getByRole('button', { name: en['calculatorSettings.title'] }),
+      );
+      await layOut('calculator-settings-footer', footer);
+      expect(bannerBottom()).toBeGreaterThan(footer);
+
+      await app.user.press(
+        screen.getByRole('button', { name: en['calculatorSettings.cancel'] }),
+      );
+      expect(bannerBottom()).toBe(overTabBar);
+    },
+  );
+
+  it('leaves the tab bar its own background colour', async () => {
+    await launchApp();
+    let node = screen.getByTestId('tab-bar-measure', {
+      includeHiddenElements: true,
+    }).parent;
+    while (node && !StyleSheet.flatten(node.props.style)?.backgroundColor) {
       node = node.parent;
     }
-    const tabBarHeight = StyleSheet.flatten(node!.props.style).height as number;
-    expect(tabBarHeight).toBe(49 + insets.bottom);
+    expect(StyleSheet.flatten(node!.props.style).backgroundColor).toBe(
+      themes.light.colors.surface,
+    );
+  });
 
+  it('keeps clear of the side insets', async () => {
+    mockInsets = { ...NO_INSETS, left: 44, right: 48 };
+    await launchDownloading();
     expect(styleOf('update-progress')).toMatchObject({
-      position: 'absolute',
-      left: 16 + insets.left,
-      right: 16 + insets.right,
-      bottom: tabBarHeight + 12,
+      left: 16 + 44,
+      right: 16 + 48,
     });
+  });
+
+  it('stays above the system inset before anything is measured', async () => {
+    mockInsets = { ...NO_INSETS, bottom: 48 };
+    await launchDownloading();
+    expect(bannerBottom()).toBeGreaterThan(48);
   });
 });

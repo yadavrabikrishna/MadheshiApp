@@ -1,9 +1,14 @@
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, SwitchRow, useKeyboardAwareForm } from '../../components';
+import {
+  Button,
+  SwitchRow,
+  useKeyboardAwareForm,
+  useReportBottomBar,
+} from '../../components';
 import {
   GROUP_CALCULATORS,
   GROUP_ORDER,
@@ -55,6 +60,8 @@ export function CalculatorSettingsScreen() {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const keyboardForm = useKeyboardAwareForm();
+  // Keeps the app update progress banner above Cancel and Save.
+  const onFooterLayout = useReportBottomBar(useIsFocused());
   const sidePadding = {
     paddingLeft: PAGE_PADDING + insets.left,
     paddingRight: PAGE_PADDING + insets.right,
@@ -179,6 +186,7 @@ export function CalculatorSettingsScreen() {
 
       <View
         testID="calculator-settings-footer"
+        onLayout={onFooterLayout}
         style={[
           styles.footer,
           sidePadding,

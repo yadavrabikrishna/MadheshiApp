@@ -126,9 +126,9 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 - Side safe-area insets: Calculator (tabs and content), Calculator Settings (content and footer), Settings, News list, Article Detail and Saved Articles. Backgrounds stay full width.
 - Calculator Settings uses `useKeyboardAwareForm` (hook unchanged); the footer moves above the keyboard.
-- The update progress banner sits above the tab bar: bottom inset + 49 (React Navigation's Android tab bar height) + 12. A test compares 49 with the rendered tab bar. On screens without a tab bar it keeps the same position.
-- Files: `TopTabs.tsx`, `AppUpdateHost.tsx`, `CalculatorScreen.tsx`, `ArticleDetailScreen.tsx`, `NewsListScreen.tsx`, `SavedArticlesScreen.tsx`, `CalculatorSettingsScreen.tsx`, `InterestRateSettingsSection.tsx`, `SettingsScreen.tsx`, new `__tests__/SafeAreaLayout.test.tsx`, `CHANGELOG.md`, this file and `docs/AI_HANDOFF.md`.
-- Checks: `npx jest`: 110 suites, 2730 tests passed, but exit code 1 with "Jest environment has been torn down" errors, which `develop` also has (2717 tests passed, exit code 1). `npx tsc --noEmit` and `npm run lint`: exit code 0. The 13 new tests fail when `src` is reverted.
+- The update progress banner sits 12 above the tallest measured bottom bar (`src/components/common/bottomBars.ts`): the tab bar, or the Calculator Settings footer while that screen is focused. No tab bar height is assumed. On other screens without a tab bar it keeps the tab bar position. It is still behind an open keyboard, as before.
+- Files: `TopTabs.tsx`, `AppUpdateHost.tsx`, `CalculatorScreen.tsx`, `ArticleDetailScreen.tsx`, `NewsListScreen.tsx`, `SavedArticlesScreen.tsx`, `CalculatorSettingsScreen.tsx`, `InterestRateSettingsSection.tsx`, `SettingsScreen.tsx`, `AppNavigator.tsx`, `components/index.ts`, new `bottomBars.ts`, new `__tests__/SafeAreaLayout.test.tsx`, `CHANGELOG.md`, this file and `docs/AI_HANDOFF.md`.
+- Checks: `npx jest`: 110 suites, 2736 tests passed, but exit code 1 with "Jest environment has been torn down" errors, which `develop` also has (2717 tests passed, exit code 1). `npx tsc --noEmit` and `npm run lint`: exit code 0. The new banner tests for measured heights failed on `99913de` and pass now.
 - Not run: Android build (no Android SDK in the agent environment) and all device tests.
 
 | Manual test | Status |

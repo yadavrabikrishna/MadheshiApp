@@ -141,7 +141,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #158 implementation is complete on `fix/android-edge-to-edge-layout` (one commit on `develop` @ `e82e64e`); waiting for owner review and device testing. No implementation work is interrupted.
+**Handoff status:** Issue #158 implementation is complete on `fix/android-edge-to-edge-layout` (based on `develop` @ `e82e64e`); waiting for owner review and device testing. No implementation work is interrupted.
 
 **Last updated:** 2026-12-26
 

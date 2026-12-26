@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AppState, Modal, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '../../components';
+import { Button, useBottomBarHeight } from '../../components';
 import {
   checkForUpdates,
   completeUpdate,
@@ -20,13 +20,7 @@ import { useTranslation } from '../../i18n';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { useThemedStyles, type AppTheme } from '../../theme';
 
-/**
- * The bottom tab bar's height on Android, without the system inset (React
- * Navigation's default). This host is outside the tab navigator, so it cannot
- * read it from there; a test compares it with the rendered tab bar.
- */
-const TAB_BAR_HEIGHT = 49;
-/** Space between the progress banner and the tab bar. */
+/** Space between the progress banner and whatever is below it. */
 const PROGRESS_GAP = 12;
 /** Space between the progress banner and the screen's sides. */
 const PROGRESS_MARGIN = 16;
@@ -43,6 +37,8 @@ export function AppUpdateHost() {
   const { t, formatDigits } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
+  // The tab bar or a screen's footer, as measured; each includes the inset.
+  const bottomBarHeight = useBottomBarHeight();
   const { prompt, available, status, progress } = useAppSelector(
     s => s.appUpdate,
   );
@@ -166,7 +162,7 @@ export function AppUpdateHost() {
             {
               left: PROGRESS_MARGIN + insets.left,
               right: PROGRESS_MARGIN + insets.right,
-              bottom: insets.bottom + TAB_BAR_HEIGHT + PROGRESS_GAP,
+              bottom: Math.max(bottomBarHeight, insets.bottom) + PROGRESS_GAP,
             },
           ]}
           pointerEvents="none"
