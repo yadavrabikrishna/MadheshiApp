@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, type IconName } from '../../components';
 import { useNewsFeed, type NewsPost } from '../../features/news';
@@ -15,6 +16,9 @@ import { useTranslation } from '../../i18n';
 import type { NewsStackParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { NewsCard } from './NewsCard';
+
+/** List padding; side safe-area insets are added on top. */
+const PAGE_PADDING = 16;
 
 const keyExtractor = (post: NewsPost) => String(post.id);
 
@@ -27,6 +31,7 @@ export function NewsListScreen() {
   const { t } = useTranslation();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
   const navigation =
     useNavigation<NativeStackNavigationProp<NewsStackParamList, 'NewsList'>>();
   const feed = useNewsFeed();
@@ -138,9 +143,13 @@ export function NewsListScreen() {
     <FlatList
       testID="news-feed-list"
       style={styles.list}
-      contentContainerStyle={
-        feed.posts.length === 0 ? styles.emptyContent : styles.content
-      }
+      contentContainerStyle={[
+        feed.posts.length === 0 ? styles.emptyContent : styles.content,
+        {
+          paddingLeft: PAGE_PADDING + insets.left,
+          paddingRight: PAGE_PADDING + insets.right,
+        },
+      ]}
       data={feed.posts}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
@@ -163,8 +172,8 @@ export function NewsListScreen() {
 
 const createStyles = (theme: AppTheme) => ({
   list: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: 16 },
-  emptyContent: { flexGrow: 1, padding: 16 },
+  content: { padding: PAGE_PADDING },
+  emptyContent: { flexGrow: 1, padding: PAGE_PADDING },
   message: {
     flex: 1,
     alignItems: 'center' as const,

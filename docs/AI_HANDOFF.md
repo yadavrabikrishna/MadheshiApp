@@ -141,22 +141,19 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** No interrupted implementation task is recorded. V1.0.2 version-identity preparation (`1.0.2`, Android `versionCode 3`, iOS build number `3`) is the current baseline; no application feature implementation is active.
+**Handoff status:** Issue #158 implementation is complete on `fix/android-edge-to-edge-layout` (based on `develop` @ `e82e64e`); waiting for owner review and device testing. No implementation work is interrupted.
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-26
 
 **Current project context**
 
-- V1.0.1 remains the latest release tag and the latest version submitted to Google Play closed testing. The owner reports more than 15 tester addresses submitted and all testers installed; the 14-day period and production-access process remain in progress. Public production availability is not confirmed.
-- V1.0.2 version identity is prepared as app version `1.0.2`, Android `versionCode 3`, and iOS build number `3`. The values are synchronized across `package.json`, `package-lock.json`, Android Gradle, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
-- V1.0.2 feature scope has not yet been defined. The release notes and test report are initial templates; no feature, build, AAB, tag, Play upload or release is claimed.
+- Verify the push and any pull request on GitHub. Checks, results and the manual test matrix are in the Issue #158 checkpoint in `PROJECT_STATUS.md`.
+- Android build and device tests were not run.
 - Do not edit generated snapshots under `docs/notion/`; they are synchronized from Notion.
 
 **Next action**
 
-- Owner: define the V1.0.2 feature or bug-fix scope and acceptance criteria. Create each task-specific branch from the latest `develop`, following `CONTRIBUTING.md`.
-- Keep V1.0.1 Play testing and production-access status separate from V1.0.2 development. Update the V1.0.1 report only when new evidence or a confirmed Play outcome is available.
-- The exact source commit of the submitted V1.0.1 AAB is not recorded (see `docs/RELEASE_PREPARATION.md`); do not infer it from the Git tag.
+- Owner: run the manual test matrix, then review and merge into `develop`.
 
 ## Handoff quality checklist
 

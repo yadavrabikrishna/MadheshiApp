@@ -1,6 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, type ReactElement } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, type IconName } from '../../components';
 import {
@@ -20,6 +21,9 @@ import { ShareButton } from './ShareButton';
 import { useCachedArticle } from './useCachedArticle';
 import { useSavedArticle } from './useSavedArticle';
 
+/** Article padding; side safe-area insets are added on top. */
+const PAGE_PADDING = 16;
+
 type ArticleDetailScreenProps = NativeStackScreenProps<
   NewsStackParamList,
   'ArticleDetail'
@@ -35,6 +39,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
   const { t, language } = useTranslation();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
   const { articleId, fromSaved = false } = route.params;
   const isValidId = Number.isInteger(articleId) && articleId > 0;
 
@@ -65,6 +70,12 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
     ? saved.article ?? undefined
     : onlineArticle ?? cached.article ?? undefined;
 
+  // The loading and message views, which do not scroll.
+  const messageScreen = [
+    styles.screen,
+    { paddingLeft: insets.left, paddingRight: insets.right },
+  ];
+
   const renderMessage = (
     iconName: IconName,
     title: string,
@@ -85,7 +96,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
 
   if (!isValidId) {
     return (
-      <View style={styles.screen}>
+      <View style={messageScreen}>
         {renderMessage(
           'document-text-outline',
           t('news.article.notFound.title'),
@@ -97,7 +108,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
   }
 
   const loadingView = (
-    <View style={styles.screen}>
+    <View style={messageScreen}>
       <View style={styles.message}>
         <ActivityIndicator
           size="large"
@@ -113,7 +124,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
     return saved.status === 'loading' ? (
       loadingView
     ) : (
-      <View style={styles.screen}>
+      <View style={messageScreen}>
         {renderMessage(
           'document-text-outline',
           t('news.saved.unavailable.title'),
@@ -131,7 +142,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
     if (isError && !isFetching) {
       const kind = getArticleErrorKind(error);
       return (
-        <View style={styles.screen}>
+        <View style={messageScreen}>
           {kind === 'notFound'
             ? renderMessage(
                 'document-text-outline',
@@ -158,7 +169,13 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingLeft: PAGE_PADDING + insets.left,
+          paddingRight: PAGE_PADDING + insets.right,
+        },
+      ]}
       testID="article-scroll"
     >
       <View style={styles.column}>
@@ -212,7 +229,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
 
 const createStyles = (theme: AppTheme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { padding: PAGE_PADDING, paddingBottom: 32 },
   // A phone uses the full width; on a tablet the text stays a readable width.
   column: {
     width: '100%' as const,

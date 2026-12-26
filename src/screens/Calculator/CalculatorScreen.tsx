@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TopTabs, type TopTabOption } from '../../components';
 import {
@@ -29,6 +30,9 @@ export function CalculatorScreen() {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
+  // Applied once here for every calculator; the backgrounds stay full width.
+  const sidePadding = { paddingLeft: insets.left, paddingRight: insets.right };
 
   // Everything below is built from the SAVED settings in Redux (never from an
   // unsaved Settings draft). The language also lives in Redux, so changing it
@@ -100,7 +104,7 @@ export function CalculatorScreen() {
 
   // Exactly one calculator enabled: no navigation at all.
   if (layout.mode === 'single') {
-    return <View style={styles.container}>{content}</View>;
+    return <View style={[styles.container, sidePadding]}>{content}</View>;
   }
 
   const tabs: TopTabOption<CalculatorGroup>[] = layout.destinations.map(
@@ -127,12 +131,16 @@ export function CalculatorScreen() {
         value={group}
         onChange={openGroup}
         accessibilityLabel={t('calculator.tabs.label')}
+        style={sidePadding}
       />
-      {content}
+      <View testID="calculator-content" style={[styles.content, sidePadding]}>
+        {content}
+      </View>
     </View>
   );
 }
 
 const createStyles = (theme: AppTheme) => ({
   container: { flex: 1, backgroundColor: theme.colors.background },
+  content: { flex: 1 },
 });
