@@ -3,6 +3,10 @@ import {
   createBookmarksRepository,
   type BookmarksRepository,
 } from './bookmarksRepository';
+import {
+  createHistoryRepository,
+  type HistoryRepository,
+} from './historyRepository';
 import { runMigrations } from './migrations';
 import {
   createNewsCacheRepository,
@@ -17,6 +21,7 @@ export interface AppStorage {
   preferences: PreferencesRepository;
   bookmarks: BookmarksRepository;
   newsCache: NewsCacheRepository;
+  history: HistoryRepository;
 }
 
 let storagePromise: Promise<AppStorage> | null = null;
@@ -35,6 +40,7 @@ export function initializeStorage(): Promise<AppStorage> {
         preferences: createPreferencesRepository(db),
         bookmarks: createBookmarksRepository(db),
         newsCache: createNewsCacheRepository(db),
+        history: createHistoryRepository(db),
       };
     })();
     pending.catch(() => {
@@ -62,6 +68,16 @@ export async function initializeBookmarksStorage(): Promise<BookmarksRepository>
   return (await initializeStorage()).bookmarks;
 }
 
+/** The calculation history repository, on the same shared connection. */
+export async function initializeHistoryStorage(): Promise<HistoryRepository> {
+  return (await initializeStorage()).history;
+}
+
+export {
+  HISTORY_SNAPSHOT_VERSION,
+  createUnavailableHistoryRepository,
+} from './historyRepository';
+export type { HistoryRepository } from './historyRepository';
 export {
   BOOKMARK_SNAPSHOT_VERSION,
   createUnavailableBookmarksRepository,

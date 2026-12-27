@@ -65,6 +65,37 @@ export const MIGRATIONS: Migration[] = [
          ON news_article_cache (cached_at DESC)`,
     ],
   },
+  {
+    version: 4,
+    name: 'create_calculation_history',
+    // One table, but every query is scoped by `calculator_type`: each
+    // calculator has its own history. `id` is a stable client-generated ID,
+    // `account_id` stays NULL until account sync exists, and `deleted_at` is a
+    // tombstone (payload and result are blanked when it is set) so a future
+    // sync layer can propagate deletes. `fingerprint` identifies a calculation
+    // by its inputs, so a repeat updates the same row.
+    statements: [
+      `CREATE TABLE calculation_history (
+         id TEXT PRIMARY KEY NOT NULL,
+         calculator_type TEXT NOT NULL,
+         fingerprint TEXT NOT NULL,
+         snapshot_version INTEGER NOT NULL,
+         payload TEXT NOT NULL,
+         result TEXT NOT NULL,
+         pinned INTEGER NOT NULL DEFAULT 0,
+         pinned_at INTEGER,
+         calculated_at INTEGER NOT NULL,
+         created_at INTEGER NOT NULL,
+         updated_at INTEGER NOT NULL,
+         deleted_at INTEGER,
+         account_id TEXT
+       )`,
+      `CREATE UNIQUE INDEX idx_calculation_history_fingerprint
+         ON calculation_history (calculator_type, fingerprint)`,
+      `CREATE INDEX idx_calculation_history_order
+         ON calculation_history (calculator_type, pinned DESC, calculated_at DESC)`,
+    ],
+  },
 ];
 
 export function latestVersion(migrations: Migration[] = MIGRATIONS): number {

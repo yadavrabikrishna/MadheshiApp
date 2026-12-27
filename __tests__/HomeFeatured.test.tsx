@@ -101,9 +101,17 @@ describe('data selection and rendering', () => {
         .map(node => (node.props.testID as string).split('-').pop()),
     ).toEqual(['date', 'source']);
     expect(screen.getAllByText(/रवि यादव/)).toHaveLength(1);
-    // Only one card, and it is the newest post, not the older one.
-    expect(within(slot()).queryByText('Older headline')).toBeNull();
-    expect(screen.getAllByTestId('news-card-image')).toHaveLength(1);
+    // Both posts are featured, newest first.
+    expect(
+      within(slot())
+        .getAllByTestId(/^featured-news-carousel-slot-\d+$/)
+        .map(node => node.props.testID),
+    ).toEqual([
+      'featured-news-carousel-slot-30',
+      'featured-news-carousel-slot-20',
+    ]);
+    expect(within(slot()).getByText('Older headline')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('news-card-image')).toHaveLength(2);
   });
 
   it('shows the Featured News section title, and the shared header stays the only page heading', async () => {
@@ -131,7 +139,8 @@ describe('data selection and rendering', () => {
     await launchApp();
     await featuredCard();
     expect(screen.getByTestId('news-card-image-placeholder')).toBeOnTheScreen();
-    expect(screen.queryByTestId('news-card-image')).toBeNull();
+    // Only the second post has an image.
+    expect(screen.getAllByTestId('news-card-image')).toHaveLength(1);
   });
 
   it('has no author line, and still no category, when the post has no author', async () => {
@@ -154,7 +163,7 @@ describe('data selection and rendering', () => {
     expect(navigationRef.getCurrentRoute()?.name).not.toBe('ArticleDetail');
   });
 
-  it('is a static card with no excerpt (the Latest News slot holds only compact previews)', async () => {
+  it('shows cards with no excerpt (the Latest News slot holds only compact previews)', async () => {
     await launchApp();
     await featuredCard();
     expect(screen.queryByText('Test summary 30')).toBeNull();
@@ -183,12 +192,12 @@ describe('language and theme', () => {
     await chooseNepali(user);
 
     expect(screen.getByText(NEPALI_TITLE)).toBeOnTheScreen();
-    expect(screen.getByTestId('news-card-author')).toHaveTextContent(
+    expect(screen.getAllByTestId('news-card-author')[0]).toHaveTextContent(
       'लेखक: रवि यादव',
     );
     // Interface text and the date are localized...
     expect(screen.getByText('विशेष समाचार')).toBeOnTheScreen();
-    expect(within(slot()).getByText(/२०२६/)).toBeOnTheScreen();
+    expect(within(slot()).getAllByText(/२०२६/)[0]).toBeOnTheScreen();
     // ...and the title is unchanged after switching back, too.
     await user.press(
       screen.getByRole('button', { name: /^(Change language|भाषा)/ }),
@@ -318,5 +327,48 @@ describe('loading, empty and error', () => {
 
     expect(await featuredCard()).toBeOnTheScreen();
     expect(screen.queryByText(en['news.feed.error.title'])).toBeNull();
+  });
+});
+
+describe('carousel', () => {
+  it('features at most four real posts, newest first, each once', async () => {
+    feed = [30, 29, 28, 27, 26, 25].map(id =>
+      makeWordPressPost(id, { title: `Headline ${id}` }),
+    );
+    feed.splice(2, 0, makeWordPressPost(29, { title: 'Headline 29 again' }));
+    await launchApp();
+    await screen.findByRole('button', { name: /^Headline 30/ });
+    expect(
+      within(slot())
+        .getAllByTestId(/^featured-news-carousel-slot-\d+$/)
+        .map(node => node.props.testID.split('-').pop()),
+    ).toEqual(['30', '29', '28', '27']);
+    expect(within(slot()).queryByText('Headline 26')).toBeNull();
+  });
+
+  it('opens the article of the card that was tapped', async () => {
+    feed = [30, 29, 28].map(id =>
+      makeWordPressPost(id, { title: `Headline ${id}` }),
+    );
+    const { user, navigationRef } = await launchApp();
+    await user.press(
+      await screen.findByRole('button', { name: /^Headline 29/ }),
+    );
+    expect(await screen.findByText('Full body 29')).toBeOnTheScreen();
+    expect(navigationRef.getCurrentRoute()).toMatchObject({
+      name: 'ArticleDetail',
+      params: { articleId: 29 },
+    });
+  });
+
+  it('shows a single post as a plain card with no clones or dots', async () => {
+    feed = [makeWordPressPost(30, { title: NEPALI_TITLE })];
+    await launchApp();
+    expect(await featuredCard()).toBeOnTheScreen();
+    expect(
+      screen.queryByTestId('featured-news-carousel-dots', {
+        includeHiddenElements: true,
+      }),
+    ).toBeNull();
   });
 });

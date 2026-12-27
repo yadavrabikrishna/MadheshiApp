@@ -41,6 +41,9 @@ beforeEach(() => {
     makeWordPressPost(30, { title: FEATURED }),
     makeWordPressPost(20, { title: 'Second headline' }),
     makeWordPressPost(10, { title: 'Third headline' }),
+    makeWordPressPost(9, { title: 'Fourth headline' }),
+    // The first four posts are featured; this one is the first Latest News preview.
+    makeWordPressPost(8, { title: 'Fifth headline' }),
   ];
   installFakeWordPress((): FakeWordPressReply => {
     if (mode === 'offline') {
@@ -89,7 +92,7 @@ describe('fresh data', () => {
   it('shows the featured card and previews with no notice, skeleton or Retry', async () => {
     await launchApp();
     await featuredCard();
-    expect(await screen.findByTestId('news-preview-20')).toBeOnTheScreen();
+    expect(await screen.findByTestId('news-preview-8')).toBeOnTheScreen();
     expect(notice()).toBeNull();
     expect(screen.queryByTestId('news-state-skeleton')).toBeNull();
     expect(retryButtons()).toHaveLength(0);
@@ -100,7 +103,7 @@ describe('cache fallback', () => {
   it('shows the saved articles with one notice and one Retry when offline', async () => {
     await restartWithCache('offline');
     expect(await featuredCard()).toBeOnTheScreen();
-    expect(await screen.findByTestId('news-preview-20')).toBeOnTheScreen();
+    expect(await screen.findByTestId('news-preview-8')).toBeOnTheScreen();
     await waitFor(() => expect(notice()).not.toBeNull());
     expect(
       within(notice()!).getByText(en['news.feed.cachedNotice']),

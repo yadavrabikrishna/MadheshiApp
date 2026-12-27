@@ -29,7 +29,7 @@ async function tableNames(db: SqlDatabase): Promise<string[]> {
 }
 
 describe('migrations', () => {
-  it('creates the preferences, bookmarks and news cache tables on a fresh database', async () => {
+  it('creates the preferences, bookmarks, news cache and history tables on a fresh database', async () => {
     const db = createTestDatabase();
     expect(await getSchemaVersion(db)).toBe(0);
 
@@ -37,6 +37,7 @@ describe('migrations', () => {
     expect(await getSchemaVersion(db)).toBe(latestVersion(MIGRATIONS));
     expect(await tableNames(db)).toEqual([
       'article_bookmarks',
+      'calculation_history',
       'news_article_cache',
       'news_feed_cache',
       'preferences',

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Text, View, type TextInputInstance } from 'react-native';
 
 import { Dropdown, SegmentedControl, TextField } from '../../components';
 import {
@@ -70,6 +70,9 @@ const FIXED_AMOUNT = { per100: '100', per1000: '1,000' } as const;
 
 interface Props {
   calculator: InterestCalculatorKind;
+  /** Lets the screen keep the focused field above the keyboard. */
+  onFieldFocus?: (input: TextInputInstance | null) => void;
+  onFieldBlur?: (input: TextInputInstance | null) => void;
 }
 
 /**
@@ -77,7 +80,12 @@ interface Props {
  * that calculator's configuration; changes apply at once (and are saved by the
  * configuration layer), they are not part of the Calculator Settings draft.
  */
-export function InterestRateSettingsSection({ calculator }: Props) {
+export function InterestRateSettingsSection({
+  calculator,
+  onFieldFocus,
+  onFieldBlur,
+}: Props) {
+  const customRef = useRef<TextInputInstance>(null);
   const { t, formatDigits } = useTranslation();
   const dispatch = useAppDispatch();
   const styles = useThemedStyles(createStyles);
@@ -199,10 +207,15 @@ export function InterestRateSettingsSection({ calculator }: Props) {
           />
           {choice === 'custom' ? (
             <TextField
+              ref={customRef}
               label={t('interestRate.custom.label')}
               value={customText}
               onChangeText={changeCustom}
-              onBlur={() => setTouched(true)}
+              onFocus={() => onFieldFocus?.(customRef.current)}
+              onBlur={() => {
+                setTouched(true);
+                onFieldBlur?.(customRef.current);
+              }}
               keyboardType="decimal-pad"
               placeholder={t('interestRate.custom.placeholder')}
               hint={t('interestRate.custom.hint')}

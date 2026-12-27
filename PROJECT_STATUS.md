@@ -6,23 +6,32 @@
 
 - Repository: `yadavrabikrishna/MadheshiApp`.
 - Integration branch: `develop`; stable release branch: `main`.
-- Current app release: **V1.0.1 for Android**, version name `1.0.1`, Android `versionCode 2`; iOS build number `2` remains recorded but no iOS release is included.
-- Git release: annotated tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`, the PR #144 merge commit on `main` (2026-12-10).
-- Google Play: V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
-- AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
+- Current app release: **V1.0.2 for Android**, version name `1.0.2`, Android `versionCode 3`, submitted to Google Play for public production release; not yet tagged. iOS build number `3` is recorded but no iOS release is included.
+- Latest Git release: annotated tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`, the PR #144 merge commit on `main` (2026-12-10).
+- Google Play, V1.0.1 history (as of 2026-12-10): V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
+- V1.0.1 AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
 - Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
 - V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.3.0, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`.
 - App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; see `docs/RELEASE_PREPARATION.md` for identity files and release checks.
 
+## V1.0.2 release
+
+- Identity: version `1.0.2`, Android `versionCode 3`, iOS build number `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
+- Implementation is merged into `develop` @ `85fd82e`, including PR #160. `main` (`d362889`) does not contain it yet.
+- The Android AAB has been built and submitted to Google Play for public production release. Approval and public availability are not recorded. The AAB source commit and independent artifact verification are not recorded.
+- Checks: see `docs/releases/V1.0.2-TEST-REPORT.md`. `tsc`, lint and Metro bundles passed; Jest passed 2736/2736 tests in 110 suites but exits non-zero.
+- Remaining: merge the release documentation into `develop`, merge `develop` into `main`, tag `v1.0.2`, publish the GitHub release (source tag and notes only; no AAB or APK).
+- Next step: owner reviews and merges the documentation PR.
+
 ## Current application implementation
 
 The as-built description lives in the "Current implementation record" at the top of `docs/notion/V1_RELEASE_SCOPE.md` (generated; its authority is `develop`) and in `docs/PROJECT_STRUCTURE.md`. Summary of what is merged into `develop`:
 
-- **Shell and Home:** four bottom tabs (Home, News, Calculator, Settings); Home greeting, featured news, latest news and quick calculator shortcuts; localized header with configurable shortcuts.
+- **Shell and Home:** four bottom tabs (Home, News, Calculator, Settings); Home greeting, bundled roadmap announcements, a featured news carousel, latest news and quick calculator shortcuts; localized header with configurable shortcuts.
 - **News:** paginated read-only WordPress feed, article detail, native sharing of the canonical URL, bookmarks / Saved News with offline reading, SQLite feed and article cache. Not implemented: category browsing/filtering and News search.
-- **Calculators:** Simple and Compound Interest (shared UI, separate persisted rate settings), AD and BS Age, Terai and Hill/Mountain Land, and the optional Basic Calculator (disabled by default; enabled automatically if every calculator would be disabled). Result actions: Copy, Share as image, Save Image to the gallery (album `Madheshi`).
-- **Settings and support:** language (`en`/`np`), theme, startup screen, calculator visibility, interest rate settings, header shortcuts, Saved News, About Madheshi, offline Help & FAQ, Privacy Policy (opens https://madheshi.com/privacy-policy/), and Check for Updates (Google Play in-app updates, `docs/IN_APP_UPDATES.md`).
+- **Calculators:** Simple and Compound Interest (shared UI, separate persisted rate settings), AD and BS Age, Terai and Hill/Mountain Land, and the optional Basic Calculator (disabled by default; enabled automatically if every calculator would be disabled). Result actions: Copy, Share as image, Save Image to the gallery (album `Madheshi`). Separate local history for Simple Interest, Compound Interest, Terai Land, Hill Land and Basic Calculator (SQLite migration 4); no Age history.
+- **Settings and support:** language (`en`/`np`), theme, startup screen, calculator visibility, interest rate settings, header shortcuts, Saved News, About Madheshi, offline Help & FAQ, Share App, Privacy Policy (opens https://madheshi.com/privacy-policy/), and Check for Updates (Google Play in-app updates, `docs/IN_APP_UPDATES.md`).
 - **Release identity:** final names, identifiers and version (Issue #126); Android launcher icons; launch screens without React Native branding.
 - Not delivered: BS<->AD conversion, calendar/Panchanga/notifications, accounts, cloud sync, a separate backend.
 
@@ -37,6 +46,8 @@ The following V1.0.1 work is merged into `main` through PR #144 and is also inte
 - PR #143 — News source and author metadata across Article Detail, News list and Home, including cached/saved metadata.
 - PR #144 — release preparation for V1.0.1, including version identity, release notes, test report and changelog.
 - Earlier V1 work includes the navigation, calculators, News, saved/offline reading, app identity, launcher icons, support screens and in-app update flow. Consult Git history and the merged PR list for the complete implementation record.
+
+The following V1.0.2 work is merged into `develop`: PR #147 (version baseline), #149 and #151 (calculation history), #153 (Share App), #155 (Home announcements), #157 (Featured News carousel), #159 (edge-to-edge layout) and #160 (history filename fix).
 
 Do not treat old per-task checkpoint entries later in this file as current branch or PR status; they are retained as historical handoff records.
 
@@ -89,9 +100,15 @@ V1.0.0 was the first Android release, tagged `v1.0.0`. Historical build/signing 
 - **Artifact provenance:** exact AAB source commit, SHA-256, and independent signature/package identity verification are not recorded. Keep these unknown unless verified from the actual artifact/build environment.
 - **GitHub Release:** should remain marked as a pre-release while public production availability is pending. Do not attach the Play AAB.
 
+### V1.0.2 (Android)
+
+- **Git:** merged into `develop`; not yet on `main`; tag and GitHub release not yet created.
+- **Google Play:** submitted for public production release. Approval and public availability not recorded.
+- **Unverified:** AAB source commit, independent artifact verification, and the device checks listed as not recorded in the test report.
+
 ### Next release
 
-No subsequent version number or feature scope has been approved in this status record. Start new development tasks from the latest `develop` using a task-specific branch. Do not bump `package.json`, Android `versionCode`, iOS build number, or `ReleaseIdentity.test.ts` until the next release scope and version are agreed. For every Play upload, Android `versionCode` must increase.
+No later version is prepared. It will be prepared separately after V1.0.2 is tagged and released. Start new development tasks from the latest `develop` using a task-specific branch, and agree the target version before updating `package.json`, `package-lock.json`, Android `versionCode`, iOS build number and `ReleaseIdentity.test.ts` together. For every Play upload, Android `versionCode` must increase.
 
 ## Required agent handoff protocol
 
@@ -115,6 +132,39 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
+### Checkpoint — V1.0.2 release documentation, 2026-12-27 (branch `chore/finalize-v1.0.2-release-docs` from `develop` @ `85fd82e`)
+
+- Documentation only: `CHANGELOG.md`, `README.md`, this file, `docs/AI_HANDOFF.md`, `docs/RELEASE_PREPARATION.md`, `docs/PROJECT_STRUCTURE.md` and the V1.0.2 release notes and test report.
+- No source code, version, native configuration, dependency or build artifact changed. Application tests were not re-run for this documentation change.
+- Next action: owner reviews and merges the PR into `develop`.
+
+### Checkpoint — Calculator history filename case collision, 2026-12-26 (branch `fix/history-module-case-collision` from `develop` @ `45cc906`; merged through PR #160)
+
+- Cause: `X.tsx` and `x.ts` pairs in `src/screens/Calculator/history/`. TypeScript and Jest try `.ts` before `.tsx`, so on a case-insensitive filesystem the component import loaded the helper.
+- Fix: `git mv` of `basicCalculatorHistory.ts`, `interestHistory.ts`, `landHistory.ts` (now `*HistoryUtils.ts`) and `interestHistory.test.ts` (now `interestHistoryUtils.test.ts`); import paths updated in six source files and that test. Exports and behaviour unchanged.
+- Run on Linux (case-sensitive): `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npx eslint src/screens/Calculator` exit 0; `npx jest --ci --no-cache` 110/110 suites and 2736/2736 tests passed but **exit 1** ("Jest environment has been torn down" errors, also seen before this change); Android and iOS Metro release bundles exit 0.
+- Before this change, the same rename was also checked on an emulated case-insensitive filesystem (`tsc` passed, 2736/2736 tests passed, both bundles built).
+- Run on Windows by the owner, all successful: `npx tsc --noEmit`, `npm run lint` and `npx eslint src/screens/Calculator`.
+- Not performed for PR #160: macOS checks, Gradle or Xcode release builds, and physical-device regression testing.
+
+### Checkpoint — Issue #158: Android edge-to-edge layout, 2026-12-26 (branch `fix/android-edge-to-edge-layout` from `develop` @ `e82e64e`; merged through PR #159)
+
+- Side safe-area insets: Calculator (tabs and content), Calculator Settings (content and footer), Settings, News list, Article Detail and Saved Articles. Backgrounds stay full width.
+- Calculator Settings uses `useKeyboardAwareForm` (hook unchanged); the footer moves above the keyboard.
+- The update progress banner sits 12 above the tallest measured bottom bar (`src/components/common/bottomBars.ts`): the tab bar, or the Calculator Settings footer while that screen is focused. No tab bar height is assumed. On other screens without a tab bar it keeps the tab bar position. It is still behind an open keyboard, as before.
+- Files: `TopTabs.tsx`, `AppUpdateHost.tsx`, `CalculatorScreen.tsx`, `ArticleDetailScreen.tsx`, `NewsListScreen.tsx`, `SavedArticlesScreen.tsx`, `CalculatorSettingsScreen.tsx`, `InterestRateSettingsSection.tsx`, `SettingsScreen.tsx`, `AppNavigator.tsx`, `components/index.ts`, new `bottomBars.ts`, new `__tests__/SafeAreaLayout.test.tsx`, `CHANGELOG.md`, this file and `docs/AI_HANDOFF.md`.
+- Checks: `npx jest`: 110 suites, 2736 tests passed, but exit code 1 with "Jest environment has been torn down" errors, which `develop` also has (2717 tests passed, exit code 1). `npx tsc --noEmit` and `npm run lint`: exit code 0. The new banner tests for measured heights failed on `99913de` and pass now.
+- The agent environment had no Android SDK, so the agent ran no Android build or device test. The owner's physical-device checks are below, as recorded in the PR #159 description.
+
+| Physical Android device check | Status |
+|---|---|
+| Safe-area layout | Verified |
+| Calculator Settings keyboard | Verified |
+| Footer behavior | Verified |
+| Update progress banner positioning | Verified |
+
+- Qualification: device models, Android versions, navigation modes and orientations were not recorded. This is not exhaustive device compatibility testing.
+
 ### Current repository and release state — 2026-12-10
 
 - `main` contains the V1.0.1 release-preparation merge (PR #144); tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`.
@@ -122,6 +172,35 @@ Never report a check as passed unless it was executed and its output reviewed. N
 - V1.0.1 is in Google Play closed testing; production access/public production is not confirmed.
 - Current known verification gaps: AAB source commit and artifact hash not recorded; no fresh complete automated test run against the final release commit; compound-period feature has no recorded physical-device verification.
 - Next action: owner defines the next feature/bug scope. Create a task-specific branch from the latest `develop`; defer any next-version bump until a release target is agreed.
+
+### Checkpoint — Issue #156: Home Featured News carousel, 2026-12-14 (branch `feature/home-featured-news-carousel` from `develop` @ `97faf17`; no PR, not merged)
+
+- `src/screens/Home/ResponsiveCarousel.tsx` (new, generic): 1 / 2 / 3 cards by window width (`cardsForWidth`: <600, 600–899, ≥900), slot = (container + 12 gap) / cards, snaps one card at a time. Looping uses `visible` clones at each end and an un-animated hop after a slide lands in a clone area; auto-advance (5 s, one card) only when there are more items than cards in view, app foreground, not dragging, reduce-motion off; timers and subscriptions cleared on unmount. When everything fits it is a static row (no clones, dots, timer).
+- `src/screens/Home/carouselHooks.ts` (new): `useAppForeground` and `useReduceMotion`, extracted from `AnnouncementCarousel` (behaviour unchanged, its tests untouched and passing) and shared with the new carousel.
+- `FeaturedNewsSection` now renders `selectFeaturedPosts` (first 4 suitable posts, no repeated ID; `features/news/featured.ts`) in the carousel; status UI (skeleton, cached notice, error, empty) unchanged. `selectLatestPosts` accepts several featured posts and `LatestNewsSection` starts after all four, so no article repeats on Home.
+- Tests: new `ResponsiveCarousel.test.tsx`, selector tests, three carousel tests in `HomeFeatured`; `HomeLatestNews`/`HomeNewsStates` fixtures updated for the four-post featured set.
+- Not verified: no device or emulator testing; real swipe/snap feel, card heights across languages on a tablet, and the 600/900 breakpoints on real devices are untested.
+
+### Checkpoint — Issue #154: Home announcement carousel, 2026-12-14 (branch `feature/home-announcement-carousel` from `develop` @ `38c2806`; no PR, not merged)
+
+- `src/features/announcements`: source-independent `Announcement` model (stable id, category, `{en,np}` title/description, Ionicons icon, status, sortOrder, active, optional target), `AnnouncementProvider` interface, bundled `localAnnouncementProvider` (words come from the translation files), `selectAnnouncements` (active only, sorted, de-duplicated) and `useAnnouncements` (failure shows nothing; no state set after unmount). A future Firebase/WordPress provider only has to map into the model.
+- `src/screens/Home`: reusable `AnnouncementCarousel` (presentational; `items` prop) and `HomeAnnouncements` (heading + provider), rendered inside `HomeGreeting`. Looping uses one clone page at each end; auto-advance every 5 s only with 2+ items, app in foreground, no drag and reduce-motion off; timers and the AppState/AccessibilityInfo subscriptions are removed on unmount. Empty renders nothing; one item is a plain card.
+- Out of scope and not done: the announced tools, Firebase/WordPress, remote requests, tap targets.
+
+### Checkpoint — Issue #150: Basic Calculator history, 2026-12-11 (branch `feature/basic-calculator-history` from `develop` @ `47b6a38`, which includes #148/#149; PR to `develop` not merged)
+
+- Reuses the #148 infrastructure: a fifth type `basicCalculator` in `HISTORY_CALCULATOR_TYPES` (no migration; `calculator_type` is plain text), the same repository, slice, selector and `CalculationHistory` component.
+- `CalculationHistory` gained two optional props: `onSelect` (tap restores instead of expanding) and `scrollable` (compact, scrolling list). Other calculators are unaffected.
+- `BasicCalculatorView` saves a calculation only when `=` has just finished it; restore sets the saved tokens and result and is not saved again. Fingerprint = the expression. Device-testing follow-up: `CalculationHistory` has a `compact` mode (used only by the Basic Calculator) with oldest-first order, no pins, no times and a header Clear All; the Basic screen no longer scrolls (only the history list does). The four other histories are unchanged.
+- Verification: see the PR description. No Android/iOS device or emulator testing was done.
+
+### Checkpoint — Issue #148: separate calculation history, 2026-12-11 (branch `feature/calculation-history` from `develop` @ `f178172`, which includes #147; PR to `develop` not merged)
+
+- Added migration 4 `calculation_history` (stable text `id`, `calculator_type`, unique `(calculator_type, fingerprint)`, `payload`/`result` JSON with `snapshot_version`, `pinned`/`pinned_at`, `calculated_at`/`created_at`/`updated_at`, tombstone `deleted_at`, nullable `account_id`). Deleting blanks the stored data; no row limit is imposed.
+- `HistoryRepository` (`src/storage/historyRepository.ts`) takes the calculator type on every call; `calculationHistory` slice and selector are per type, with no combined list. Redux holds live state; SQLite holds the data.
+- One reusable `CalculationHistory` component (`src/screens/Calculator/history`) is used by `InterestHistory` (Simple, Compound) and `LandHistory` (Terai, Hill). Entries are recalculated from their stored inputs and drawn with the existing `SimpleInterestResultCard` / `LandResultCard`, so Copy, Share and Save Image are the existing actions and the live inputs are untouched. BS Age and AD Age are unchanged.
+- Verification: see the PR description. No Android/iOS device or emulator testing was done.
+- Next action: owner review of the PR; account sync is future work (columns are prepared only).
 
 ### Historical task checkpoints
 

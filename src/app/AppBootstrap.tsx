@@ -14,6 +14,9 @@ import { hydrateInterestRateConfig } from '../features/interestRateConfig';
 import { hydratePreferences } from '../features/preferences';
 import {
   createUnavailableBookmarksRepository,
+  createUnavailableHistoryRepository,
+  initializeHistoryStorage,
+  type HistoryRepository,
   createUnavailablePreferencesRepository,
   initializeBookmarksStorage,
   initializeNewsCacheStorage,
@@ -44,6 +47,8 @@ interface AppBootstrapProps {
   initializeBookmarks?: () => Promise<BookmarksRepository>;
   /** Opens the offline news cache on the same connection. Defaults to the real database. */
   initializeNewsCache?: () => Promise<NewsCacheRepository>;
+  /** Opens calculation history storage on the same connection. Defaults to the real database. */
+  initializeHistory?: () => Promise<HistoryRepository>;
 }
 
 export function AppBootstrap({
@@ -51,6 +56,7 @@ export function AppBootstrap({
   initializeStorage = initializePreferencesStorage,
   initializeBookmarks = initializeBookmarksStorage,
   initializeNewsCache = initializeNewsCacheStorage,
+  initializeHistory = initializeHistoryStorage,
 }: AppBootstrapProps) {
   const [store, setStore] = useState<AppStore | null>(null);
   const systemMode = useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -77,10 +83,17 @@ export function AppBootstrap({
       } catch (error) {
         newsCacheRepository = createUnavailableNewsCacheRepository(error);
       }
+      let historyRepository;
+      try {
+        historyRepository = await initializeHistory();
+      } catch (error) {
+        historyRepository = createUnavailableHistoryRepository(error);
+      }
       const appStore = createAppStore({
         preferencesRepository,
         bookmarksRepository,
         newsCacheRepository,
+        historyRepository,
         getSystemTheme,
       });
       // Both are loaded before anything renders, so the Calculator navigation is
@@ -100,7 +113,12 @@ export function AppBootstrap({
     return () => {
       cancelled = true;
     };
-  }, [initializeStorage, initializeBookmarks, initializeNewsCache]);
+  }, [
+    initializeStorage,
+    initializeBookmarks,
+    initializeNewsCache,
+    initializeHistory,
+  ]);
 
   if (store === null) {
     const waiting = themes[systemMode];

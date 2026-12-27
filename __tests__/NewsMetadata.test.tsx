@@ -191,31 +191,31 @@ describe('News list', () => {
 });
 
 describe('Home', () => {
-  it('shows Date · Source (author moves above the title) on the featured card and the latest previews', async () => {
+  it('shows Date · Source (author moves above the title) on the featured cards', async () => {
     await launchApp();
     const featured = await screen.findByTestId('news-card-meta-70');
     expect(partsOf(featured)).toEqual(['date', 'source']);
-    expect(screen.getByTestId('news-card-author')).toHaveTextContent(
+    expect(screen.getAllByTestId('news-card-author')[0]).toHaveTextContent(
       'By रवि यादव',
     );
     expect(
       within(featured).getByRole('link', { name: SOURCE_NAME }),
     ).toBeOnTheScreen();
 
-    const latest = screen.getByTestId('home-section-latestNews');
-    await within(latest).findByTestId('news-preview-meta-60');
-    expect(partsOf(within(latest).getByTestId('news-preview-meta-60'))).toEqual(
-      ['date', 'source'],
-    );
-    expect(partsOf(within(latest).getByTestId('news-preview-meta-50'))).toEqual(
-      ['date'],
-    );
-    expect(within(latest).getAllByTestId('news-preview-author')).toHaveLength(
-      2,
-    );
-    expect(partsOf(within(latest).getByTestId('news-preview-meta-40'))).toEqual(
-      ['date'],
-    );
+    // The four posts are all featured cards now (Latest News starts after them).
+    const slot = screen.getByTestId('home-section-featuredNews');
+    expect(partsOf(within(slot).getByTestId('news-card-meta-60'))).toEqual([
+      'date',
+      'source',
+    ]);
+    expect(partsOf(within(slot).getByTestId('news-card-meta-50'))).toEqual([
+      'date',
+    ]);
+    expect(partsOf(within(slot).getByTestId('news-card-meta-40'))).toEqual([
+      'date',
+    ]);
+    // 70, 60 and 50 have an author line; 40 has none.
+    expect(within(slot).getAllByTestId('news-card-author')).toHaveLength(3);
     expect(StyleSheet.flatten(featured.props.style)).toMatchObject({
       flexDirection: 'row',
       justifyContent: 'space-between',
@@ -244,7 +244,7 @@ describe('Home', () => {
 
     const featured = await screen.findByTestId('news-card-meta-70');
     expect(partsOf(featured)).toEqual(['date', 'source']);
-    expect(screen.getByTestId('news-card-author')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('news-card-author')[0]).toBeOnTheScreen();
     expect(screen.getByText(SOURCE_NAME)).toBeOnTheScreen();
   });
 });

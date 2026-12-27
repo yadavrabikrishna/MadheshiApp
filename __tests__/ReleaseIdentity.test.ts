@@ -14,7 +14,7 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 const APP_ID = 'com.madheshi';
 const DISPLAY_NAME = 'Madheshi';
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 
 describe('JavaScript', () => {
   it('uses the final name and version', () => {
@@ -31,7 +31,7 @@ describe('Android', () => {
     expect(gradle).toContain(`namespace "${APP_ID}"`);
     expect(gradle).toContain(`applicationId "${APP_ID}"`);
     expect(gradle).toContain(`versionName "${VERSION}"`);
-    expect(gradle).toMatch(/versionCode 2\b/);
+    expect(gradle).toMatch(/versionCode 3\b/);
   });
 
   it('keeps the Kotlin sources in the matching package directory', () => {
@@ -77,7 +77,7 @@ describe('iOS', () => {
     expect(
       project.match(new RegExp(`MARKETING_VERSION = ${VERSION};`, 'g')),
     ).toHaveLength(2);
-    expect(project.match(/CURRENT_PROJECT_VERSION = 2;/g)).toHaveLength(2);
+    expect(project.match(/CURRENT_PROJECT_VERSION = 3;/g)).toHaveLength(2);
   });
 
   it('shows the final display name and registers the same component name', () => {

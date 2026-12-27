@@ -141,24 +141,21 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** No interrupted implementation task is currently recorded. V1.0.1 release preparation was merged into `main` through PR #144 and tagged `v1.0.1` at commit `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`. PRs #138 (Compound Interest compounding period), #142 (Contact Us) and #143 (News attribution) are included in that release.
+**Handoff status:** V1.0.2 release documentation, on `chore/finalize-v1.0.2-release-docs` (based on `develop` @ `85fd82e`), awaiting owner review.
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-27
 
 **Current project context**
 
-- `main` contains the V1.0.1 release snapshot and tag `v1.0.1`; `develop` remains the integration branch for future work.
-- V1.0.1 has been submitted to Google Play closed testing. The owner reports more than 15 tester email addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
-- The exact source commit used to generate the submitted AAB is not recorded. Do not infer it from the Git tag. Artifact SHA-256 and independent package/signing verification are also not recorded.
-- The test report documents PR-level automated checks and owner-reported physical-device verification. It does not claim a fresh complete test run on the final release commit.
-- Release notes, test report, changelog, README, project status and release-preparation documentation are being aligned with the tagged state in the current documentation-maintenance PR.
-- Generated snapshots in `docs/notion/` are synchronized from Notion; never edit them manually.
+- V1.0.2 implementation is merged into `develop`; `main` does not contain it yet.
+- The Android AAB has been built and submitted to Google Play for public production release. Approval and public availability are not recorded. Do not rebuild or resubmit it as part of release documentation.
+- Unknown facts are listed in `docs/releases/V1.0.2-TEST-REPORT.md`. Do not fill them in without evidence.
+- Never attach an AAB or APK to GitHub.
+- Do not edit generated snapshots under `docs/notion/`.
 
 **Next action**
 
-- Owner: define the next feature or bug-fix scope and its acceptance criteria. Start the task from the latest `develop` using a task-specific branch, following `CONTRIBUTING.md`.
-- Do not bump the app version, Android `versionCode`, iOS build number or `ReleaseIdentity.test.ts` merely to begin development. Agree the next release target first, then update all version identity files together.
-- Owner: continue monitoring Google Play closed-testing eligibility and production-access status. Update the V1.0.1 test report only when new evidence or a confirmed Play outcome is available.
+- Owner: review and merge the documentation PR into `develop`. Then merge `develop` into `main`, tag `v1.0.2` and publish the GitHub release (source tag and notes only).
 
 ## Handoff quality checklist
 

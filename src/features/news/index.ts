@@ -13,8 +13,10 @@ export {
   type ShareOutcome,
 } from './shareArticle';
 export {
+  HOME_FEATURED_NEWS_LIMIT,
   HOME_LATEST_NEWS_LIMIT,
   selectFeaturedPost,
+  selectFeaturedPosts,
   selectLatestPosts,
 } from './featured';
 export { formatPostDate } from './formatPostDate';

@@ -10,6 +10,32 @@ export const np: Translations = {
   'screens.home.headerTitle': 'मधेशी',
   'home.greeting.title': 'नमस्कार!',
   'home.greeting.subtitle': 'आजका समाचार र उपयोगी सेवाहरू',
+  'home.announcements.title': 'मधेशीमा छिट्टै आउँदैछ',
+  'home.announcements.calculator': 'क्यालकुलेटर',
+  'home.announcements.tool': 'उपकरण',
+  'home.announcements.planned': 'योजनामा',
+  'home.announcements.upcoming': 'छिट्टै आउँदैछ',
+  'home.announcements.position': 'सूचना {current} / {total}',
+  'announcements.bsAdConverter.title': 'वि.सं. ↔ ई.सं. मिति परिवर्तक',
+  'announcements.bsAdConverter.description':
+    'विक्रम संवत् र अंग्रेजी पात्रो बीच मिति परिवर्तन गर्नुहोस्',
+  'announcements.unitConverter.title': 'एकाइ परिवर्तक',
+  'announcements.unitConverter.description':
+    'लम्बाइ, तौल, क्षेत्रफल, आयतन आदि परिवर्तन गर्नुहोस्',
+  'announcements.traditionalMeasurements.title': 'परम्परागत नेपाली नाप',
+  'announcements.traditionalMeasurements.description':
+    'मुरी, पाथी, माना जस्ता नाप प्रयोग गर्नुहोस्',
+  'announcements.emi.title': 'ईएमआई क्यालकुलेटर',
+  'announcements.emi.description': 'ऋणको किस्ता र कुल ब्याजको योजना बनाउनुहोस्',
+  'announcements.loanManager.title': 'ऋण व्यवस्थापक',
+  'announcements.loanManager.description':
+    'दिएका वा लिएका ऋण, बाँकी र भुक्तानी ट्र्याक गर्नुहोस्',
+  'announcements.shareManager.title': 'सेयर व्यवस्थापक',
+  'announcements.shareManager.description':
+    'आफ्ना सेयर होल्डिङ र अभिलेख राख्नुहोस्',
+  'announcements.groupSaving.title': 'समूह बचत',
+  'announcements.groupSaving.description':
+    'समूहसँग मिलेर बचत व्यवस्थापन गर्नुहोस्',
   'home.sections.featuredNews': 'विशेष समाचार',
   'home.sections.quickTools': 'छिटो औजारहरू',
   'home.sections.latestNews': 'ताजा समाचार',
@@ -160,6 +186,24 @@ export const np: Translations = {
   'land.mixed.hint':
     'कुनै पनि खाना भर्नुहोस्, जस्तै 1 बिघा, 4 कठ्ठा, 10 धुर। खाली खानालाई शून्य मानिन्छ।',
   'land.mixed.placeholder': '0',
+  'history.title': 'इतिहास',
+  'history.empty':
+    'अहिलेसम्म कुनै हिसाब सुरक्षित छैन। तपाईंले गरेको प्रत्येक हिसाब यहाँ सुरक्षित हुन्छ।',
+  'history.pinnedHeading': 'पिन गरिएका',
+  'history.recentHeading': 'हालैका',
+  'history.pin': 'पिन गर्नुहोस्',
+  'history.unpin': 'पिन हटाउनुहोस्',
+  'history.pinLabel': 'यो हिसाब पिन गर्नुहोस्',
+  'history.unpinLabel': 'यो हिसाबको पिन हटाउनुहोस्',
+  'history.deleteLabel': 'यो हिसाब मेटाउनुहोस्',
+  'history.clearAll': 'सबै हटाउनुहोस्',
+  'history.clearConfirm': 'पिन नगरिएका सबै हिसाब हटाउने? पिन गरिएका रहनेछन्।',
+  'history.clearConfirmYes': 'हटाउनुहोस्',
+  'history.clearConfirmNo': 'रद्द गर्नुहोस्',
+  'history.unreadable': 'यो सुरक्षित हिसाब देखाउन सकिएन।',
+  'history.loadError': 'इतिहास लोड गर्न सकिएन।',
+  'history.actionError':
+    'इतिहास अद्यावधिक गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।',
   'land.terai.calculate': 'हिसाब गर्नुहोस्',
   'land.unit.bigha': 'बिघा',
   'land.unit.kattha': 'कठ्ठा',
@@ -383,6 +427,11 @@ export const np: Translations = {
   'settings.support.contact': 'हामीलाई सम्पर्क गर्नुहोस्',
   'settings.support.contact.description':
     'इमेलमार्फत हामीसँग सम्पर्क गर्नुहोस्',
+  'settings.support.share': 'एप साझा गर्नुहोस्',
+  'settings.support.share.description':
+    'साथीभाइ र परिवारलाई मधेशीमा निम्त्याउनुहोस्',
+  'settings.support.share.message':
+    'मधेशी पत्ता लगाउनुहोस्!\n\nनेपाली समाचार पढ्नुहोस् र ब्याज, उमेर तथा जग्गा नापका उपयोगी क्यालकुलेटरहरू प्रयोग गर्नुहोस् — सबै एउटै एपमा।\n\nगुगल प्लेबाट मधेशी डाउनलोड गर्नुहोस्:',
   'settings.support.comingSoon': 'छिट्टै आउँदैछ',
   'contact.title': 'हामीलाई सम्पर्क गर्नुहोस्',
   'contact.email.label': 'इमेल',

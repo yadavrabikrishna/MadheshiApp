@@ -1,8 +1,9 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { Icon, type IconName } from '../components';
+import { Icon, useReportBottomBar, type IconName } from '../components';
 import { selectStartupScreen } from '../features/preferences';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { AboutScreen } from '../screens/About/AboutScreen';
@@ -73,6 +74,23 @@ const TABS: {
   },
 ];
 
+/**
+ * Fills the tab bar behind its buttons (it draws nothing) to report the bar's
+ * real height, which React Navigation does not expose outside the navigator.
+ */
+function TabBarMeasure() {
+  const onLayout = useReportBottomBar();
+  return (
+    <View
+      testID="tab-bar-measure"
+      style={StyleSheet.absoluteFill}
+      onLayout={onLayout}
+    />
+  );
+}
+
+const renderTabBarMeasure = () => <TabBarMeasure />;
+
 /** The four bottom tabs. Unchanged; they now sit inside the root stack. */
 function TabNavigator() {
   const theme = useAppTheme();
@@ -98,6 +116,7 @@ function TabNavigator() {
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '500', marginBottom: 4 },
         tabBarHideOnKeyboard: true,
+        tabBarBackground: renderTabBarMeasure,
       }}
     >
       {TABS.map(tab => (

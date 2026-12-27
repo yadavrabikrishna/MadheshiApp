@@ -44,6 +44,10 @@ beforeEach(() => {
   mode = 'online';
   feed = [
     makeWordPressPost(70, { title: FEATURED_TITLE }),
+    // Featured News shows the first four posts, so Latest News starts at the fifth.
+    makeWordPressPost(69, { title: 'Featured filler 69' }),
+    makeWordPressPost(68, { title: 'Featured filler 68' }),
+    makeWordPressPost(67, { title: 'Featured filler 67' }),
     makeWordPressPost(60, {
       title: NEPALI_TITLE,
       date: '2026-11-25T08:00:00',
@@ -86,7 +90,7 @@ async function chooseNepali(user: App['user']) {
 }
 
 describe('rendering and selection', () => {
-  it('lists the posts after the featured one, newest first, with author, title and Date · Source (no category)', async () => {
+  it('lists the posts after the four featured ones, newest first, with author, title and Date · Source (no category)', async () => {
     await launchApp();
     await ready();
     expect(previewIds()).toEqual(['60', '50', '40']);
@@ -126,16 +130,19 @@ describe('rendering and selection', () => {
     await ready();
     expect(within(latest()).queryByText(FEATURED_TITLE)).toBeNull();
     expect(screen.getAllByText(FEATURED_TITLE)).toHaveLength(1);
-    expect(screen.queryByTestId('news-preview-70')).toBeNull();
+    // None of the four featured posts is previewed again.
+    for (const id of [70, 69, 68, 67]) {
+      expect(screen.queryByTestId(`news-preview-${id}`)).toBeNull();
+    }
   });
 
   it('shows at most five previews', async () => {
-    feed = [70, 69, 68, 67, 66, 65, 64, 63].map(id =>
+    feed = [70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60].map(id =>
       makeWordPressPost(id, { title: `Headline ${id}` }),
     );
     await launchApp();
-    await screen.findByTestId('news-preview-69');
-    expect(previewIds()).toEqual(['69', '68', '67', '66', '65']);
+    await screen.findByTestId('news-preview-66');
+    expect(previewIds()).toEqual(['66', '65', '64', '63', '62']);
   });
 
   it('uses the placeholder for a post without an image', async () => {

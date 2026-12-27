@@ -7,13 +7,14 @@ import { Icon, type IconName } from '../../components';
 import {
   PRIVACY_POLICY_URL,
   openExternalLink,
+  shareApp,
   type OpenLinkResult,
 } from '../../features/about';
 import { useTranslation, type TranslationKey } from '../../i18n';
 import type { RootStackParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 
-type EntryId = 'about' | 'help' | 'privacy' | 'contact';
+type EntryId = 'about' | 'help' | 'privacy' | 'contact' | 'share';
 
 interface SupportEntry {
   id: EntryId;
@@ -48,6 +49,12 @@ const ENTRIES: readonly SupportEntry[] = [
     labelKey: 'settings.support.contact',
     descriptionKey: 'settings.support.contact.description',
   },
+  {
+    id: 'share',
+    icon: 'share-social-outline',
+    labelKey: 'settings.support.share',
+    descriptionKey: 'settings.support.share.description',
+  },
 ];
 
 /**
@@ -58,6 +65,7 @@ const ENTRIES: readonly SupportEntry[] = [
  */
 function useOpeners(
   openPrivacyPolicy: () => void,
+  share: () => void,
 ): Partial<Record<EntryId, () => void>> {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -66,10 +74,11 @@ function useOpeners(
     help: () => navigation.navigate('Help'),
     privacy: openPrivacyPolicy,
     contact: () => navigation.navigate('Contact'),
+    share,
   };
 }
 
-/** The "About & Support" group of the Settings screen (four entries; Privacy Policy opens the official web page). */
+/** The "About & Support" group of the Settings screen (five entries; Privacy Policy opens the official web page). */
 export function AboutSupportSection() {
   const { t } = useTranslation();
   const theme = useAppTheme();
@@ -84,7 +93,11 @@ export function AboutSupportSection() {
     const result = await openExternalLink(PRIVACY_POLICY_URL);
     setPrivacyProblem(result === 'opened' ? null : result);
   }, []);
-  const openers = useOpeners(openPrivacyPolicy);
+  // Share App opens the system share sheet (React Native's built-in Share).
+  const share = useCallback(() => {
+    shareApp(t('settings.support.share.message'));
+  }, [t]);
+  const openers = useOpeners(openPrivacyPolicy, share);
 
   return (
     <View style={styles.section} testID="settings-about-support">

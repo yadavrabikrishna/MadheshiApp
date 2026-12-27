@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { AppState, Modal, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '../../components';
+import { Button, useBottomBarHeight } from '../../components';
 import {
   checkForUpdates,
   completeUpdate,
@@ -19,6 +20,11 @@ import { useTranslation } from '../../i18n';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { useThemedStyles, type AppTheme } from '../../theme';
 
+/** Space between the progress banner and whatever is below it. */
+const PROGRESS_GAP = 12;
+/** Space between the progress banner and the screen's sides. */
+const PROGRESS_MARGIN = 16;
+
 /**
  * Runs the Google Play update flow for the whole app and shows its dialogs.
  * It loads what was remembered, checks once at startup and again when the app
@@ -30,6 +36,9 @@ export function AppUpdateHost() {
   const dispatch = useAppDispatch();
   const { t, formatDigits } = useTranslation();
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
+  // The tab bar or a screen's footer, as measured; each includes the inset.
+  const bottomBarHeight = useBottomBarHeight();
   const { prompt, available, status, progress } = useAppSelector(
     s => s.appUpdate,
   );
@@ -148,7 +157,14 @@ export function AppUpdateHost() {
 
       {status === 'downloading' ? (
         <View
-          style={styles.progress}
+          style={[
+            styles.progress,
+            {
+              left: PROGRESS_MARGIN + insets.left,
+              right: PROGRESS_MARGIN + insets.right,
+              bottom: Math.max(bottomBarHeight, insets.bottom) + PROGRESS_GAP,
+            },
+          ]}
           pointerEvents="none"
           accessibilityLiveRegion="polite"
           testID="update-progress"
@@ -190,9 +206,6 @@ const createStyles = (theme: AppTheme) => ({
   actions: { flexDirection: 'row' as const, gap: 10, marginTop: 4 },
   progress: {
     position: 'absolute' as const,
-    left: 16,
-    right: 16,
-    bottom: 24,
     gap: 6,
     padding: 12,
     borderRadius: 12,

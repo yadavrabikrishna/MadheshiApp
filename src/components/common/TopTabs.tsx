@@ -1,4 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import {
+  Pressable,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { useThemedStyles, type AppTheme } from '../../theme';
 
@@ -12,6 +18,8 @@ interface TopTabsProps<Value extends string> {
   value: Value;
   onChange: (value: Value) => void;
   accessibilityLabel: string;
+  /** Extra container style, e.g. side safe-area padding inside the full-width bar. */
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -24,12 +32,13 @@ export function TopTabs<Value extends string>({
   value,
   onChange,
   accessibilityLabel,
+  style,
 }: TopTabsProps<Value>) {
   const styles = useThemedStyles(createStyles);
 
   return (
     <View
-      style={styles.container}
+      style={[styles.container, style]}
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
     >

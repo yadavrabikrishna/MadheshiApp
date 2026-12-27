@@ -6,9 +6,9 @@ The application is being developed using React Native CLI and TypeScript. V1 use
 
 ## Project Status
 
-**V1.0.1 (Android)** is merged into `main` and tagged `v1.0.1`. It has been submitted to Google Play closed testing; public production availability and production access are still pending confirmation in Play Console. The previous release is **V1.0.0**, tagged `v1.0.0`.
+**V1.0.2 (Android)** — version `1.0.2`, `versionCode 3` — has been built and submitted to Google Play for public production release. Google Play approval and public availability are not recorded here. It adds calculation history, Share App, Home announcements, a Featured News carousel and Android edge-to-edge layout fixes; see [the release notes](docs/releases/V1.0.2-RELEASE-NOTES.md). The iOS build number is `3`; there is no iOS release.
 
-The `develop` branch is the integration branch for ongoing work. The `main` branch holds reviewed release snapshots; each release is identified by an annotated Git tag. See `CHANGELOG.md`, `PROJECT_STATUS.md` and `docs/RELEASE_PREPARATION.md`.
+The previous releases are tagged `v1.0.1` and `v1.0.0`. The `develop` branch is the integration branch for ongoing work. The `main` branch holds reviewed release snapshots; each release is identified by an annotated Git tag. See `CHANGELOG.md`, `PROJECT_STATUS.md` and `docs/RELEASE_PREPARATION.md`.
 
 ## Technology Stack
 

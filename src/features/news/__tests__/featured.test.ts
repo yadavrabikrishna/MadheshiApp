@@ -1,6 +1,8 @@
 import {
+  HOME_FEATURED_NEWS_LIMIT,
   HOME_LATEST_NEWS_LIMIT,
   selectFeaturedPost,
+  selectFeaturedPosts,
   selectLatestPosts,
 } from '../featured';
 import type { NewsPost } from '../newsTypes';
@@ -87,5 +89,27 @@ describe('selectLatestPosts', () => {
   it('is empty when there is only the featured post or no posts', () => {
     expect(selectLatestPosts([post(1)], post(1))).toEqual([]);
     expect(selectLatestPosts([], null)).toEqual([]);
+  });
+});
+
+describe('selectFeaturedPosts', () => {
+  it('returns the first four suitable posts, newest first', () => {
+    const posts = [6, 5, 4, 3, 2, 1].map(id => post(id));
+    expect(selectFeaturedPosts(posts).map(p => p.id)).toEqual([6, 5, 4, 3]);
+    expect(HOME_FEATURED_NEWS_LIMIT).toBe(4);
+  });
+
+  it('skips unsuitable posts and repeated IDs, and copes with small feeds', () => {
+    const posts = [post(9, { title: '' }), post(0), post(7), post(7), post(5)];
+    expect(selectFeaturedPosts(posts).map(p => p.id)).toEqual([7, 5]);
+    expect(selectFeaturedPosts([])).toEqual([]);
+  });
+});
+
+describe('selectLatestPosts after several featured posts', () => {
+  it('excludes every featured post', () => {
+    const posts = [7, 6, 5, 4, 3, 2].map(id => post(id));
+    const featured = selectFeaturedPosts(posts);
+    expect(selectLatestPosts(posts, featured).map(p => p.id)).toEqual([3, 2]);
   });
 });

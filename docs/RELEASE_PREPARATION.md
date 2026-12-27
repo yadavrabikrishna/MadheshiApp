@@ -4,9 +4,11 @@ App identity, branding and Android release build configuration for the first Mad
 
 The Android V1 release build is complete: it is signed with the upload key, optimized with R8, and every implemented feature was tested on a physical phone (see "Verification").
 
-**v1.0.1 release (2026-12-10):** the version is `1.0.1`, Android `versionCode` is `2` and the iOS build number is `2` in `package.json`, `package-lock.json`, `android/app/build.gradle`, `ios/MadheshiApp.xcodeproj/project.pbxproj` and `__tests__/ReleaseIdentity.test.ts`. The release preparation was merged to `main` through PR #144 and tagged `v1.0.1` at commit `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`. The AAB has been submitted to Google Play closed testing; public production availability and production access remain pending. The exact source commit of the submitted AAB is not recorded. v1.0.0 (`versionCode` 1) was previously released from `main` and tagged `v1.0.0`.
+**v1.0.1 release (2026-12-10):** the version is `1.0.1`, Android `versionCode` is `2` and the iOS build number is `2` in `package.json`, `package-lock.json`, `android/app/build.gradle`, `ios/MadheshiApp.xcodeproj/project.pbxproj` and `__tests__/ReleaseIdentity.test.ts`. The release preparation was merged to `main` through PR #144 and tagged `v1.0.1` at commit `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`. The AAB has been submitted to Google Play closed testing; public production availability and production access were pending at that date. The exact source commit of the submitted AAB is not recorded. v1.0.0 (`versionCode` 1) was previously released from `main` and tagged `v1.0.0`.
 
-For a subsequent app release, do not increment version/build numbers merely to begin feature development. First establish the next release scope and target version, then update all identity files and `__tests__/ReleaseIdentity.test.ts` together; Android `versionCode` must increase for every Play upload.
+**V1.0.2 release (recorded 2026-12-27):** the version is `1.0.2`, Android `versionCode` is `3` and the iOS build number is `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, `ios/MadheshiApp.xcodeproj/project.pbxproj`, and `__tests__/ReleaseIdentity.test.ts`. The Android App Bundle has been built and submitted to Google Play for public production release; approval and public availability are not recorded. The AAB's source commit and independent artifact verification are not recorded. Scope and test evidence are in `docs/releases/`. The GitHub release carries the source tag and release notes only, never an AAB or APK.
+
+For a release after V1.0.2, do not increment version/build numbers merely to begin feature development: agree the target version and scope first, then update all identity files and `__tests__/ReleaseIdentity.test.ts` together. Android `versionCode` must increase for every Play upload.
 
 ## Identity
 
@@ -15,9 +17,9 @@ For a subsequent app release, do not increment version/build numbers merely to b
 | Display / launcher name             | `Madheshi`                         | Android `strings.xml` (`app_name`), iOS `Info.plist` (`CFBundleDisplayName`), `app.json`               |
 | Android applicationId and namespace | `com.madheshi`                     | `android/app/build.gradle`; Kotlin package `com.madheshi` in `android/app/src/main/java/com/madheshi/` |
 | iOS bundle identifier               | `com.madheshi` (Debug and Release) | `ios/MadheshiApp.xcodeproj/project.pbxproj`                                                            |
-| App version                         | `1.0.1`                            | `package.json`, Android `versionName`, iOS `MARKETING_VERSION`                                         |
-| Android `versionCode`               | `2`                                | `android/app/build.gradle` (raise for every Play upload)                                               |
-| iOS build number                    | `2`                                | `CURRENT_PROJECT_VERSION` (raise for every App Store upload)                                           |
+| App version                         | `1.0.2`                            | `package.json`, Android `versionName`, iOS `MARKETING_VERSION`                                         |
+| Android `versionCode`               | `3`                                | `android/app/build.gradle` (raise for every Play upload)                                               |
+| iOS build number                    | `3`                                | `CURRENT_PROJECT_VERSION` (raise for every App Store upload)                                           |
 | React Native component name         | `Madheshi`                         | `app.json` `name`, `MainActivity.getMainComponentName()`, iOS `SceneDelegate` `withModuleName`         |
 | npm package name                    | `madheshi`                         | `package.json` (lowercase, valid)                                                                      |
 

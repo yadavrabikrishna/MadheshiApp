@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Button, Icon } from '../../components';
 import {
-  selectFeaturedPost,
+  selectFeaturedPosts,
   useNewsFeed,
   type NewsPost,
 } from '../../features/news';
@@ -14,10 +14,11 @@ import type { RootTabParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { NewsCard } from '../News/NewsCard';
 import { HomeSection } from './HomeSection';
+import { ResponsiveCarousel } from './ResponsiveCarousel';
 
 /**
- * Home's Featured News slot: one static card for the latest suitable post of the
- * existing News feed (same RTK Query data and offline cache as the News tab; no
+ * Home's Featured News slot: a looping carousel of the newest suitable posts
+ * (up to 4; 1 / 2 / 3 cards visible by screen width) of the existing News feed (same RTK Query data and offline cache as the News tab; no
  * second client). This slot also owns the news STATUS for all of Home (Latest
  * News stays silent), so there is never a duplicate message or Retry:
  * - first load: a skeleton card of the same shape (no layout jump);
@@ -48,10 +49,10 @@ export function FeaturedNewsSection() {
     [navigation],
   );
 
-  const featured = selectFeaturedPost(feed.posts);
+  const featured = selectFeaturedPosts(feed.posts);
 
   let content;
-  if (featured) {
+  if (featured.length > 0) {
     content = (
       <>
         {feed.cacheNotice ? (
@@ -77,7 +78,14 @@ export function FeaturedNewsSection() {
             </Pressable>
           </View>
         ) : null}
-        <NewsCard post={featured} onPress={openArticle} featured />
+        <ResponsiveCarousel
+          id="featured-news-carousel"
+          items={featured}
+          keyOf={post => post.id}
+          renderItem={post => (
+            <NewsCard post={post} onPress={openArticle} featured />
+          )}
+        />
       </>
     );
   } else if (feed.status === 'loading') {

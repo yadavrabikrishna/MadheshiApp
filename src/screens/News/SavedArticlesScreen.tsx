@@ -2,6 +2,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, type ReactElement } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, type IconName } from '../../components';
 import {
@@ -17,6 +18,9 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 import { SavedArticleCard } from './SavedArticleCard';
 
+/** List padding; side safe-area insets are added on top. */
+const PAGE_PADDING = 16;
+
 const keyExtractor = (item: SavedArticleSummary) => String(item.id);
 
 /**
@@ -28,6 +32,7 @@ export function SavedArticlesScreen() {
   const { t } = useTranslation();
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const navigation =
     useNavigation<
@@ -113,9 +118,13 @@ export function SavedArticlesScreen() {
     <FlatList
       testID="saved-articles-list"
       style={styles.list}
-      contentContainerStyle={
-        items.length === 0 ? styles.emptyContent : styles.content
-      }
+      contentContainerStyle={[
+        items.length === 0 ? styles.emptyContent : styles.content,
+        {
+          paddingLeft: PAGE_PADDING + insets.left,
+          paddingRight: PAGE_PADDING + insets.right,
+        },
+      ]}
       data={items}
       keyExtractor={keyExtractor}
       renderItem={({ item }) => (
@@ -128,8 +137,8 @@ export function SavedArticlesScreen() {
 
 const createStyles = (theme: AppTheme) => ({
   list: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: 16 },
-  emptyContent: { flexGrow: 1, padding: 16 },
+  content: { padding: PAGE_PADDING },
+  emptyContent: { flexGrow: 1, padding: PAGE_PADDING },
   message: {
     flex: 1,
     alignItems: 'center' as const,
