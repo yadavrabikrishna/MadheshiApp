@@ -10,7 +10,7 @@ Selected: **`sp-react-native-in-app-updates` 2.0.0**, pinned exactly in `package
 
 Chosen by reading the library's actual native implementation, not its README:
 
-- Android code is a **TurboModule** (`SpInAppUpdates`) built on Google Play Core `com.google.android.play:app-update:2.1.0`, so it is compatible with the New Architecture that React Native 0.88.1 uses.
+- Android code is a **TurboModule** (`SpInAppUpdates`) built on Google Play Core `com.google.android.play:app-update:2.1.0`, so it is compatible with the New Architecture that React Native 0.89.1 uses (not yet rebuilt or device-tested on 0.89.1).
 - It exposes what the issue needs: update availability, allowed types (`isFlexibleUpdateAllowed`, `isImmediateUpdateAllowed`), update priority, total bytes, download status events, a start call for FLEXIBLE or IMMEDIATE, and a complete-update call.
 - No extra manifest permissions are needed (Play Core uses the app's existing `INTERNET` access through Play).
 
@@ -47,7 +47,7 @@ Values read from the repository:
 
 - `applicationId` / namespace: `com.madheshi` (finalized in Issue #126; it cannot change after the first Play upload)
 - `versionCode 4`, `versionName "1.0.3"` (hard-coded in `android/app/build.gradle`; `package.json` `version` is also `1.0.3`; see `docs/RELEASE_PREPARATION.md`)
-- `minSdk 24`, `targetSdk 36`, `compileSdk 37` (`android/build.gradle`). Targeting API 36 is within the Play target-API requirement at the time of review; re-check the current requirement in Play Console before each release. No SDK was upgraded.
+- `minSdk 24`, `targetSdk 37`, `compileSdk 37` (`android/build.gradle`). Re-check the current Play target-API requirement in Play Console before each release. The in-app update feature itself needed no SDK change; `targetSdk` was raised by the React Native 0.89.1 upgrade.
 - Manifest permissions: `INTERNET`, `WRITE_EXTERNAL_STORAGE` (limited to old Android). Nothing was added for updates.
 - The new dependency is autolinked; a native rebuild is required (`npm install`, then rebuild the Android app).
 

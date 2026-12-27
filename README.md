@@ -18,7 +18,7 @@ V1.0.2 is the latest release, tagged `v1.0.2`; earlier releases are tagged `v1.0
 
 | Technology | Purpose |
 |---|---|
-| React Native CLI | Mobile application framework |
+| React Native CLI (0.89.1) | Mobile application framework |
 | TypeScript | Application programming language |
 | React Native StyleSheet | Component styling |
 | React Navigation (bottom tabs, native stack) | Navigation |

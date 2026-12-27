@@ -161,6 +161,8 @@ describe.each([
   it('pads the News list, article and saved articles', async () => {
     const app = await launchApp();
     await tab(app, 'News');
+    // Home can already show the same headline, so wait for the News list itself.
+    await screen.findByTestId('news-feed-list');
     await screen.findByText(`Test headline ${POST_ID}`);
     expect(contentOf('news-feed-list')).toMatchObject(expected());
 

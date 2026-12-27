@@ -10,7 +10,7 @@
 - Latest Git release: annotated tag `v1.0.2` points to `99358f2ef581b4b3ff2acfcd594b08f8e681b2c0`, the PR #162 merge commit on `main` (2026-12-27).
 - Google Play, V1.0.1 history (as of 2026-12-10): V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
 - V1.0.1 AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
-- Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
+- Stack: React Native CLI 0.89.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
 - V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.5.1, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`.
 - App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; see `docs/RELEASE_PREPARATION.md` for identity files and release checks.
@@ -20,6 +20,15 @@
 - Identity: version `1.0.3`, Android `versionCode 4`, iOS build number `4`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
+
+## React Native 0.89.1 upgrade (branch `chore/upgrade-react-native-0.89.1`, 2026-12-27)
+
+- Done: Nitro SQLite 10.5.1 and React Native 0.89.1 upgrade, awaiting owner review. Not merged.
+- Passed (Node 26.15.1, npm 11.21.3, Linux): `npm ci`, `npm ls --all`, `npx tsc --noEmit`, `npm run lint`, production JS bundle, Hermes compile, Metro start.
+- Jest: 110 suites and 2736 tests pass, but the exit code is 1, as on `develop` before the upgrade.
+- Two tests failed intermittently after the upgrade (queries that did not wait after a tab press). Fixed in the tests only; two later full runs passed all 2736 tests.
+- Not run: Android build (Android SDK and Gradle hosts unreachable), `npm audit signatures` (Sigstore host unreachable), iOS, all device tests including the in-place data check.
+- Next: owner runs the Android build, signature audit and in-place install test.
 
 ## Current application implementation
 
