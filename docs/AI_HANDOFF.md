@@ -141,20 +141,21 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** The calculator history filename case fix is complete on `fix/history-module-case-collision` (based on `develop` @ `45cc906`); waiting for owner review. No implementation work is interrupted.
+**Handoff status:** V1.0.2 release documentation, on `chore/finalize-v1.0.2-release-docs` (based on `develop` @ `85fd82e`), awaiting owner review.
 
-**Last updated:** 2026-12-26
+**Last updated:** 2026-12-27
 
 **Current project context**
 
-- Issue #158 was merged into `develop` through PR #159; its device testing is not recorded.
-- Checks and results for the filename fix are in its checkpoint in `PROJECT_STATUS.md`. `npx jest` exits 1 although all tests pass.
-- Verify the push on GitHub. No pull request was opened.
-- Do not edit generated snapshots under `docs/notion/`; they are synchronized from Notion.
+- V1.0.2 implementation is merged into `develop`; `main` does not contain it yet.
+- The Android AAB has been built and submitted to Google Play for public production release. Approval and public availability are not recorded. Do not rebuild or resubmit it as part of release documentation.
+- Unknown facts are listed in `docs/releases/V1.0.2-TEST-REPORT.md`. Do not fill them in without evidence.
+- Never attach an AAB or APK to GitHub.
+- Do not edit generated snapshots under `docs/notion/`.
 
 **Next action**
 
-- Owner: review the branch, run `npx tsc --noEmit` on Windows, then merge into `develop`.
+- Owner: review and merge the documentation PR into `develop`. Then merge `develop` into `main`, tag `v1.0.2` and publish the GitHub release (source tag and notes only).
 
 ## Handoff quality checklist
 
