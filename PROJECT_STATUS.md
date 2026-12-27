@@ -6,8 +6,8 @@
 
 - Repository: `yadavrabikrishna/MadheshiApp`.
 - Integration branch: `develop`; stable release branch: `main`.
-- Current app release: **V1.0.2 for Android**, version name `1.0.2`, Android `versionCode 3`, submitted to Google Play for public production release; not yet tagged. iOS build number `3` is recorded but no iOS release is included.
-- Latest Git release: annotated tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`, the PR #144 merge commit on `main` (2026-12-10).
+- Latest release: **V1.0.2 for Android**, version name `1.0.2`, Android `versionCode 3`, released on GitHub and submitted to Google Play for public production release. Next development version: **V1.0.3** (`1.0.3`, `versionCode 4`, iOS build number `4`).
+- Latest Git release: annotated tag `v1.0.2` points to `99358f2ef581b4b3ff2acfcd594b08f8e681b2c0`, the PR #162 merge commit on `main` (2026-12-27).
 - Google Play, V1.0.1 history (as of 2026-12-10): V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
 - V1.0.1 AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
 - Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
@@ -15,14 +15,11 @@
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`.
 - App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; see `docs/RELEASE_PREPARATION.md` for identity files and release checks.
 
-## V1.0.2 release
+## V1.0.3 development
 
-- Identity: version `1.0.2`, Android `versionCode 3`, iOS build number `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
-- Implementation is merged into `develop` @ `85fd82e`, including PR #160. `main` (`d362889`) does not contain it yet.
-- The Android AAB has been built and submitted to Google Play for public production release. Approval and public availability are not recorded. The AAB source commit and independent artifact verification are not recorded.
-- Checks: see `docs/releases/V1.0.2-TEST-REPORT.md`. `tsc`, lint and Metro bundles passed; Jest passed 2736/2736 tests in 110 suites but exits non-zero.
-- Remaining: merge the release documentation into `develop`, merge `develop` into `main`, tag `v1.0.2`, publish the GitHub release (source tag and notes only; no AAB or APK).
-- Next step: owner reviews and merges the documentation PR.
+- Identity: version `1.0.3`, Android `versionCode 4`, iOS build number `4`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
+- Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
+- Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
 ## Current application implementation
 
@@ -47,7 +44,7 @@ The following V1.0.1 work is merged into `main` through PR #144 and is also inte
 - PR #144 — release preparation for V1.0.1, including version identity, release notes, test report and changelog.
 - Earlier V1 work includes the navigation, calculators, News, saved/offline reading, app identity, launcher icons, support screens and in-app update flow. Consult Git history and the merged PR list for the complete implementation record.
 
-The following V1.0.2 work is merged into `develop`: PR #147 (version baseline), #149 and #151 (calculation history), #153 (Share App), #155 (Home announcements), #157 (Featured News carousel), #159 (edge-to-edge layout) and #160 (history filename fix).
+The following V1.0.2 work is merged into `main` through PR #162 and is in `develop`: PR #147 (version baseline), #149 and #151 (calculation history), #153 (Share App), #155 (Home announcements), #157 (Featured News carousel), #159 (edge-to-edge layout) and #160 (history filename fix).
 
 Do not treat old per-task checkpoint entries later in this file as current branch or PR status; they are retained as historical handoff records.
 
@@ -102,13 +99,14 @@ V1.0.0 was the first Android release, tagged `v1.0.0`. Historical build/signing 
 
 ### V1.0.2 (Android)
 
-- **Git:** merged into `develop`; not yet on `main`; tag and GitHub release not yet created.
+- **Git:** PR #162 merged `develop` into `main`; annotated tag `v1.0.2` points to `99358f2ef581b4b3ff2acfcd594b08f8e681b2c0`.
+- **GitHub Release:** `Madheshi v1.0.2` published 2026-12-27, not marked as a pre-release.
 - **Google Play:** submitted for public production release. Approval and public availability not recorded.
 - **Unverified:** AAB source commit, independent artifact verification, and the device checks listed as not recorded in the test report.
 
 ### Next release
 
-No later version is prepared. It will be prepared separately after V1.0.2 is tagged and released. Start new development tasks from the latest `develop` using a task-specific branch, and agree the target version before updating `package.json`, `package-lock.json`, Android `versionCode`, iOS build number and `ReleaseIdentity.test.ts` together. For every Play upload, Android `versionCode` must increase.
+V1.0.3 is prepared (see "V1.0.3 development" above). Start its tasks from the latest `develop` using a task-specific branch. For every Play upload, Android `versionCode` must increase.
 
 ## Required agent handoff protocol
 
@@ -131,6 +129,12 @@ At the end of substantive work, update this file with:
 Never report a check as passed unless it was executed and its output reviewed. Never put secrets, access tokens, personal credentials or private account data in repository handoff files.
 
 ## Current handoff
+
+### Checkpoint — V1.0.3 preparation, 2026-12-27 (branch `chore/prepare-v1.0.3` from `develop` @ `99358f2`)
+
+- Version raised to `1.0.3`, Android `versionCode 4`, iOS build number `4`; current-state documentation updated. No application behaviour, dependency or application identifier changed. V1.0.2 release notes and test report are unchanged.
+- Run on Linux: `ReleaseIdentity.test.ts` 9/9 passed (exit 0); `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npx jest --ci` 110/110 suites and 2736/2736 tests passed but **exit 1** ("Jest environment has been torn down" errors). No Android or iOS build and no device test.
+- Next action: owner reviews and merges the branch into `develop`.
 
 ### Checkpoint — V1.0.2 release documentation, 2026-12-27 (branch `chore/finalize-v1.0.2-release-docs` from `develop` @ `85fd82e`)
 

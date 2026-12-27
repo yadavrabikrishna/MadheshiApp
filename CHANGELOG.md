@@ -2,7 +2,13 @@
 
 All notable changes to the Madheshi app. Each release has detailed notes and a test report in `docs/releases/`.
 
+## v1.0.3 — In development
+
+Version identity prepared: version name `1.0.3`, Android `versionCode 4`, and iOS build number `4`. No features or fixes have been defined yet; entries are added as approved work is merged. Release notes and a test report will be written when there is a scope to record.
+
 ## v1.0.2 — Submitted to Google Play (Android)
+
+Released on GitHub as tag [`v1.0.2`](https://github.com/yadavrabikrishna/MadheshiApp/releases/tag/v1.0.2) on 2026-12-27.
 
 Version name `1.0.2`, Android `versionCode 3`, and iOS build number `3` (no iOS release). The Android App Bundle has been built and submitted to Google Play for public production release; approval and public availability are not recorded here.
 

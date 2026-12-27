@@ -8,7 +8,9 @@ The Android V1 release build is complete: it is signed with the upload key, opti
 
 **V1.0.2 release (recorded 2026-12-27):** the version is `1.0.2`, Android `versionCode` is `3` and the iOS build number is `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, `ios/MadheshiApp.xcodeproj/project.pbxproj`, and `__tests__/ReleaseIdentity.test.ts`. The Android App Bundle has been built and submitted to Google Play for public production release; approval and public availability are not recorded. The AAB's source commit and independent artifact verification are not recorded. Scope and test evidence are in `docs/releases/`. The GitHub release carries the source tag and release notes only, never an AAB or APK.
 
-For a release after V1.0.2, do not increment version/build numbers merely to begin feature development: agree the target version and scope first, then update all identity files and `__tests__/ReleaseIdentity.test.ts` together. Android `versionCode` must increase for every Play upload.
+**V1.0.3 development (recorded 2026-12-27):** V1.0.2 is tagged `v1.0.2` and released on GitHub. The next version is prepared as `1.0.3`, Android `versionCode 4` and iOS build number `4`, synchronized across the files listed above. Its scope is not yet defined; no AAB, tag or Play submission exists for it.
+
+For a later release, agree the target version first, then update all identity files and `__tests__/ReleaseIdentity.test.ts` together. Android `versionCode` must increase for every Play upload.
 
 ## Identity
 
@@ -17,9 +19,9 @@ For a release after V1.0.2, do not increment version/build numbers merely to beg
 | Display / launcher name             | `Madheshi`                         | Android `strings.xml` (`app_name`), iOS `Info.plist` (`CFBundleDisplayName`), `app.json`               |
 | Android applicationId and namespace | `com.madheshi`                     | `android/app/build.gradle`; Kotlin package `com.madheshi` in `android/app/src/main/java/com/madheshi/` |
 | iOS bundle identifier               | `com.madheshi` (Debug and Release) | `ios/MadheshiApp.xcodeproj/project.pbxproj`                                                            |
-| App version                         | `1.0.2`                            | `package.json`, Android `versionName`, iOS `MARKETING_VERSION`                                         |
-| Android `versionCode`               | `3`                                | `android/app/build.gradle` (raise for every Play upload)                                               |
-| iOS build number                    | `3`                                | `CURRENT_PROJECT_VERSION` (raise for every App Store upload)                                           |
+| App version                         | `1.0.3`                            | `package.json`, Android `versionName`, iOS `MARKETING_VERSION`                                         |
+| Android `versionCode`               | `4`                                | `android/app/build.gradle` (raise for every Play upload)                                               |
+| iOS build number                    | `4`                                | `CURRENT_PROJECT_VERSION` (raise for every App Store upload)                                           |
 | React Native component name         | `Madheshi`                         | `app.json` `name`, `MainActivity.getMainComponentName()`, iOS `SceneDelegate` `withModuleName`         |
 | npm package name                    | `madheshi`                         | `package.json` (lowercase, valid)                                                                      |
 
@@ -114,5 +116,8 @@ Owner's Windows machine, branch `chore/release-v1.0.0-android`, 2026-12-04:
 3. Build the signed release (`./gradlew :app:assembleRelease` for a device APK, `./gradlew :app:bundleRelease` for Play) and install it on a physical phone.
 4. Launcher label is "Madheshi" and the Madheshi icon is shown; the app starts.
 5. `adb shell dumpsys package com.madheshi | grep -E "versionName|versionCode"` shows the expected version.
-6. Test News list and article, bookmarks, every calculator, Copy, Share, Save Image (appears in the gallery under "Madheshi"), Settings, language and theme switching. On a crash, capture `adb logcat *:E` and add only the narrow keep rule needed.
+6. Test News list and article, bookmarks, every calculator, Copy, Share, Save Image (appears in the gallery under "Madheshi"), calculation history, Share App, the Home carousels, Settings, language and theme switching. On a crash, capture `adb logcat *:E` and add only the narrow keep rule needed.
 7. iOS: `cd ios && pod install`, open the workspace, confirm the bundle identifier and version in Xcode, run on a simulator, check the home-screen name and the launch screen.
+8. Upgrade check: install the previous release (V1.0.2), add settings, saved news and history, then update to the new build and confirm they are kept.
+9. Record results in `docs/releases/V<version>-RELEASE-NOTES.md` and `V<version>-TEST-REPORT.md` and update `CHANGELOG.md` through a PR into `develop`.
+10. Merge `develop` into `main` through a PR, create the annotated tag `v<version>` on `main`, and publish the GitHub release with the source tag and notes only (no AAB or APK). Then bring `develop` up to date with `main`.
