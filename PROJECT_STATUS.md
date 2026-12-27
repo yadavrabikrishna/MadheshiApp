@@ -11,7 +11,7 @@
 - Google Play, V1.0.1 history (as of 2026-12-10): V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
 - V1.0.1 AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
 - Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
-- V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.3.0, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
+- V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.5.1, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`.
 - App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; see `docs/RELEASE_PREPARATION.md` for identity files and release checks.
 
@@ -77,7 +77,7 @@ Source-of-truth boundaries:
 
 - Use npm and commit `package-lock.json`.
 - `decimal.js`: use the `^10.6.0` range; the lockfile records the resolved install version. Do not require an exact `package.json` pin.
-- `react-native-nitro-sqlite` remains pinned to `10.3.0`.
+- `react-native-nitro-sqlite` is pinned to `10.5.1` (owner approved 2026-12-27).
 - `react-native-nitro-modules` remains pinned to `0.37.2`.
 - Do not reinstall Decimal.js or create another dependency-install task: it is already installed and merged.
 

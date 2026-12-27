@@ -36,7 +36,7 @@ V1 does not use a separate Python/FastAPI backend or PostgreSQL database. The ap
 
 SQLite stores user preferences, saved news (bookmarks) and the offline news cache through the approved driver, pinned to exact versions:
 
-- `react-native-nitro-sqlite` 10.3.0
+- `react-native-nitro-sqlite` 10.5.1
 - `react-native-nitro-modules` 0.37.2
 
 See `AGENTS.md` for the storage rules and `docs/PROJECT_STRUCTURE.md` for the folder layout.

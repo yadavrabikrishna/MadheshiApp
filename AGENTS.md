@@ -47,7 +47,7 @@ The project is being developed incrementally. Preserve the established architect
 
 SQLite is the local persistence layer. The approved driver is:
 
-- `react-native-nitro-sqlite` **10.3.0**
+- `react-native-nitro-sqlite` **10.5.1**
 - `react-native-nitro-modules` **0.37.2**
 
 Both are pinned to exact versions in `package.json` (no `^`). Do not loosen, upgrade, or replace them without owner approval.
