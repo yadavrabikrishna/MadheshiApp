@@ -6,30 +6,32 @@
 
 - Repository: `yadavrabikrishna/MadheshiApp`.
 - Integration branch: `develop`; stable release branch: `main`.
-- Current app release: **V1.0.1 for Android**, version name `1.0.1`, Android `versionCode 2`; iOS build number `2` remains recorded but no iOS release is included.
-- Git release: annotated tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`, the PR #144 merge commit on `main` (2026-12-10).
-- Google Play: V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
-- AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
+- Current app release: **V1.0.2 for Android**, version name `1.0.2`, Android `versionCode 3`, submitted to Google Play for public production release; not yet tagged. iOS build number `3` is recorded but no iOS release is included.
+- Latest Git release: annotated tag `v1.0.1` points to `3946ee06a7b2bf9244993ffcdb9fe6baf7ddb2eb`, the PR #144 merge commit on `main` (2026-12-10).
+- Google Play, V1.0.1 history (as of 2026-12-10): V1.0.1 AAB submitted to the existing closed-testing track. The owner reports more than 15 tester addresses submitted and all testers installed. The 14-day period and production-access process remain in progress; public production availability is not confirmed.
+- V1.0.1 AAB provenance: the exact source commit, artifact SHA-256, and independent package/signing verification are not recorded in the release test report. Do not infer the AAB source commit from the Git tag.
 - Stack: React Native CLI 0.88.1 + TypeScript, React Native StyleSheet, React Navigation, Redux Toolkit + RTK Query, npm.
 - V1 boundaries: Madheshi.com WordPress REST API for news; SQLite (`react-native-nitro-sqlite` 10.3.0, `react-native-nitro-modules` 0.37.2, both pinned) for local persistence; calculators run on-device; no separate FastAPI/PostgreSQL backend.
 - Decimal arithmetic: `decimal.js` is declared as `^10.6.0`.
 - App identity: display name `Madheshi`; Android applicationId/namespace `com.madheshi`; iOS bundle identifier `com.madheshi`; see `docs/RELEASE_PREPARATION.md` for identity files and release checks.
 
-## V1.0.2 preparation
+## V1.0.2 release
 
-- Version identity baseline: app version `1.0.2`, Android `versionCode 3`, iOS build number `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
-- Features from Issues #146 to #156 and the Issue #158 edge-to-edge layout fix (PR #159) are on `develop` (see `CHANGELOG.md`). The calculator history filename case fix is on branch `fix/history-module-case-collision`, awaiting owner review. No V1.0.2 build, AAB, tag, Play upload or release is claimed.
-- Next step: owner reviews and merges the filename case fix; device testing of Issue #158 is not recorded.
-- V1.0.1 remains the latest submitted Play version; its closed-testing and production-access status is tracked separately above.
+- Identity: version `1.0.2`, Android `versionCode 3`, iOS build number `3`, synchronized across `package.json`, `package-lock.json`, `android/app/build.gradle`, the iOS Xcode project and `__tests__/ReleaseIdentity.test.ts`.
+- Implementation is merged into `develop` @ `85fd82e`, including PR #160. `main` (`d362889`) does not contain it yet.
+- The Android AAB has been built and submitted to Google Play for public production release. Approval and public availability are not recorded. The AAB source commit and independent artifact verification are not recorded.
+- Checks: see `docs/releases/V1.0.2-TEST-REPORT.md`. `tsc`, lint and Metro bundles passed; Jest passed 2736/2736 tests in 110 suites but exits non-zero.
+- Remaining: merge the release documentation into `develop`, merge `develop` into `main`, tag `v1.0.2`, publish the GitHub release (source tag and notes only; no AAB or APK).
+- Next step: owner reviews and merges the documentation PR.
 
 ## Current application implementation
 
 The as-built description lives in the "Current implementation record" at the top of `docs/notion/V1_RELEASE_SCOPE.md` (generated; its authority is `develop`) and in `docs/PROJECT_STRUCTURE.md`. Summary of what is merged into `develop`:
 
-- **Shell and Home:** four bottom tabs (Home, News, Calculator, Settings); Home greeting, featured news, latest news and quick calculator shortcuts; localized header with configurable shortcuts.
+- **Shell and Home:** four bottom tabs (Home, News, Calculator, Settings); Home greeting, bundled roadmap announcements, a featured news carousel, latest news and quick calculator shortcuts; localized header with configurable shortcuts.
 - **News:** paginated read-only WordPress feed, article detail, native sharing of the canonical URL, bookmarks / Saved News with offline reading, SQLite feed and article cache. Not implemented: category browsing/filtering and News search.
-- **Calculators:** Simple and Compound Interest (shared UI, separate persisted rate settings), AD and BS Age, Terai and Hill/Mountain Land, and the optional Basic Calculator (disabled by default; enabled automatically if every calculator would be disabled). Result actions: Copy, Share as image, Save Image to the gallery (album `Madheshi`).
-- **Settings and support:** language (`en`/`np`), theme, startup screen, calculator visibility, interest rate settings, header shortcuts, Saved News, About Madheshi, offline Help & FAQ, Privacy Policy (opens https://madheshi.com/privacy-policy/), and Check for Updates (Google Play in-app updates, `docs/IN_APP_UPDATES.md`).
+- **Calculators:** Simple and Compound Interest (shared UI, separate persisted rate settings), AD and BS Age, Terai and Hill/Mountain Land, and the optional Basic Calculator (disabled by default; enabled automatically if every calculator would be disabled). Result actions: Copy, Share as image, Save Image to the gallery (album `Madheshi`). Separate local history for Simple Interest, Compound Interest, Terai Land, Hill Land and Basic Calculator (SQLite migration 4); no Age history.
+- **Settings and support:** language (`en`/`np`), theme, startup screen, calculator visibility, interest rate settings, header shortcuts, Saved News, About Madheshi, offline Help & FAQ, Share App, Privacy Policy (opens https://madheshi.com/privacy-policy/), and Check for Updates (Google Play in-app updates, `docs/IN_APP_UPDATES.md`).
 - **Release identity:** final names, identifiers and version (Issue #126); Android launcher icons; launch screens without React Native branding.
 - Not delivered: BS<->AD conversion, calendar/Panchanga/notifications, accounts, cloud sync, a separate backend.
 
@@ -44,6 +46,8 @@ The following V1.0.1 work is merged into `main` through PR #144 and is also inte
 - PR #143 — News source and author metadata across Article Detail, News list and Home, including cached/saved metadata.
 - PR #144 — release preparation for V1.0.1, including version identity, release notes, test report and changelog.
 - Earlier V1 work includes the navigation, calculators, News, saved/offline reading, app identity, launcher icons, support screens and in-app update flow. Consult Git history and the merged PR list for the complete implementation record.
+
+The following V1.0.2 work is merged into `develop`: PR #147 (version baseline), #149 and #151 (calculation history), #153 (Share App), #155 (Home announcements), #157 (Featured News carousel), #159 (edge-to-edge layout) and #160 (history filename fix).
 
 Do not treat old per-task checkpoint entries later in this file as current branch or PR status; they are retained as historical handoff records.
 
@@ -96,9 +100,15 @@ V1.0.0 was the first Android release, tagged `v1.0.0`. Historical build/signing 
 - **Artifact provenance:** exact AAB source commit, SHA-256, and independent signature/package identity verification are not recorded. Keep these unknown unless verified from the actual artifact/build environment.
 - **GitHub Release:** should remain marked as a pre-release while public production availability is pending. Do not attach the Play AAB.
 
+### V1.0.2 (Android)
+
+- **Git:** merged into `develop`; not yet on `main`; tag and GitHub release not yet created.
+- **Google Play:** submitted for public production release. Approval and public availability not recorded.
+- **Unverified:** AAB source commit, independent artifact verification, and the device checks listed as not recorded in the test report.
+
 ### Next release
 
-The next version is V1.0.2 (see "V1.0.2 preparation" above): its identity baseline is prepared, but its feature scope is not yet defined or approved in this status record. Start new development tasks from the latest `develop` using a task-specific branch. For a release after V1.0.2, agree the target version first, then update `package.json`, `package-lock.json`, Android `versionCode`, iOS build number and `ReleaseIdentity.test.ts` together. For every Play upload, Android `versionCode` must increase.
+No later version is prepared. It will be prepared separately after V1.0.2 is tagged and released. Start new development tasks from the latest `develop` using a task-specific branch, and agree the target version before updating `package.json`, `package-lock.json`, Android `versionCode`, iOS build number and `ReleaseIdentity.test.ts` together. For every Play upload, Android `versionCode` must increase.
 
 ## Required agent handoff protocol
 
@@ -122,35 +132,38 @@ Never report a check as passed unless it was executed and its output reviewed. N
 
 ## Current handoff
 
-### Checkpoint — Calculator history filename case collision, 2026-12-26 (branch `fix/history-module-case-collision` from `develop` @ `45cc906`; not merged)
+### Checkpoint — V1.0.2 release documentation, 2026-12-27 (branch `chore/finalize-v1.0.2-release-docs` from `develop` @ `85fd82e`)
+
+- Documentation only: `CHANGELOG.md`, `README.md`, this file, `docs/AI_HANDOFF.md`, `docs/RELEASE_PREPARATION.md`, `docs/PROJECT_STRUCTURE.md` and the V1.0.2 release notes and test report.
+- No source code, version, native configuration, dependency or build artifact changed. Application tests were not re-run for this documentation change.
+- Next action: owner reviews and merges the PR into `develop`.
+
+### Checkpoint — Calculator history filename case collision, 2026-12-26 (branch `fix/history-module-case-collision` from `develop` @ `45cc906`; merged through PR #160)
 
 - Cause: `X.tsx` and `x.ts` pairs in `src/screens/Calculator/history/`. TypeScript and Jest try `.ts` before `.tsx`, so on a case-insensitive filesystem the component import loaded the helper.
 - Fix: `git mv` of `basicCalculatorHistory.ts`, `interestHistory.ts`, `landHistory.ts` (now `*HistoryUtils.ts`) and `interestHistory.test.ts` (now `interestHistoryUtils.test.ts`); import paths updated in six source files and that test. Exports and behaviour unchanged.
 - Run on Linux (case-sensitive): `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npx eslint src/screens/Calculator` exit 0; `npx jest --ci --no-cache` 110/110 suites and 2736/2736 tests passed but **exit 1** ("Jest environment has been torn down" errors, also seen before this change); Android and iOS Metro release bundles exit 0.
 - Before this change, the same rename was also checked on an emulated case-insensitive filesystem (`tsc` passed, 2736/2736 tests passed, both bundles built).
-- Not run: real Windows or macOS, Gradle or Xcode build, device test. No AAB.
-- Next action: owner reviews the branch, runs `npx tsc --noEmit` on Windows, then merges into `develop`.
+- Run on Windows by the owner, all successful: `npx tsc --noEmit`, `npm run lint` and `npx eslint src/screens/Calculator`.
+- Not performed for PR #160: macOS checks, Gradle or Xcode release builds, and physical-device regression testing.
 
-### Checkpoint — Issue #158: Android edge-to-edge layout, 2026-12-26 (branch `fix/android-edge-to-edge-layout` from `develop` @ `e82e64e`; not merged)
+### Checkpoint — Issue #158: Android edge-to-edge layout, 2026-12-26 (branch `fix/android-edge-to-edge-layout` from `develop` @ `e82e64e`; merged through PR #159)
 
 - Side safe-area insets: Calculator (tabs and content), Calculator Settings (content and footer), Settings, News list, Article Detail and Saved Articles. Backgrounds stay full width.
 - Calculator Settings uses `useKeyboardAwareForm` (hook unchanged); the footer moves above the keyboard.
 - The update progress banner sits 12 above the tallest measured bottom bar (`src/components/common/bottomBars.ts`): the tab bar, or the Calculator Settings footer while that screen is focused. No tab bar height is assumed. On other screens without a tab bar it keeps the tab bar position. It is still behind an open keyboard, as before.
 - Files: `TopTabs.tsx`, `AppUpdateHost.tsx`, `CalculatorScreen.tsx`, `ArticleDetailScreen.tsx`, `NewsListScreen.tsx`, `SavedArticlesScreen.tsx`, `CalculatorSettingsScreen.tsx`, `InterestRateSettingsSection.tsx`, `SettingsScreen.tsx`, `AppNavigator.tsx`, `components/index.ts`, new `bottomBars.ts`, new `__tests__/SafeAreaLayout.test.tsx`, `CHANGELOG.md`, this file and `docs/AI_HANDOFF.md`.
 - Checks: `npx jest`: 110 suites, 2736 tests passed, but exit code 1 with "Jest environment has been torn down" errors, which `develop` also has (2717 tests passed, exit code 1). `npx tsc --noEmit` and `npm run lint`: exit code 0. The new banner tests for measured heights failed on `99913de` and pass now.
-- Not run: Android build (no Android SDK in the agent environment) and all device tests.
+- The agent environment had no Android SDK, so the agent ran no Android build or device test. The owner's physical-device checks are below, as recorded in the PR #159 description.
 
-| Manual test | Status |
+| Physical Android device check | Status |
 |---|---|
-| Android 15/16 portrait | NOT TESTED |
-| Gesture navigation | NOT TESTED |
-| Three-button navigation | NOT TESTED |
-| Landscape left | NOT TESTED |
-| Landscape right | NOT TESTED |
-| Calculator Settings keyboard | NOT TESTED |
-| Update progress overlay | NOT TESTED |
+| Safe-area layout | Verified |
+| Calculator Settings keyboard | Verified |
+| Footer behavior | Verified |
+| Update progress banner positioning | Verified |
 
-- Next action: owner runs the matrix above, then reviews and merges.
+- Qualification: device models, Android versions, navigation modes and orientations were not recorded. This is not exhaustive device compatibility testing.
 
 ### Current repository and release state — 2026-12-10
 

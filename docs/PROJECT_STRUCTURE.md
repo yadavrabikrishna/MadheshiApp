@@ -9,16 +9,17 @@ __tests__/                   App-level (integration) tests
 docs/                        Project documentation
 src/
   app/                       App startup
-    AppBootstrap.tsx           Opens storage, hydrates Redux, then renders the app
+    AppBootstrap.tsx           Opens storage, hydrates Redux (including calculation history), then renders the app
     AppRoot.tsx                Themed NavigationContainer and StatusBar
   components/                Reusable UI, no business logic
     common/                    Button, FieldError, Icon, MaskedField, ResultActions (Copy / Share / Save
                                Image row, UI only), ScreenPlaceholder, SegmentedControl,
                                SwitchRow, TextField, TopTabs, useKeyboardAwareForm (keyboard
-                               inset + scroll-into-view hook)
+                               inset + scroll-into-view hook), bottomBars (measured bottom-bar
+                               heights, so the update banner sits above them)
     header/                    Top-right header controls (theme, language)
   features/                  One folder per feature: Redux slice, selectors, tests
-    calculationHistory/        Per-calculator history (Simple/Compound Interest, Terai/Hill Land): types, fingerprint, slice (load/record/pin/delete/clear), per-type selector; no combined list
+    calculationHistory/        Per-calculator history (Simple/Compound Interest, Terai/Hill Land, Basic Calculator): types, fingerprint, slice (load/record/pin/delete/clear), per-type selector; no combined list
     bookmarks/                 bookmarksSlice (ids, pending, failed; hydrate / addBookmark / removeBookmark
                                thunks) and selectors; Redux holds the live state, SQLite the durable one
     news/                      newsApi.ts = RTK Query infinite query on the Madheshi.com WordPress REST API
@@ -29,11 +30,14 @@ src/
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping (including the original source from the post's own `acf.source_name` /
                                `acf.source_url`, Issue #141) and a dependency-free WordPress HTML -> blocks parser
+    announcements/             Home roadmap announcements: source-independent model, `AnnouncementProvider`
+                               interface, bundled local provider (text from the translation files),
+                               selection rules and `useAnnouncements`
     help/                      `HELP_CATEGORIES` (content.ts): the Help & FAQ structure (ids and translation keys only; the
                                wording is in `i18n/resources`). Tests recompute every worked example with the real engines.
     appUpdate/                 Google Play in-app updates (Issue #119): `types.ts`, `playErrors.ts`, `playUpdates.ts` (adapter over the library's native module; no JS wrapper), `updateModel.ts` (pure rules: update type, suppression, throttle), `appUpdateSlice.ts` (state machine + thunks; remembered state in the SQLite preferences table). See `docs/IN_APP_UPDATES.md`.
     about/                     The seven website/social links (`ABOUT_LINKS`, URLs exactly as supplied, one icon each) and
-                               `openExternalLink` (https only, system opens it, falls back to copying the address)
+                               `openExternalLink` (https only, system opens it, falls back to copying the address); `shareApp.ts` shares the Google Play listing link (`PLAY_STORE_URL`)
     newsCache/                 Offline news cache state + thunks (feed and opened articles)
     preferences/               Theme + language + header-shortcut (theme, language, bookmarks icon) + startup-screen state and persistence thunks
     calculators/               Which calculators are enabled + the active one (saved state),
@@ -99,7 +103,9 @@ src/
                                Ionicons glyphs (`paper-plane`, `chatbubble-ellipses`) for Telegram and Viber, which
                                the installed set lacks (official artwork to be supplied by the owner).
     Home/                      HomeScreen = the scrollable dashboard page (no second header; side safe-area
-                               insets added to its padding), HomeGreeting = compact localized hello + subtitle,
+                               insets added to its padding), HomeGreeting = compact localized hello + subtitle
+                               followed by HomeAnnouncements (heading + `AnnouncementCarousel`, a looping
+                               carousel that auto-advances every 5 s),
                                HomeSection = a slot (`home-section-<id>`) that renders nothing until given
                                children, FeaturedNewsSection = the Featured News slot: a looping `ResponsiveCarousel`
                                (1 / 2 / 3 cards by width, auto-advance 5 s; shared `carouselHooks`) of `NewsCard`s
@@ -124,8 +130,8 @@ src/
                                LatestNewsSection = the Latest News slot: up to 5 compact `NewsCard compact` rows
                                (thumbnail or placeholder, first category, title, date; no excerpt) from the SAME
                                `useNewsFeed` data as Featured News and the News tab (one request, same offline
-                               cache), chosen by `selectLatestPosts` (suitable posts after the featured one, no
-                               repeated ID, so the featured post is never listed twice). A row opens
+                               cache), chosen by `selectLatestPosts` (suitable posts after the featured ones, no
+                               repeated ID, so no featured post is listed twice). A row opens
                                `News > ArticleDetail { articleId }` (`initial: false`); See All (`HomeSection`
                                `action`) opens `News > NewsList`. It adds no loading/error text (the Featured slot
                                carries those) and stays empty, with no heading, until it has posts.
@@ -158,12 +164,17 @@ src/
                                  SimpleInterestResultCard, error-message mapping,
                                  simpleInterestDisplay.ts = the displayed text shared by the card
                                  and the copied summary, simpleInterestSummary.ts = plain-text summary
+      history/                   CalculationHistory = the shared history list; InterestHistory,
+                                 LandHistory and BasicCalculatorHistory adapt it to each calculator;
+                                 `*HistoryUtils.ts` build and parse the saved records (the suffix
+                                 keeps their names distinct from the components on case-insensitive
+                                 filesystems)
       AgeCalculator/             AgeCalculatorView, AdAgeView, BsAgeView
       LandCalculator/            LandCalculatorView, TeraiLandView, HillMountainLandView
       BasicCalculator/           BasicCalculatorView (display + keypad; a feature of this app),
                                  CalculatorKeypad, keypadLayout.ts (key rows: C, DEL, mod, ÷ ...)
     AppUpdate/                 AppUpdateHost (update prompt, progress banner, restart prompt; mounted in AppBootstrap) and useUpdateStatusText.
-    Settings/                  SettingsScreen (also: AppSection = the "App" group with the version and Check for Updates; "Startup screen" selector Home/News/Calculator; AboutSupportSection = the "About & Support" group at the bottom (About Madheshi and Help & FAQ open their screens; Privacy Policy opens the official page `PRIVACY_POLICY_URL` (`features/about/links.ts`, https://madheshi.com/privacy-policy/) through `openExternalLink`, with a copied/failed message under the group; the policy text is never copied into the app; any row without an opener is disabled "Coming soon" in `useOpeners`, so there are no placeholder screens, dead taps or guessed URLs; Website/Facebook links belong inside About Madheshi, not Settings); Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
+    Settings/                  SettingsScreen (also: AppSection = the "App" group with the version and Check for Updates; "Startup screen" selector Home/News/Calculator; AboutSupportSection = the "About & Support" group at the bottom (Share App opens the native share sheet; About Madheshi and Help & FAQ open their screens; Privacy Policy opens the official page `PRIVACY_POLICY_URL` (`features/about/links.ts`, https://madheshi.com/privacy-policy/) through `openExternalLink`, with a copied/failed message under the group; the policy text is never copied into the app; any row without an opener is disabled "Coming soon" in `useOpeners`, so there are no placeholder screens, dead taps or guessed URLs; Website/Facebook links belong inside About Madheshi, not Settings); Saved News entry -> News stack `SavedArticles`; "show bookmarks icon" switch), CalculatorSettingsScreen (draft until Save),
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2;
