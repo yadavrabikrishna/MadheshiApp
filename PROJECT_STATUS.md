@@ -138,35 +138,32 @@ Never report a check as passed unless it was executed and its output reviewed. N
 - No source code, version, native configuration, dependency or build artifact changed. Application tests were not re-run for this documentation change.
 - Next action: owner reviews and merges the PR into `develop`.
 
-### Checkpoint — Calculator history filename case collision, 2026-12-26 (branch `fix/history-module-case-collision` from `develop` @ `45cc906`; not merged)
+### Checkpoint — Calculator history filename case collision, 2026-12-26 (branch `fix/history-module-case-collision` from `develop` @ `45cc906`; merged through PR #160)
 
 - Cause: `X.tsx` and `x.ts` pairs in `src/screens/Calculator/history/`. TypeScript and Jest try `.ts` before `.tsx`, so on a case-insensitive filesystem the component import loaded the helper.
 - Fix: `git mv` of `basicCalculatorHistory.ts`, `interestHistory.ts`, `landHistory.ts` (now `*HistoryUtils.ts`) and `interestHistory.test.ts` (now `interestHistoryUtils.test.ts`); import paths updated in six source files and that test. Exports and behaviour unchanged.
 - Run on Linux (case-sensitive): `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npx eslint src/screens/Calculator` exit 0; `npx jest --ci --no-cache` 110/110 suites and 2736/2736 tests passed but **exit 1** ("Jest environment has been torn down" errors, also seen before this change); Android and iOS Metro release bundles exit 0.
 - Before this change, the same rename was also checked on an emulated case-insensitive filesystem (`tsc` passed, 2736/2736 tests passed, both bundles built).
-- Not run: real Windows or macOS, Gradle or Xcode build, device test. No AAB.
-- Update 2026-12-27: merged through PR #160. The owner reports `tsc`, lint and Calculator ESLint passing on Windows.
+- Run on Windows by the owner, all successful: `npx tsc --noEmit`, `npm run lint` and `npx eslint src/screens/Calculator`.
+- Not performed for PR #160: macOS checks, Gradle or Xcode release builds, and physical-device regression testing.
 
-### Checkpoint — Issue #158: Android edge-to-edge layout, 2026-12-26 (branch `fix/android-edge-to-edge-layout` from `develop` @ `e82e64e`; not merged)
+### Checkpoint — Issue #158: Android edge-to-edge layout, 2026-12-26 (branch `fix/android-edge-to-edge-layout` from `develop` @ `e82e64e`; merged through PR #159)
 
 - Side safe-area insets: Calculator (tabs and content), Calculator Settings (content and footer), Settings, News list, Article Detail and Saved Articles. Backgrounds stay full width.
 - Calculator Settings uses `useKeyboardAwareForm` (hook unchanged); the footer moves above the keyboard.
 - The update progress banner sits 12 above the tallest measured bottom bar (`src/components/common/bottomBars.ts`): the tab bar, or the Calculator Settings footer while that screen is focused. No tab bar height is assumed. On other screens without a tab bar it keeps the tab bar position. It is still behind an open keyboard, as before.
 - Files: `TopTabs.tsx`, `AppUpdateHost.tsx`, `CalculatorScreen.tsx`, `ArticleDetailScreen.tsx`, `NewsListScreen.tsx`, `SavedArticlesScreen.tsx`, `CalculatorSettingsScreen.tsx`, `InterestRateSettingsSection.tsx`, `SettingsScreen.tsx`, `AppNavigator.tsx`, `components/index.ts`, new `bottomBars.ts`, new `__tests__/SafeAreaLayout.test.tsx`, `CHANGELOG.md`, this file and `docs/AI_HANDOFF.md`.
 - Checks: `npx jest`: 110 suites, 2736 tests passed, but exit code 1 with "Jest environment has been torn down" errors, which `develop` also has (2717 tests passed, exit code 1). `npx tsc --noEmit` and `npm run lint`: exit code 0. The new banner tests for measured heights failed on `99913de` and pass now.
-- Not run: Android build (no Android SDK in the agent environment) and all device tests.
+- The agent environment had no Android SDK, so the agent ran no Android build or device test. The owner's physical-device checks are below, as recorded in the PR #159 description.
 
-| Manual test | Status |
+| Physical Android device check | Status |
 |---|---|
-| Android 15/16 portrait | NOT TESTED |
-| Gesture navigation | NOT TESTED |
-| Three-button navigation | NOT TESTED |
-| Landscape left | NOT TESTED |
-| Landscape right | NOT TESTED |
-| Calculator Settings keyboard | NOT TESTED |
-| Update progress overlay | NOT TESTED |
+| Safe-area layout | Verified |
+| Calculator Settings keyboard | Verified |
+| Footer behavior | Verified |
+| Update progress banner positioning | Verified |
 
-- Update 2026-12-27: merged through PR #159, whose description records owner device checks of layout, keyboard and footer, and the update banner. The matrix above was not filled in per device, mode or orientation.
+- Qualification: device models, Android versions, navigation modes and orientations were not recorded. This is not exhaustive device compatibility testing.
 
 ### Current repository and release state — 2026-12-10
 
