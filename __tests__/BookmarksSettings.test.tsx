@@ -120,6 +120,9 @@ describe('bookmarks icon setting', () => {
 
     const second = await launchApp({ database: first.database });
     await second.user.press(bottomTab('Settings'));
+    await screen.findByRole('switch', {
+      name: en['settings.showBookmarksShortcut'],
+    });
     expect(bookmarksSwitch().props.value).toBe(false);
     await second.user.press(bottomTab('News'));
     await screen.findByText('Feed fixture');

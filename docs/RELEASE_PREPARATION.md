@@ -32,7 +32,7 @@ For a later release, agree the target version first, then update all identity fi
 - iOS Xcode project, target, scheme, folder and `Podfile` target remain `MadheshiApp`. They are internal names; renaming them without macOS/Xcode to verify risks breaking the project. The visible name and bundle identifier are the final ones.
 - The repository name `MadheshiApp` and generated `docs/notion/` snapshots are unchanged.
 - Gallery album for Save Image changed from `MadheshiApp` to `Madheshi` (user-visible folder name).
-- `android.builtInKotlin=false` and `android.newDsl=false` in `android/gradle.properties` stay. They come from the React Native 0.88 template; the React Native Gradle plugin and native libraries (for example `react-native-nitro-modules`, which calls `libraryVariants`) still use the legacy variant API and the separate Kotlin plugin. Removing them breaks the build. The deprecation warnings refer to AGP 10; removing the flags belongs to a later React Native upgrade task, not to release preparation.
+- `android.builtInKotlin=false` and `android.newDsl=false` in `android/gradle.properties` stay. They are also in the React Native 0.89 template; the React Native Gradle plugin and native libraries (for example `react-native-nitro-modules`, which calls `libraryVariants`) still use the legacy variant API and the separate Kotlin plugin. Removing them breaks the build. The deprecation warnings refer to AGP 10; removing the flags belongs to a later React Native upgrade task, not to release preparation.
 
 ## Launch screens
 
@@ -53,9 +53,12 @@ For a later release, agree the target version first, then update all identity fi
 | Item                   | Version | Source                                                                                         |
 | ---------------------- | ------- | ---------------------------------------------------------------------------------------------- |
 | Gradle wrapper         | 9.4.1   | `android/gradle/wrapper/gradle-wrapper.properties`                                             |
-| Android Gradle Plugin  | 9.2.1   | Not pinned in the app; supplied by `@react-native/gradle-plugin` 0.88.1 (`libs.versions.toml`) |
-| compileSdk / targetSdk | 37 / 36 | `android/build.gradle`; targetSdk 36 meets the current Play requirement for new apps           |
+| Android Gradle Plugin  | 9.2.1   | Not pinned in the app; supplied by `@react-native/gradle-plugin` 0.89.1 (`libs.versions.toml`) |
+| compileSdk / targetSdk | 37 / 37 | `android/build.gradle`; matches the React Native 0.89.1 template                               |
 | minSdk                 | 24      | `android/build.gradle`                                                                         |
+| Build Tools            | 37.0.0  | `android/build.gradle`                                                                         |
+| Kotlin                 | 2.3.21  | `android/build.gradle`                                                                         |
+| NDK                    | 28.2.13676358 | `android/build.gradle`                                                                   |
 
 The Gradle wrapper version and the AGP version are different things; do not confuse them.
 
@@ -94,6 +97,8 @@ keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab   #
 Raise `versionCode` (and `versionName` as appropriate, keeping `package.json` and `__tests__/ReleaseIdentity.test.ts` in sync) for every new upload.
 
 ## Verification
+
+The results below are from React Native 0.88.1. No Android build has been run since the 0.89.1 upgrade.
 
 Owner's Windows machine, branch `chore/release-v1.0.0-android`, 2026-12-04:
 

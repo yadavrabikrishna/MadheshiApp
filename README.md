@@ -18,7 +18,7 @@ V1.0.2 is the latest release, tagged `v1.0.2`; earlier releases are tagged `v1.0
 
 | Technology | Purpose |
 |---|---|
-| React Native CLI | Mobile application framework |
+| React Native CLI (0.89.1) | Mobile application framework |
 | TypeScript | Application programming language |
 | React Native StyleSheet | Component styling |
 | React Navigation (bottom tabs, native stack) | Navigation |
@@ -36,7 +36,7 @@ V1 does not use a separate Python/FastAPI backend or PostgreSQL database. The ap
 
 SQLite stores user preferences, saved news (bookmarks) and the offline news cache through the approved driver, pinned to exact versions:
 
-- `react-native-nitro-sqlite` 10.3.0
+- `react-native-nitro-sqlite` 10.5.1
 - `react-native-nitro-modules` 0.37.2
 
 See `AGENTS.md` for the storage rules and `docs/PROJECT_STRUCTURE.md` for the folder layout.

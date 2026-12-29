@@ -141,19 +141,20 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** V1.0.3 preparation on `chore/prepare-v1.0.3` (based on `develop` @ `99358f2`), awaiting owner review.
+**Handoff status:** React Native 0.89.1 upgrade on `chore/upgrade-react-native-0.89.1` (based on `develop` @ `73d6505`), awaiting owner verification.
 
 **Last updated:** 2026-12-27
 
 **Current project context**
 
-- V1.0.2 is tagged `v1.0.2` on `main` and released on GitHub. It was submitted to Google Play for public production release; approval and public availability are not recorded.
-- V1.0.3 identity is prepared; its scope is not yet defined.
-- Do not edit generated snapshots under `docs/notion/`.
+- Two commits: Nitro SQLite 10.5.1, then React Native 0.89.1. Check results are in `PROJECT_STATUS.md`.
+- Android build, `npm audit signatures`, iOS and device tests have not been run.
+- `react-native-screens` stays at 4.30.1; upstream declares React Native 0.89 support from 4.31.0. Upgrading needs owner approval if the build or navigation fails.
+- Do not uninstall the app or clear its data on the test device.
 
 **Next action**
 
-- Owner: review and merge the preparation branch into `develop`, then define the V1.0.3 scope.
+- Owner: build Android, run `npm audit signatures`, then install over the existing `develop` build and check saved data.
 
 ## Handoff quality checklist
 
