@@ -672,7 +672,7 @@ export const en = {
   'update.status.idle': 'Check Google Play for a newer version.',
   'update.status.checking': 'Checking Google Play…',
   'update.status.upToDate': 'You have the latest version.',
-  'update.status.available': 'A new version (build {version}) is available.',
+  'update.status.available': 'A new version is available.',
   'update.status.starting': 'Starting the update…',
   'update.status.downloading': 'Downloading the update… {percent}%',
   'update.status.downloadingUnknown': 'Downloading the update…',
@@ -693,9 +693,9 @@ export const en = {
     'Could not check for updates. Check your internet connection and try again.',
   'update.prompt.title': 'Update available',
   'update.prompt.body':
-    'A new version (build {version}) is ready on Google Play. You can keep using the app while it downloads.',
+    'A new version is ready on Google Play. You can keep using the app while it downloads.',
   'update.prompt.bodyImmediate':
-    'A new version (build {version}) is ready on Google Play. This is an important update: Google Play will install it and restart the app.',
+    'A new version is ready on Google Play. This is an important update: Google Play will install it and restart the app.',
   'update.prompt.updateNow': 'Update Now',
   'update.prompt.later': 'Later',
   'update.restart.title': 'Update ready',

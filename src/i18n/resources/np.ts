@@ -674,7 +674,7 @@ export const np: Translations = {
   'update.status.idle': 'नयाँ संस्करणका लागि गुगल प्ले जाँच्नुहोस्।',
   'update.status.checking': 'गुगल प्ले जाँच गर्दै…',
   'update.status.upToDate': 'तपाईंसँग पछिल्लो संस्करण छ।',
-  'update.status.available': 'नयाँ संस्करण (बिल्ड {version}) उपलब्ध छ।',
+  'update.status.available': 'नयाँ संस्करण उपलब्ध छ।',
   'update.status.starting': 'अपडेट सुरु गर्दै…',
   'update.status.downloading': 'अपडेट डाउनलोड हुँदैछ… {percent}%',
   'update.status.downloadingUnknown': 'अपडेट डाउनलोड हुँदैछ…',
@@ -694,9 +694,9 @@ export const np: Translations = {
     'अपडेट जाँच गर्न सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।',
   'update.prompt.title': 'अपडेट उपलब्ध छ',
   'update.prompt.body':
-    'गुगल प्लेमा नयाँ संस्करण (बिल्ड {version}) तयार छ। डाउनलोड हुँदा पनि तपाईं एप चलाइरहन सक्नुहुन्छ।',
+    'गुगल प्लेमा नयाँ संस्करण तयार छ। डाउनलोड हुँदा पनि तपाईं एप चलाइरहन सक्नुहुन्छ।',
   'update.prompt.bodyImmediate':
-    'गुगल प्लेमा नयाँ संस्करण (बिल्ड {version}) तयार छ। यो महत्त्वपूर्ण अपडेट हो: गुगल प्लेले यसलाई इन्स्टल गरी एप पुनः सुरु गर्नेछ।',
+    'गुगल प्लेमा नयाँ संस्करण तयार छ। यो महत्त्वपूर्ण अपडेट हो: गुगल प्लेले यसलाई इन्स्टल गरी एप पुनः सुरु गर्नेछ।',
   'update.prompt.updateNow': 'अहिले अपडेट गर्नुहोस्',
   'update.prompt.later': 'पछि',
   'update.restart.title': 'अपडेट तयार छ',
