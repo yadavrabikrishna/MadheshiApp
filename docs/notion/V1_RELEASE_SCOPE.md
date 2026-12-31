@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Edit Notion and sync. -->
 <!-- Source page ID: 4119628c857d811ab1fbff2b9062d66f -->
-<!-- Notion last edited: 2026-12-03T14:50:00.000Z -->
-<!-- Synced at: 2026-12-04T18:51:30+00:00 -->
+<!-- Notion last edited: 2026-12-30T12:50:00.000Z -->
+<!-- Synced at: 2026-12-31T12:01:33+00:00 -->
 
-# V1. Madheshi App — Release Scope & Product Overview
+# 01 Product & Scope
 
-**Source:** [V1. Madheshi App — Release Scope & Product Overview](https://app.notion.com/p/V1-Madheshi-App-Release-Scope-Product-Overview-4119628c857d811ab1fbff2b9062d66f)  
-**Notion last edited:** 2026-12-03T14:50:00.000Z  
-**Snapshot synced:** 2026-12-04T18:51:30+00:00
+**Source:** [01 Product & Scope](https://app.notion.com/p/01-Product-Scope-4119628c857d811ab1fbff2b9062d66f)  
+**Notion last edited:** 2026-12-30T12:50:00.000Z  
+**Snapshot synced:** 2026-12-31T12:01:33+00:00
 
 ---
 
