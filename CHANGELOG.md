@@ -4,8 +4,9 @@ All notable changes to the Madheshi app. Each release has detailed notes and a t
 
 ## v1.0.3 — In development
 
-Version identity prepared: version name `1.0.3`, Android `versionCode 4`, and iOS build number `4`. No features or fixes have been defined yet; entries are added as approved work is merged. Release notes and a test report will be written when there is a scope to record.
+Version identity prepared: version name `1.0.3`, Android `versionCode 4`, and iOS build number `4`. The full release scope is not defined; entries are added as work is prepared and merged. Release notes and a test report will be written when there is a scope to record.
 
+- **Android App Links:** article links on madheshi.com open in Article Detail, other addresses go to a browser, and saved copies are used offline ([details](docs/APP_LINKS.md)). On branch `feat/android-app-links`; not compiled, device tested or deployed.
 - **Framework:** React Native 0.88.1 to 0.89.1, Community CLI 21.1.2, Kotlin 2.3.21, NDK 28.2.13676358, `targetSdk` 37. No Android build or device verification yet.
 - **Database driver:** `react-native-nitro-sqlite` 10.3.0 to 10.5.1 (`react-native-nitro-modules` stays 0.37.2). No schema or migration change. Keeping existing data across an in-place update is not yet verified on a device.
 

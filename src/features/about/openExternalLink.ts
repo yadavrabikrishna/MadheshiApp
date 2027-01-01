@@ -1,5 +1,7 @@
 import { Linking } from 'react-native';
 
+import { openInBrowser } from '../articleLinks/openInBrowser';
+import { isSiteUrl } from '../articleLinks/parseArticleUrl';
 import { copyTextToClipboard } from '../resultActions/clipboard';
 
 /**
@@ -27,7 +29,13 @@ export async function openExternalLink(url: string): Promise<OpenLinkResult> {
     return 'blocked';
   }
   try {
-    await Linking.openURL(url);
+    // Android sends website addresses such as the Privacy Policy back to
+    // this app, so those are opened in the browser explicitly.
+    if (!isSiteUrl(url)) {
+      await Linking.openURL(url);
+    } else if (!(await openInBrowser(url))) {
+      throw new Error('No browser');
+    }
     return 'opened';
   } catch {
     return (await copyTextToClipboard(url)) ? 'copied' : 'failed';

@@ -8,11 +8,21 @@ import {
   type ImageLoadEvent,
 } from 'react-native';
 
+import {
+  isArticleCandidate,
+  isSiteUrl,
+} from '../../features/articleLinks/parseArticleUrl';
+import { openInBrowser } from '../../features/articleLinks/openInBrowser';
 import type { ContentBlock, InlineSpan } from '../../features/news';
 import { useTranslation } from '../../i18n';
 import { useThemedStyles, type AppTheme } from '../../theme';
 
 function openUrl(url: string) {
+  // A website page that is not an article would only come back to this app.
+  if (isSiteUrl(url) && !isArticleCandidate(url)) {
+    openInBrowser(url);
+    return;
+  }
   // A link that cannot be opened (no handler, no browser) is simply a no-op.
   Linking.openURL(url).catch(() => undefined);
 }

@@ -40,7 +40,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
-  const { articleId, fromSaved = false } = route.params;
+  const { articleId, fromSaved = false, unavailable = false } = route.params;
   const isValidId = Number.isInteger(articleId) && articleId > 0;
 
   // A saved article is read from its SQLite snapshot: no WordPress request.
@@ -50,7 +50,9 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
     isError,
     isFetching,
     refetch,
-  } = useGetArticleQuery(articleId, { skip: !isValidId || fromSaved });
+  } = useGetArticleQuery(articleId, {
+    skip: !isValidId || fromSaved || unavailable,
+  });
   const saved = useSavedArticle(articleId, fromSaved && isValidId);
 
   // Each successfully fetched article is kept for offline reading; when the
@@ -94,7 +96,7 @@ export function ArticleDetailScreen({ route }: ArticleDetailScreenProps) {
     </View>
   );
 
-  if (!isValidId) {
+  if (!isValidId || unavailable) {
     return (
       <View style={messageScreen}>
         {renderMessage(

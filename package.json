@@ -9,6 +9,14 @@
     "start": "react-native start",
     "test": "jest"
   },
+  "codegenConfig": {
+    "name": "MadheshiSpecs",
+    "type": "modules",
+    "jsSrcsDir": "specs",
+    "android": {
+      "javaPackageName": "com.madheshi.specs"
+    }
+  },
   "dependencies": {
     "@react-native-camera-roll/camera-roll": "7.10.2",
     "@react-native-clipboard/clipboard": "^1.16.3",

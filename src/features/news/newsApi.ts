@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
+import { isSameSlug } from '../articleLinks/parseArticleUrl';
 import { mapWordPressArticle } from './article';
 import type { ArticleErrorKind, NewsArticle } from './articleTypes';
 import type { NewsErrorKind, NewsPage } from './newsTypes';
@@ -22,6 +23,29 @@ const POST_FIELDS =
 /** `content`, the `acf` source fields and the embedded author / image / categories for the detail screen. */
 const ARTICLE_FIELDS =
   'id,date,link,title,content,featured_media,categories,author,acf,_links,_embedded';
+
+/** What WordPress says a website slug is. */
+export type SlugMatch =
+  | { kind: 'article'; id: number }
+  | { kind: 'page' }
+  /** Several posts, or a post and a page: the app does not choose. */
+  | { kind: 'ambiguous' }
+  /** No published post or page: a category, a removed post, or nothing. */
+  | { kind: 'none' };
+
+/** The IDs of the listed entries whose slug is exactly `slug`. */
+const idsForSlug = (data: unknown[], slug: string) =>
+  (data as { id?: unknown; slug?: unknown }[]).flatMap(entry =>
+    typeof entry?.id === 'number' &&
+    Number.isInteger(entry.id) &&
+    entry.id > 0 &&
+    isSameSlug(entry.slug, slug)
+      ? [entry.id]
+      : [],
+  );
+
+const isTopLevelPage = (page: unknown) =>
+  !((page as { parent?: unknown } | null)?.parent as number);
 
 export const newsApi = createApi({
   reducerPath: 'newsApi',
@@ -108,6 +132,49 @@ export const newsApi = createApi({
         return { data: article };
       },
     }),
+
+    /**
+     * Classifies a website slug by asking for a published post and a published
+     * page with it. Both requests must succeed, or the answer is an error.
+     */
+    resolveSlug: build.query<SlugMatch, string>({
+      keepUnusedDataFor: 0,
+      queryFn: async (slug, _api, _extraOptions, baseQuery) => {
+        const [posts, pages] = await Promise.all([
+          baseQuery({ url: 'posts', params: { slug, _fields: 'id,slug' } }),
+          baseQuery({
+            url: 'pages',
+            params: { slug, _fields: 'id,slug,parent' },
+          }),
+        ]);
+        const error = posts.error ?? pages.error;
+        if (error) {
+          return { error };
+        }
+        if (!Array.isArray(posts.data) || !Array.isArray(pages.data)) {
+          return {
+            error: {
+              status: 'PARSING_ERROR' as const,
+              originalStatus: 200,
+              data: '',
+              error: 'Unexpected WordPress response',
+            },
+          };
+        }
+        const postIds = idsForSlug(posts.data, slug);
+        // A child page lives at `/parent/slug/`, so it is not this address.
+        const pageIds = idsForSlug(pages.data.filter(isTopLevelPage), slug);
+        if (postIds.length === 1 && pageIds.length === 0) {
+          return { data: { kind: 'article' as const, id: postIds[0] } };
+        }
+        if (postIds.length === 0) {
+          return {
+            data: { kind: pageIds.length ? ('page' as const) : 'none' },
+          };
+        }
+        return { data: { kind: 'ambiguous' as const } };
+      },
+    }),
   }),
 });
 
@@ -121,6 +188,29 @@ export function getNewsErrorKind(error: unknown): NewsErrorKind {
       : undefined;
   return status === 'FETCH_ERROR' || status === 'TIMEOUT_ERROR'
     ? 'network'
+    : 'server';
+}
+
+/** 4xx answers that only mean "try again later". */
+const TRANSIENT_STATUSES = [408, 429];
+
+/**
+ * Why a slug could not be classified. `rejected` is a 4xx answer from the API
+ * itself (route missing or blocked): it says nothing about the article. A
+ * timeout or rate limit answer is a `server` failure, so a saved copy is used.
+ */
+export function getSlugErrorKind(
+  error: unknown,
+): 'network' | 'server' | 'rejected' {
+  if (getNewsErrorKind(error) === 'network') {
+    return 'network';
+  }
+  const status = (error as { status?: unknown } | null | undefined)?.status;
+  return typeof status === 'number' &&
+    status >= 400 &&
+    status < 500 &&
+    !TRANSIENT_STATUSES.includes(status)
+    ? 'rejected'
     : 'server';
 }
 

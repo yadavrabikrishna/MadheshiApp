@@ -21,6 +21,17 @@
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
+## Android App Links (branch `feat/android-app-links`, 2027-01-01)
+
+- Branch: feature commit `e34ad1b` on `develop` @ `32c3258`, plus the corrective commit `fix(android): address app links audit findings`. No PR; not merged. Description: `docs/APP_LINKS.md`.
+- Done: audit findings fixed: Android 12+ resource values, `onNewIntent`, two missing category exclusions, stale Retry / browser buttons, renamed and deleted articles, offline lookup (full articles and bookmarks only), 408/429, child pages, in-article site links, `assetlinks.json` formatting, documentation and tests.
+- Files: `MainActivity.kt`, `res/values-v31/app_links.xml`, `website/assetlinks.json`, `src/app/ArticleLinkHandler.tsx`, `src/features/{articleLinks,news,newsCache}`, `src/navigation`, `src/screens/News/{ArticleContent,ArticleDetailScreen}.tsx`, `src/storage/newsCacheRepository.ts`, `src/test-utils/fakeWordPress.ts`, tests, `docs/`, `README.md`, `CHANGELOG.md`.
+- Passed (Node 22.24.0, npm 10.9.9, Linux): `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npx prettier --check` on changed TS/TSX/JSON.
+- `npm test -- --runInBand`: 115 suites and 2823 tests pass, but the exit code is 1 ("torn down" warnings), as on `develop` @ `32c3258`.
+- Not run: Android build (`bash gradlew assembleDebug` cannot download Gradle here, so the Kotlin has never been compiled), all device tests, website deployment and App Links verification. `android/gradlew` is not executable in Git (also on `develop`).
+- Owner decisions: the `feat/` branch prefix is not one of the approved prefixes (kept on request); App Links and the native browser module are not in the documented V1 scope and need approval under `AGENTS.md`.
+- Next: owner builds Android and runs the device checks in `docs/APP_LINKS.md`.
+
 ## React Native 0.89.1 upgrade (branch `chore/upgrade-react-native-0.89.1`, 2026-12-27)
 
 - Done: Nitro SQLite 10.5.1 and React Native 0.89.1 upgrade, awaiting owner review. Not merged.

@@ -7,6 +7,15 @@
       android:name="android.permission.WRITE_EXTERNAL_STORAGE"
       android:maxSdkVersion="28" />
 
+    <!-- Lets the app find a browser to hand non-article website links to. -->
+    <queries>
+      <intent>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" />
+      </intent>
+    </queries>
+
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
@@ -29,5 +38,41 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
       </activity>
+      <!-- App Links, Android 12+: one path segment, with or without a final slash. -->
+      <activity-alias
+        android:name=".SiteLinkAlias"
+        android:targetActivity=".MainActivity"
+        android:enabled="@bool/site_links_single_segment"
+        android:exported="true">
+        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+              android:scheme="https"
+              android:host="madheshi.com"
+              android:pathAdvancedPattern="/[^/.]+" />
+            <data
+              android:scheme="https"
+              android:host="madheshi.com"
+              android:pathAdvancedPattern="/[^/.]+/" />
+        </intent-filter>
+      </activity-alias>
+      <!-- Android 11 and older cannot express "one segment": any path but "/". -->
+      <activity-alias
+        android:name=".SiteLinkLegacyAlias"
+        android:targetActivity=".MainActivity"
+        android:enabled="@bool/site_links_any_path"
+        android:exported="true">
+        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+              android:scheme="https"
+              android:host="madheshi.com"
+              android:pathPattern="/..*" />
+        </intent-filter>
+      </activity-alias>
     </application>
 </manifest>

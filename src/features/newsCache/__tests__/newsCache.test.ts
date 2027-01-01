@@ -32,6 +32,7 @@ function setup(overrides: Partial<NewsCacheRepository> = {}) {
     replaceFeed: jest.fn().mockResolvedValue(undefined),
     getArticle: jest.fn().mockResolvedValue(null),
     putArticle: jest.fn().mockResolvedValue(undefined),
+    findArticleIds: jest.fn().mockResolvedValue([]),
     ...overrides,
   };
   const extra: NewsCacheThunkExtra = { newsCacheRepository: repository };

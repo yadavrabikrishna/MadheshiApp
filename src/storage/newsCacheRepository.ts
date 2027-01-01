@@ -26,6 +26,11 @@ export interface NewsCacheRepository {
   getArticle(articleId: number): Promise<NewsArticle | null>;
   /** Cache an opened article, then trim the oldest beyond the limit. */
   putArticle(article: NewsArticle): Promise<void>;
+  /**
+   * IDs of the cached full articles whose link matches. Feed posts are not
+   * included: Article Detail cannot show one without the network.
+   */
+  findArticleIds(matches: (link: string) => boolean): Promise<number[]>;
 }
 
 /** The author and original source of a stored post, validated like a saved article's. */
@@ -88,7 +93,21 @@ export function createNewsCacheRepository(
     return result;
   };
 
-  return {
+  const repository: NewsCacheRepository = {
+    async findArticleIds(matches) {
+      const result = await db.executeAsync<{ article_id: number }>(
+        'SELECT article_id FROM news_article_cache',
+      );
+      const ids: number[] = [];
+      for (const row of result.rows._array) {
+        const article = await repository.getArticle(row.article_id);
+        if (article && matches(article.link)) {
+          ids.push(article.id);
+        }
+      }
+      return ids;
+    },
+
     async loadFeed() {
       const result = await db.executeAsync<{ snapshot: string }>(
         'SELECT snapshot FROM news_feed_cache ORDER BY position ASC',
@@ -169,6 +188,7 @@ export function createNewsCacheRepository(
       });
     },
   };
+  return repository;
 }
 
 /** Stand-in used when the database cannot be opened: nothing is cached, every call fails. */
@@ -183,5 +203,6 @@ export function createUnavailableNewsCacheRepository(
     replaceFeed: fail,
     getArticle: fail,
     putArticle: fail,
+    findArticleIds: fail,
   };
 }

@@ -57,6 +57,10 @@ V1 includes:
 
 Refer to the current feature and architecture documentation for the approved specifications and implementation status.
 
+### Android App Links
+
+Website article links can open in the app. This is implemented but not yet verified on a device or deployed; see [docs/APP_LINKS.md](docs/APP_LINKS.md).
+
 ## Project Requirements
 
 Before starting, install and configure:
