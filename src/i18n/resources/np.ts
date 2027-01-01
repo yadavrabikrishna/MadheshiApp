@@ -48,6 +48,7 @@ export const np: Translations = {
   'home.quickTools.saved': 'सेभ गरिएका',
   'news.list.title': 'समाचार',
   'news.article.title': 'लेख',
+  'news.article.openInBrowser': 'ब्राउजरमा खोल्नुहोस्',
 
   'news.article.loading': 'लेख लोड हुँदैछ…',
   'news.article.error.title': 'लेख लोड गर्न सकिएन',

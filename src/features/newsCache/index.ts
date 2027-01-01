@@ -1,5 +1,6 @@
 export {
   loadCachedArticle,
+  findCachedArticleId,
   loadCachedFeed,
   newsCacheReducer,
   saveCachedArticle,

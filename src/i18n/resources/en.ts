@@ -48,6 +48,7 @@ export const en = {
   'home.quickTools.saved': 'Saved News',
   'news.list.title': 'News',
   'news.article.title': 'Article',
+  'news.article.openInBrowser': 'Open in browser',
 
   'news.article.loading': 'Loading article…',
   'news.article.error.title': 'Could not load the article',

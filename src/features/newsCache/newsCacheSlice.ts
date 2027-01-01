@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
+import { parseArticleUrl } from '../articleLinks/parseArticleUrl';
 import type { NewsArticle, NewsPost } from '../news';
 import {
   createUnavailableNewsCacheRepository,
@@ -78,6 +79,21 @@ export const loadCachedArticle = createAsyncThunk<
 >('newsCache/loadArticle', async (articleId, { extra }) => {
   try {
     return await repositoryOf(extra).getArticle(articleId);
+  } catch {
+    return null;
+  }
+});
+
+/** The cached post ID for an article link's slug, or null. */
+export const findCachedArticleId = createAsyncThunk<
+  number | null,
+  string,
+  ThunkConfig
+>('newsCache/findArticleId', async (slug, { extra }) => {
+  try {
+    return await repositoryOf(extra).findArticleId(
+      link => parseArticleUrl(link)?.toLowerCase() === slug.toLowerCase(),
+    );
   } catch {
     return null;
   }

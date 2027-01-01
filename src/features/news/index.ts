@@ -25,9 +25,11 @@ export {
   WORDPRESS_API_URL,
   getArticleErrorKind,
   getNewsErrorKind,
+  getSlugErrorKind,
   newsApi,
   useGetArticleQuery,
   useGetPostsInfiniteQuery,
+  type SlugMatch,
 } from './newsApi';
 export type { NewsErrorKind, NewsPage, NewsPost } from './newsTypes';
 export { useNewsFeed, type NewsFeed } from './useNewsFeed';

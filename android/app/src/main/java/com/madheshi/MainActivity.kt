@@ -1,5 +1,6 @@
 package com.madheshi
 
+import android.content.Intent
 import android.os.Bundle
 import com.swmansion.rnscreens.fragment.restoration.RNScreensFragmentFactory
 import com.facebook.react.ReactActivity
@@ -19,6 +20,12 @@ class MainActivity : ReactActivity() {
    */
 
    override fun onCreate(savedInstanceState: Bundle?) {
+    // A recreated activity, or one reopened from Recents, still carries the old
+    // link. Drop it so an article the user already left does not open again.
+    val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+    if (savedInstanceState != null || fromHistory) {
+      intent.data = null
+    }
     supportFragmentManager.fragmentFactory = RNScreensFragmentFactory()
     super.onCreate(savedInstanceState)
   }
