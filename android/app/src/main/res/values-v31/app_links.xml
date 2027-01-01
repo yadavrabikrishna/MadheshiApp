@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <bool name="site_links_single_segment">false</bool>
-    <bool name="site_links_any_path">true</bool>
+    <bool name="site_links_single_segment">true</bool>
+    <bool name="site_links_any_path">false</bool>
 </resources>

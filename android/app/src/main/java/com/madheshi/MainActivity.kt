@@ -30,6 +30,14 @@ class MainActivity : ReactActivity() {
     super.onCreate(savedInstanceState)
   }
   
+  // A link opening the running activity replaces the intent it was started with,
+  // so `Linking.getInitialURL` still finds it if React is not ready to receive
+  // the event (React Native drops a new intent until its context exists).
+  override fun onNewIntent(intent: Intent) {
+    setIntent(intent)
+    super.onNewIntent(intent)
+  }
+
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName)
 }

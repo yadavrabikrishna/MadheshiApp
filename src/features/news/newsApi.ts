@@ -44,6 +44,9 @@ const idsForSlug = (data: unknown[], slug: string) =>
       : [],
   );
 
+const isTopLevelPage = (page: unknown) =>
+  !((page as { parent?: unknown } | null)?.parent as number);
+
 export const newsApi = createApi({
   reducerPath: 'newsApi',
   baseQuery: fetchBaseQuery({ baseUrl: WORDPRESS_API_URL, timeout: 20000 }),
@@ -137,10 +140,12 @@ export const newsApi = createApi({
     resolveSlug: build.query<SlugMatch, string>({
       keepUnusedDataFor: 0,
       queryFn: async (slug, _api, _extraOptions, baseQuery) => {
-        const params = { slug, _fields: 'id,slug' };
         const [posts, pages] = await Promise.all([
-          baseQuery({ url: 'posts', params }),
-          baseQuery({ url: 'pages', params }),
+          baseQuery({ url: 'posts', params: { slug, _fields: 'id,slug' } }),
+          baseQuery({
+            url: 'pages',
+            params: { slug, _fields: 'id,slug,parent' },
+          }),
         ]);
         const error = posts.error ?? pages.error;
         if (error) {
@@ -157,7 +162,8 @@ export const newsApi = createApi({
           };
         }
         const postIds = idsForSlug(posts.data, slug);
-        const pageIds = idsForSlug(pages.data, slug);
+        // A child page lives at `/parent/slug/`, so it is not this address.
+        const pageIds = idsForSlug(pages.data.filter(isTopLevelPage), slug);
         if (postIds.length === 1 && pageIds.length === 0) {
           return { data: { kind: 'article' as const, id: postIds[0] } };
         }
@@ -185,9 +191,13 @@ export function getNewsErrorKind(error: unknown): NewsErrorKind {
     : 'server';
 }
 
+/** 4xx answers that only mean "try again later". */
+const TRANSIENT_STATUSES = [408, 429];
+
 /**
  * Why a slug could not be classified. `rejected` is a 4xx answer from the API
- * itself (route missing or blocked): it says nothing about the article.
+ * itself (route missing or blocked): it says nothing about the article. A
+ * timeout or rate limit answer is a `server` failure, so a saved copy is used.
  */
 export function getSlugErrorKind(
   error: unknown,
@@ -196,7 +206,10 @@ export function getSlugErrorKind(
     return 'network';
   }
   const status = (error as { status?: unknown } | null | undefined)?.status;
-  return typeof status === 'number' && status >= 400 && status < 500
+  return typeof status === 'number' &&
+    status >= 400 &&
+    status < 500 &&
+    !TRANSIENT_STATUSES.includes(status)
     ? 'rejected'
     : 'server';
 }

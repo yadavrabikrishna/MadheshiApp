@@ -124,5 +124,6 @@ Owner's Windows machine, branch `chore/release-v1.0.0-android`, 2026-12-04:
 6. Test News list and article, bookmarks, every calculator, Copy, Share, Save Image (appears in the gallery under "Madheshi"), calculation history, Share App, the Home carousels, Settings, language and theme switching. On a crash, capture `adb logcat *:E` and add only the narrow keep rule needed.
 7. iOS: `cd ios && pod install`, open the workspace, confirm the bundle identifier and version in Xcode, run on a simulator, check the home-screen name and the launch screen.
 8. Upgrade check: install the previous release (V1.0.2), add settings, saved news and history, then update to the new build and confirm they are kept.
-9. Record results in `docs/releases/V<version>-RELEASE-NOTES.md` and `V<version>-TEST-REPORT.md` and update `CHANGELOG.md` through a PR into `develop`.
-10. Merge `develop` into `main` through a PR, create the annotated tag `v<version>` on `main`, and publish the GitHub release with the source tag and notes only (no AAB or APK). Then bring `develop` up to date with `main`.
+9. App Links: follow the deployment and verification checklist in [APP_LINKS.md](APP_LINKS.md#production-deployment-checklist). It has not been run yet.
+10. Record results in `docs/releases/V<version>-RELEASE-NOTES.md` and `V<version>-TEST-REPORT.md` and update `CHANGELOG.md` through a PR into `develop`.
+11. Merge `develop` into `main` through a PR, create the annotated tag `v<version>` on `main`, and publish the GitHub release with the source tag and notes only (no AAB or APK). Then bring `develop` up to date with `main`.

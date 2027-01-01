@@ -8,8 +8,14 @@ export type NewsStackParamList = {
   /**
    * `articleId` is the WordPress post ID. With `fromSaved` the article is read
    * from its saved snapshot in SQLite and no WordPress request is made.
+   * `unavailable` shows "Article not available" without a request, once
+   * WordPress has said so.
    */
-  ArticleDetail: { articleId: number; fromSaved?: boolean };
+  ArticleDetail: {
+    articleId: number;
+    fromSaved?: boolean;
+    unavailable?: boolean;
+  };
 };
 
 export type RootTabParamList = {

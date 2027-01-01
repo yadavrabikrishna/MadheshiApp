@@ -18,13 +18,17 @@ const childState = (state: AnyState, name: string): AnyState =>
 
 /**
  * Shows the Article Detail screen inside the News tab for a WordPress post ID,
- * with the News list (or whatever was open there) behind it. An ID of 0 shows
- * the screen's own "Article not available" state.
+ * with the News list (or whatever was open there) behind it.
  */
 export function openArticleDetail(
   navigation: NavigationContainerRef<RootStackParamList>,
   articleId: number,
+  options: Pick<
+    NewsStackParamList['ArticleDetail'],
+    'fromSaved' | 'unavailable'
+  > = {},
 ) {
+  const params = { articleId, ...options };
   const news = childState(
     childState(navigation.getRootState(), 'Tabs'),
     'News',
@@ -37,10 +41,14 @@ export function openArticleDetail(
       CommonActions.navigate('Tabs', { screen: 'News' }, { pop: true }),
     );
     const shown = top.params as NewsStackParamList['ArticleDetail'];
-    if (shown.articleId !== articleId || shown.fromSaved) {
+    if (
+      shown.articleId !== articleId ||
+      Boolean(shown.fromSaved) !== Boolean(options.fromSaved) ||
+      Boolean(shown.unavailable) !== Boolean(options.unavailable)
+    ) {
       // `navigate` would only swap the params of the article on screen.
       navigation.dispatch({
-        ...StackActions.push('ArticleDetail', { articleId }),
+        ...StackActions.push('ArticleDetail', params),
         target: news.key,
       });
     }
@@ -53,7 +61,7 @@ export function openArticleDetail(
       screen: 'News',
       params: {
         screen: 'ArticleDetail',
-        params: { articleId },
+        params,
         initial: false,
       },
     },

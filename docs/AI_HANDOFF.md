@@ -141,20 +141,20 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** React Native 0.89.1 upgrade on `chore/upgrade-react-native-0.89.1` (based on `develop` @ `73d6505`), awaiting owner verification.
+**Handoff status:** Android App Links on `feat/android-app-links`: audit fixes complete, awaiting owner verification.
 
-**Last updated:** 2026-12-27
+**Last updated:** 2027-01-01
 
 **Current project context**
 
-- Two commits: Nitro SQLite 10.5.1, then React Native 0.89.1. Check results are in `PROJECT_STATUS.md`.
-- Android build, `npm audit signatures`, iOS and device tests have not been run.
-- `react-native-screens` stays at 4.30.1; upstream declares React Native 0.89 support from 4.31.0. Upgrading needs owner approval if the build or navigation fails.
-- Do not uninstall the app or clear its data on the test device.
+- Feature commit `e34ad1b` plus `fix(android): address app links audit findings`, on `develop` @ `32c3258`. Confirm the push with `git log origin/feat/android-app-links`.
+- Checks and results are in `PROJECT_STATUS.md`; behaviour is in `docs/APP_LINKS.md`.
+- Not compiled for Android, not device tested, website file not deployed or verified.
+- The React Native 0.89.1 upgrade is merged into `develop`; its open checks are in `PROJECT_STATUS.md`.
 
 **Next action**
 
-- Owner: build Android, run `npm audit signatures`, then install over the existing `develop` build and check saved data.
+- Owner: build Android and run the device checks in `docs/APP_LINKS.md`.
 
 ## Handoff quality checklist
 

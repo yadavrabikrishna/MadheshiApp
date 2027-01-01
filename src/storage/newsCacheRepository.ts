@@ -27,10 +27,10 @@ export interface NewsCacheRepository {
   /** Cache an opened article, then trim the oldest beyond the limit. */
   putArticle(article: NewsArticle): Promise<void>;
   /**
-   * The ID of the one cached post or article whose link matches, else null.
-   * Used to open a website link while offline.
+   * IDs of the cached full articles whose link matches. Feed posts are not
+   * included: Article Detail cannot show one without the network.
    */
-  findArticleId(matches: (link: string) => boolean): Promise<number | null>;
+  findArticleIds(matches: (link: string) => boolean): Promise<number[]>;
 }
 
 /** The author and original source of a stored post, validated like a saved article's. */
@@ -94,24 +94,18 @@ export function createNewsCacheRepository(
   };
 
   const repository: NewsCacheRepository = {
-    async findArticleId(matches) {
-      const ids = new Set<number>();
-      for (const post of await repository.loadFeed()) {
-        if (matches(post.link)) {
-          ids.add(post.id);
-        }
-      }
+    async findArticleIds(matches) {
       const result = await db.executeAsync<{ article_id: number }>(
         'SELECT article_id FROM news_article_cache',
       );
+      const ids: number[] = [];
       for (const row of result.rows._array) {
         const article = await repository.getArticle(row.article_id);
         if (article && matches(article.link)) {
-          ids.add(article.id);
+          ids.push(article.id);
         }
       }
-      // Two different posts with one link is ambiguous: open neither.
-      return ids.size === 1 ? [...ids][0] : null;
+      return ids;
     },
 
     async loadFeed() {
@@ -209,6 +203,6 @@ export function createUnavailableNewsCacheRepository(
     replaceFeed: fail,
     getArticle: fail,
     putArticle: fail,
-    findArticleId: fail,
+    findArticleIds: fail,
   };
 }

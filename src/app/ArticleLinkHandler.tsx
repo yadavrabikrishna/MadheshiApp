@@ -9,12 +9,19 @@ import {
 } from 'react-native';
 
 import {
-  NON_ARTICLE_SLUGS,
+  findKnownArticleId,
+  findOfflineArticle,
+} from '../features/articleLinks/localArticle';
+import {
+  isArticleCandidate,
   openInBrowser,
   type IncomingArticleLink,
 } from '../features/articleLinks';
-import { getSlugErrorKind, newsApi } from '../features/news';
-import { findCachedArticleId } from '../features/newsCache';
+import {
+  getArticleErrorKind,
+  getSlugErrorKind,
+  newsApi,
+} from '../features/news';
 import { useTranslation } from '../i18n';
 import type { RootStackParamList } from '../navigation/navigation.types';
 import { openArticleDetail } from '../navigation/openArticleDetail';
@@ -60,65 +67,114 @@ export function ArticleLinkHandler({
       const request = latestRequest.current;
       const isStale = () => request !== latestRequest.current;
 
-      if (slug === null || NON_ARTICLE_SLUGS.includes(slug.toLowerCase())) {
+      if (slug === null || !isArticleCandidate(url)) {
         setResolving(false);
         await toBrowser(url);
         return;
       }
       setResolving(true);
 
+      // The buttons do nothing once a newer link has replaced this request.
+      const showFailure = (kind: 'network' | 'server') => {
+        setResolving(false);
+        Alert.alert(
+          t('news.article.error.title'),
+          kind === 'network'
+            ? t('news.article.error.network')
+            : t('news.article.error.server'),
+          [
+            { text: t('calculatorSettings.cancel'), style: 'cancel' },
+            {
+              text: t('news.article.openInBrowser'),
+              onPress: () => {
+                if (!isStale()) {
+                  toBrowser(url);
+                }
+              },
+            },
+            {
+              text: t('news.feed.retry'),
+              onPress: () => {
+                if (!isStale()) {
+                  open({ key: 0, url, slug });
+                }
+              },
+            },
+          ],
+        );
+      };
+
       const query = dispatch(
         newsApi.endpoints.resolveSlug.initiate(slug, { forceRefetch: true }),
       );
       const result = await query;
       query.unsubscribe();
-      const cachedId = () => dispatch(findCachedArticleId(slug)).unwrap();
-
-      if (!result.isError && result.data) {
-        const match = result.data;
-        // Seen here before as an article, but WordPress no longer lists it.
-        const removed = match.kind === 'none' && (await cachedId()) !== null;
-        if (isStale()) {
-          return;
-        }
-        setResolving(false);
-        if (match.kind === 'article') {
-          openArticleDetail(navigation, match.id);
-        } else if (removed) {
-          openArticleDetail(navigation, 0);
-        } else {
-          await toBrowser(url);
-        }
-        return;
-      }
-
-      const errorKind = getSlugErrorKind(result.error);
-      const articleId = errorKind === 'rejected' ? null : await cachedId();
       if (isStale()) {
         return;
       }
-      setResolving(false);
-      if (articleId !== null) {
-        openArticleDetail(navigation, articleId);
+
+      if (result.isError || !result.data) {
+        const errorKind = getSlugErrorKind(result.error);
+        if (errorKind === 'rejected') {
+          showFailure('server');
+          return;
+        }
+        const offline = await dispatch(findOfflineArticle(slug)).unwrap();
+        if (isStale()) {
+          return;
+        }
+        if (!offline) {
+          showFailure(errorKind);
+          return;
+        }
+        setResolving(false);
+        openArticleDetail(navigation, offline.articleId, {
+          fromSaved: offline.fromSaved,
+        });
         return;
       }
-      Alert.alert(
-        t('news.article.error.title'),
-        errorKind === 'network'
-          ? t('news.article.error.network')
-          : t('news.article.error.server'),
-        [
-          { text: t('calculatorSettings.cancel'), style: 'cancel' },
-          {
-            text: t('news.article.openInBrowser'),
-            onPress: () => toBrowser(url),
-          },
-          {
-            text: t('news.feed.retry'),
-            onPress: () => open({ key: 0, url, slug }),
-          },
-        ],
+
+      const match = result.data;
+      if (match.kind === 'article') {
+        setResolving(false);
+        openArticleDetail(navigation, match.id);
+        return;
+      }
+
+      // Seen here before under this address: it was renamed or removed.
+      const knownId =
+        match.kind === 'none'
+          ? await dispatch(findKnownArticleId(slug)).unwrap()
+          : null;
+      if (isStale()) {
+        return;
+      }
+      if (knownId === null) {
+        setResolving(false);
+        await toBrowser(url);
+        return;
+      }
+
+      // On success Article Detail reuses this cached response.
+      const byId = dispatch(
+        newsApi.endpoints.getArticle.initiate(knownId, { forceRefetch: true }),
       );
+      const article = await byId;
+      byId.unsubscribe();
+      if (isStale()) {
+        return;
+      }
+      const errorKind = article.isError
+        ? getArticleErrorKind(article.error)
+        : null;
+      if (errorKind === 'network' || errorKind === 'server') {
+        showFailure(errorKind);
+        return;
+      }
+      setResolving(false);
+      openArticleDetail(navigation, knownId, {
+        unavailable: errorKind === 'notFound',
+      });
     },
     [dispatch, navigation, t, toBrowser],
   );

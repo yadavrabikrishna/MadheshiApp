@@ -31,8 +31,10 @@ export const NON_ARTICLE_SLUGS: readonly string[] = [
   'lifestyle',
   'national',
   'nepal',
+  'religion-and-culture',
   'rojgar',
   'science',
+  'society',
   'sports',
   'technology',
   'wp-admin',
@@ -69,6 +71,15 @@ export function parseArticleUrl(url: unknown): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Whether a URL could be an article: a single-segment website URL that is not a
+ * known page or category. Only WordPress can say whether it really is one.
+ */
+export function isArticleCandidate(url: unknown): boolean {
+  const slug = parseArticleUrl(url);
+  return slug !== null && !NON_ARTICLE_SLUGS.includes(slug.toLowerCase());
 }
 
 /** Whether a WordPress slug (often percent-encoded) is the slug from a URL. */

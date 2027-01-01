@@ -71,6 +71,8 @@ export function makeWordPressPost(
 
 export type FakeWordPressReply =
   | { status?: number; body?: unknown; totalPages?: number | null }
+  /** A non-JSON answer, such as a proxy or security plugin's error page. */
+  | { status?: number; html: string }
   | 'network-error';
 
 export interface FakeWordPressRequest {
@@ -109,6 +111,12 @@ export function installFakeWordPress(
       });
       if (reply === 'network-error') {
         throw new TypeError('Network request failed');
+      }
+      if ('html' in reply) {
+        return new Response(reply.html, {
+          status: reply.status ?? 200,
+          headers: { 'Content-Type': 'text/html' },
+        });
       }
       const headers = new Headers({ 'Content-Type': 'application/json' });
       if (reply.totalPages !== null && reply.totalPages !== undefined) {

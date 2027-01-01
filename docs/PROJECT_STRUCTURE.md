@@ -4,13 +4,16 @@ Source code lives in `src/`, grouped by responsibility. `App.tsx` only wires the
 root together.
 
 ```text
-App.tsx                      Root: SafeAreaProvider > AppBootstrap > AppRoot
+App.tsx                      Root: collects website links, then SafeAreaProvider > AppBootstrap > AppRoot
+specs/                       TurboModule specs for codegen (NativeExternalBrowser)
+website/                     Files to publish on madheshi.com (assetlinks.json)
 __tests__/                   App-level (integration) tests
 docs/                        Project documentation
 src/
   app/                       App startup
     AppBootstrap.tsx           Opens storage, hydrates Redux (including calculation history), then renders the app
     AppRoot.tsx                Themed NavigationContainer and StatusBar
+    ArticleLinkHandler.tsx     Opens a website link in Article Detail or the browser (docs/APP_LINKS.md)
   components/                Reusable UI, no business logic
     common/                    Button, FieldError, Icon, MaskedField, ResultActions (Copy / Share / Save
                                Image row, UI only), ScreenPlaceholder, SegmentedControl,
@@ -19,6 +22,8 @@ src/
                                heights, so the update banner sits above them)
     header/                    Top-right header controls (theme, language)
   features/                  One folder per feature: Redux slice, selectors, tests
+    articleLinks/              App Links: URL parsing, incoming-link hook, browser hand-off and
+                               stored-article lookup (see docs/APP_LINKS.md)
     calculationHistory/        Per-calculator history (Simple/Compound Interest, Terai/Hill Land, Basic Calculator): types, fingerprint, slice (load/record/pin/delete/clear), per-type selector; no combined list
     bookmarks/                 bookmarksSlice (ids, pending, failed; hydrate / addBookmark / removeBookmark
                                thunks) and selectors; Redux holds the live state, SQLite the durable one
