@@ -21,9 +21,19 @@
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
+## News categories and search (Issue #166, branch `feature/news-category-search`, 2027-01-02)
+
+- Branch from `develop` @ `534af72`, pushed. PR not created: the agent's GitHub integration returned 403.
+- Done: category chips (top-level, more than 10 posts), server search and category filtering with 450 ms debounce, offline filtering of the saved feed, SQLite category cache (migration 5), category IDs on cached posts, English and Nepali strings, tests. Limits are listed in `docs/PROJECT_STRUCTURE.md`.
+- Audit: added regression tests for the offline render loop (it had caused the three out-of-memory tests) and for migration, refresh and filter cases; fixed the Jest exit code 1 in `jest.setup.js` (a queued `requestAnimationFrame` ran after teardown). The audit was done by the implementing agent; no independent review.
+- Passed (Node 22.24.0, npm 10.9.9, Linux): `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npx prettier --check` on changed TS/TSX/JS, `git diff --check`, and `npm test -- --runInBand` (120 suites, 2864 tests, exit code 0). Jest still reports "did not exit one second after the test run" and exits about 40 s after its summary.
+- Not passed: Android build (the Gradle, Google Maven and Maven Central hosts are blocked here).
+- Not run: device tests, iOS, and any request to the real madheshi.com API.
+- Next: owner opens the PR into `develop`, builds Android and runs the device checklist.
+
 ## Android App Links (branch `feat/android-app-links`, 2027-01-01)
 
-- Branch: feature commit `e34ad1b` on `develop` @ `32c3258`, plus the corrective commit `fix(android): address app links audit findings`. No PR; not merged. Description: `docs/APP_LINKS.md`.
+- Merged into `develop` through PR #174 (`534af72`); the checks below were recorded on the branch. Description: `docs/APP_LINKS.md`.
 - Done: audit findings fixed: Android 12+ resource values, `onNewIntent`, two missing category exclusions, stale Retry / browser buttons, renamed and deleted articles, offline lookup (full articles and bookmarks only), 408/429, child pages, in-article site links, `assetlinks.json` formatting, documentation and tests.
 - Files: `MainActivity.kt`, `res/values-v31/app_links.xml`, `website/assetlinks.json`, `src/app/ArticleLinkHandler.tsx`, `src/features/{articleLinks,news,newsCache}`, `src/navigation`, `src/screens/News/{ArticleContent,ArticleDetailScreen}.tsx`, `src/storage/newsCacheRepository.ts`, `src/test-utils/fakeWordPress.ts`, tests, `docs/`, `README.md`, `CHANGELOG.md`.
 - Passed (Node 22.24.0, npm 10.9.9, Linux): `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npx prettier --check` on changed TS/TSX/JSON.
@@ -46,7 +56,7 @@
 The as-built description lives in the "Current implementation record" at the top of `docs/notion/V1_RELEASE_SCOPE.md` (generated; its authority is `develop`) and in `docs/PROJECT_STRUCTURE.md`. Summary of what is merged into `develop`:
 
 - **Shell and Home:** four bottom tabs (Home, News, Calculator, Settings); Home greeting, bundled roadmap announcements, a featured news carousel, latest news and quick calculator shortcuts; localized header with configurable shortcuts.
-- **News:** paginated read-only WordPress feed, article detail, native sharing of the canonical URL, bookmarks / Saved News with offline reading, SQLite feed and article cache. Not implemented: category browsing/filtering and News search.
+- **News:** paginated read-only WordPress feed, article detail, native sharing of the canonical URL, bookmarks / Saved News with offline reading, SQLite feed and article cache. Category browsing and News search are on `feature/news-category-search` (Issue #166), not merged.
 - **Calculators:** Simple and Compound Interest (shared UI, separate persisted rate settings), AD and BS Age, Terai and Hill/Mountain Land, and the optional Basic Calculator (disabled by default; enabled automatically if every calculator would be disabled). Result actions: Copy, Share as image, Save Image to the gallery (album `Madheshi`). Separate local history for Simple Interest, Compound Interest, Terai Land, Hill Land and Basic Calculator (SQLite migration 4); no Age history.
 - **Settings and support:** language (`en`/`np`), theme, startup screen, calculator visibility, interest rate settings, header shortcuts, Saved News, About Madheshi, offline Help & FAQ, Share App, Privacy Policy (opens https://madheshi.com/privacy-policy/), and Check for Updates (Google Play in-app updates, `docs/IN_APP_UPDATES.md`).
 - **Release identity:** final names, identifiers and version (Issue #126); Android launcher icons; launch screens without React Native branding.

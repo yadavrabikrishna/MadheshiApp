@@ -96,6 +96,23 @@ export const MIGRATIONS: Migration[] = [
          ON calculation_history (calculator_type, pinned DESC, calculated_at DESC)`,
     ],
   },
+  {
+    version: 5,
+    name: 'create_news_category_cache',
+    // The News category selector, kept so it works offline. Replaced as a whole
+    // after a successful fetch; `position` keeps the order WordPress sent.
+    statements: [
+      `CREATE TABLE news_category_cache (
+         id INTEGER PRIMARY KEY NOT NULL,
+         name TEXT NOT NULL,
+         slug TEXT NOT NULL,
+         parent INTEGER NOT NULL,
+         count INTEGER NOT NULL,
+         position INTEGER NOT NULL,
+         cached_at INTEGER NOT NULL
+       )`,
+    ],
+  },
 ];
 
 export function latestVersion(migrations: Migration[] = MIGRATIONS): number {

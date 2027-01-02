@@ -39,6 +39,7 @@ describe('migrations', () => {
       'article_bookmarks',
       'calculation_history',
       'news_article_cache',
+      'news_category_cache',
       'news_feed_cache',
       'preferences',
     ]);

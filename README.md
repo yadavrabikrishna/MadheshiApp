@@ -61,6 +61,10 @@ Refer to the current feature and architecture documentation for the approved spe
 
 Website article links can open in the app. This is implemented but not yet verified on a device or deployed; see [docs/APP_LINKS.md](docs/APP_LINKS.md).
 
+### News categories and search
+
+The News screen can be narrowed by category and search text, online or against the news saved on the device. See `docs/PROJECT_STRUCTURE.md`. Not yet verified on a device.
+
 ## Project Requirements
 
 Before starting, install and configure:

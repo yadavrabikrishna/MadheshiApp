@@ -26,3 +26,11 @@ jest.mock('@react-native-camera-roll/camera-roll', () => ({
 // install a fake with `installFakeWordPress()`.
 // (A plain function, not a jest.fn, so spies installed over it start with fresh call counts.)
 global.fetch = () => Promise.reject(new TypeError('Network request failed'));
+
+// React Native's Jest preset implements requestAnimationFrame as a timer that
+// calls `jest.now()`, and Redux Toolkit notifies store subscribers through it.
+// A frame still queued when a test file ends then throws because `jest` is gone,
+// and Jest exits with code 1. `Date.now()` is the same clock (also under fake
+// timers) and stays available.
+global.requestAnimationFrame = callback =>
+  setTimeout(() => callback(Date.now()), 0);

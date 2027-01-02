@@ -1,5 +1,7 @@
 export {
   loadCachedArticle,
+  loadCachedCategories,
+  saveCachedCategories,
   loadCachedFeed,
   newsCacheReducer,
   saveCachedArticle,
@@ -7,4 +9,9 @@ export {
   type NewsCacheState,
   type NewsCacheThunkExtra,
 } from './newsCacheSlice';
-export { selectCachedFeed, selectCachedFeedStatus } from './newsCacheSelectors';
+export {
+  selectCachedCategories,
+  selectCachedCategoriesStatus,
+  selectCachedFeed,
+  selectCachedFeedStatus,
+} from './newsCacheSelectors';

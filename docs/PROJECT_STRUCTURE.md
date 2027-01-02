@@ -30,7 +30,10 @@ src/
     news/                      newsApi.ts = RTK Query infinite query on the Madheshi.com WordPress REST API
                                (page-at-a-time, fields limited, featured image embedded); wordpress.ts = maps a
                                WordPress post and decodes its HTML title/excerpt (text is never translated);
-                               formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders;
+                               formatPostDate.ts; useNewsFeed.ts = the feed state the screen renders,
+                               optionally narrowed by search and category; categories.ts +
+                               useNewsCategories.ts = the category selector (top-level, more than 10
+                               posts) and the offline filter of saved posts;
                                wordpress.ts also maps the feed's author and original source (`postSource`, `authorName`);
                                article.ts + articleHtml.ts + articleTypes.ts = the full-article endpoint's
                                mapping (including the original source from the post's own `acf.source_name` /
@@ -143,7 +146,8 @@ src/
                                Order: greeting, Featured News, Quick Tools, Latest News. A filled section shows its title with the app's
                                `accessibilityRole="header"` (like Settings); the tests that count `heading`
                                roles (the navigation title) are unaffected
-    News/                      NewsListScreen = the News feed (FlatList of NewsCard; loading, error + retry,
+    News/                      NewsListScreen = the News feed with NewsSearchField, CategoryChips and
+                               useDebouncedSearch (450 ms) above it (FlatList of NewsCard; loading, error + retry,
                                empty, pull-to-refresh, load more), NewsCard = one post (image or placeholder,
                                title, date, excerpt), BookmarkButton = Save / Saved toggle on the article, ShareButton = native share
                                sheet (React Native `Share`; title + canonical link from
@@ -183,7 +187,8 @@ src/
                                InterestRateSettingsSection (per-calculator rate entry; applies at once)
   storage/                   SQLite: connection, versioned migrations, repositories (preferencesRepository;
                                bookmarksRepository = table `article_bookmarks`, migration 2;
-                               newsCacheRepository = tables `news_feed_cache` + `news_article_cache`, migration 3;
+                               newsCacheRepository = tables `news_feed_cache` + `news_article_cache`, migration 3,
+                               and `news_category_cache`, migration 5;
                                historyRepository = table `calculation_history`, migration 4: one row per
                                calculation, always scoped by `calculator_type`, with a unique
                                (calculator_type, fingerprint) key, pin state, tombstone `deleted_at` and a
@@ -219,6 +224,17 @@ src/
   first request runs or when it fails (with a "could not refresh" notice only when the
   request failed); Article Detail falls back to the cached article on a network/server
   error (never on "not found"). Saved News never reads this cache.
+- **News search and categories** (Issue #166). Online, WordPress filters (`search`,
+  `categories`); each combination is its own RTK Query entry, starts at page 1 and never
+  replaces the saved feed. A category matches only posts assigned to it directly, not to
+  its subcategories. Only after a transport failure or timeout is the saved feed (at most
+  50 posts; title and excerpt) filtered on the device, with no further requests until a
+  refresh or retry. HTTP errors show the usual error and retry. The eligible categories are
+  stored in `news_category_cache` and replaced only after every page was read.
+  Known limits: offline, a refresh or retry shows the loading state until the request
+  fails; choosing "All" offline asks the server once; an offline result opens in full only
+  if the article cache or Saved News still holds it. A version older than migration 5
+  cannot open the upgraded database.
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in
   `migrations.ts`; never edit a released migration.

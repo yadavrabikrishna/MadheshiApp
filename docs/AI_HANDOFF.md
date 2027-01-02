@@ -141,20 +141,18 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Android App Links on `feat/android-app-links`: audit fixes complete, awaiting owner verification.
+**Handoff status:** Issue #166 audited and pushed on `feature/news-category-search`; PR not yet created (integration returned 403).
 
-**Last updated:** 2027-01-01
+**Last updated:** 2027-01-02
 
 **Current project context**
 
-- Feature commit `e34ad1b` plus `fix(android): address app links audit findings`, on `develop` @ `32c3258`. Confirm the push with `git log origin/feat/android-app-links`.
-- Checks and results are in `PROJECT_STATUS.md`; behaviour is in `docs/APP_LINKS.md`.
-- Not compiled for Android, not device tested, website file not deployed or verified.
-- The React Native 0.89.1 upgrade is merged into `develop`; its open checks are in `PROJECT_STATUS.md`.
+- Base `develop` @ `534af72`. All work is committed and pushed.
+- Checks and results are in `PROJECT_STATUS.md`. Android build and device tests have not been run.
 
 **Next action**
 
-- Owner: build Android and run the device checks in `docs/APP_LINKS.md`.
+- Owner: open the PR into `develop` (title `feat(news): add category browsing and combined offline search`, `Closes #166`), then build Android and test on a physical device before merging.
 
 ## Handoff quality checklist
 

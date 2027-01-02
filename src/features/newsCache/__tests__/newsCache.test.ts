@@ -21,6 +21,7 @@ const post = (id: number): NewsPost => ({
   link: `https://madheshi.com/p-${id}/`,
   imageUrl: null,
   categories: [],
+  categoryIds: [],
   author: null,
   sourceName: null,
   sourceUrl: null,
@@ -33,6 +34,8 @@ function setup(overrides: Partial<NewsCacheRepository> = {}) {
     getArticle: jest.fn().mockResolvedValue(null),
     putArticle: jest.fn().mockResolvedValue(undefined),
     findArticleIds: jest.fn().mockResolvedValue([]),
+    loadCategories: jest.fn().mockResolvedValue([]),
+    replaceCategories: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   };
   const extra: NewsCacheThunkExtra = { newsCacheRepository: repository };

@@ -12,6 +12,8 @@ interface WordPressPost {
   link?: unknown;
   title?: { rendered?: unknown };
   excerpt?: { rendered?: unknown };
+  /** Category IDs. */
+  categories?: unknown;
   /** Advanced Custom Fields; WordPress sends `false` or `[]` when there are none. */
   acf?: unknown;
   _embedded?: {
@@ -152,6 +154,16 @@ function featuredImageUrl(post: WordPressPost): string | null {
   );
 }
 
+/** The usable category IDs in a WordPress (or stored) list. */
+export function idList(value: unknown): number[] {
+  return Array.isArray(value)
+    ? value.filter(
+        (id): id is number =>
+          typeof id === 'number' && Number.isInteger(id) && id > 0,
+      )
+    : [];
+}
+
 /** Maps one WordPress post; returns null for an entry without a usable numeric ID. */
 export function mapWordPressPost(raw: unknown): NewsPost | null {
   if (typeof raw !== 'object' || raw === null) {
@@ -180,6 +192,7 @@ export function mapWordPressPost(raw: unknown): NewsPost | null {
     link: typeof post.link === 'string' ? post.link : '',
     imageUrl: featuredImageUrl(post),
     categories: categoryNames(post._embedded?.['wp:term']),
+    categoryIds: idList(post.categories),
     author: authorName(post._embedded?.author),
     sourceName: source.sourceName,
     sourceUrl: source.sourceUrl,
