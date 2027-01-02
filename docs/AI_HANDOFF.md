@@ -141,7 +141,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #168 implemented on `feat/tools-screen-catalogue`; awaits review and device testing.
+**Handoff status:** Issue #168 implemented on `feat/tools-screen-catalogue`; awaits review and device testing. PR not yet created (the agent's GitHub integration returned 403).
 
 **Last updated:** 2027-01-02
 
@@ -154,7 +154,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Next action**
 
-- Owner: build Android and test on a device before merging.
+- Owner: open the PR into `develop` (`Closes #168`), build Android and test on a device before merging.
 
 ## Handoff quality checklist
 
