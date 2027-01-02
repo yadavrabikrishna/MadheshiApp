@@ -141,18 +141,18 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #166 implemented on `feature/news-category-search`, awaiting owner verification.
+**Handoff status:** Issue #166 audited and pushed on `feature/news-category-search`; PR into `develop` awaits owner verification.
 
 **Last updated:** 2027-01-02
 
 **Current project context**
 
-- One local commit on `develop` @ `534af72`. **Not pushed**: it exists only in the agent's cloud workspace and in the Git bundle given to the owner.
+- Base `develop` @ `534af72`. All work is committed and pushed.
 - Checks and results are in `PROJECT_STATUS.md`. Android build and device tests have not been run.
 
 **Next action**
 
-- Owner: fetch the bundle, build Android, test on a device, then push and open the PR into `develop`.
+- Owner: build Android and test on a physical device before merging. Do not merge without that.
 
 ## Handoff quality checklist
 

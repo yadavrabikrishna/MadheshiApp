@@ -231,6 +231,10 @@ src/
   50 posts; title and excerpt) filtered on the device, with no further requests until a
   refresh or retry. HTTP errors show the usual error and retry. The eligible categories are
   stored in `news_category_cache` and replaced only after every page was read.
+  Known limits: offline, a refresh or retry shows the loading state until the request
+  fails; choosing "All" offline asks the server once; an offline result opens in full only
+  if the article cache or Saved News still holds it. A version older than migration 5
+  cannot open the upgraded database.
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in
   `migrations.ts`; never edit a released migration.

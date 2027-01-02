@@ -75,7 +75,30 @@ it('upgrades an installed database without losing data', async () => {
     `INSERT INTO preferences (key, value, updated_at) VALUES ('theme', 'dark', 1)`,
   );
 
+  await db.executeAsync(
+    `INSERT INTO article_bookmarks
+       (article_id, title, snapshot_version, snapshot, saved_at)
+     VALUES (7, 'Saved', 1, '{"id":7,"blocks":[]}', 1)`,
+  );
+  await db.executeAsync(
+    `INSERT INTO calculation_history
+       (id, calculator_type, fingerprint, snapshot_version, payload, result,
+        calculated_at, created_at, updated_at)
+     VALUES ('a', 'simple', 'f', 1, '{}', '{}', 1, 1, 1)`,
+  );
+  const rows = async () =>
+    Promise.all(
+      ['article_bookmarks', 'calculation_history'].map(
+        async table =>
+          (await db.executeAsync(`SELECT * FROM ${table}`)).rows._array,
+      ),
+    );
+  const before = await rows();
+
   expect(await runMigrations(db)).toBe(latestVersion());
+  // Running again changes nothing.
+  expect(await runMigrations(db)).toBe(latestVersion());
+  expect(await rows()).toEqual(before);
 
   const cache = createNewsCacheRepository(db);
   expect(await cache.loadFeed()).toMatchObject([

@@ -240,6 +240,22 @@ describe('online', () => {
   });
 });
 
+describe('returning to All', () => {
+  it('keeps the saved feed as the latest news', async () => {
+    const app = await openNews();
+    await card('Election results');
+    await app.user.press(await chip('Environment'));
+    await card('Server all 5 page 1');
+    await app.user.press(await chip(en['news.categories.all']));
+    await card('Election results');
+    await pause();
+    const rows = app.database
+      .prepare('SELECT post_id FROM news_feed_cache ORDER BY position')
+      .all() as { post_id: number }[];
+    expect(rows.map(row => row.post_id)).toEqual([2, 1]);
+  });
+});
+
 describe('offline', () => {
   it('filters the saved feed and stops asking the server', async () => {
     const app = await cacheThenRestart('offline');
@@ -308,6 +324,18 @@ describe('categories', () => {
       expect(count(app.database, 'news_category_cache')).toBe(2);
     },
   );
+
+  it('keeps the stored list when a refresh is only partly answered', async () => {
+    const app = await cacheThenRestart('online');
+    await chip('Politics');
+    categoriesReply = { html: '<p>Blocked</p>' };
+    await act(async () => {
+      list().props.refreshControl.props.onRefresh();
+    });
+    await pause();
+    expect(await chip('Politics')).toBeOnTheScreen();
+    expect(count(app.database, 'news_category_cache')).toBe(2);
+  });
 
   it('offers a retry when none can be loaded', async () => {
     categoriesReply = { status: 500, body: {} };

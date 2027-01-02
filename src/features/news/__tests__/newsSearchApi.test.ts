@@ -187,6 +187,14 @@ describe('offline filtering of saved posts', () => {
     expect(ids(filterCachedPosts(posts, 'old', five))).toEqual([3]);
   });
 
+  it('matches Nepali text within a category', () => {
+    const nepali = [
+      post(8, { title: 'बारामा बाढी', categoryIds: [5] }),
+      post(9, { title: 'बारामा चुनाव', categoryIds: [5] }),
+    ];
+    expect(ids(filterCachedPosts(nepali, 'बाढी', five))).toEqual([8]);
+  });
+
   it('handles an empty cache', () => {
     expect(filterCachedPosts([], 'flood', five)).toEqual([]);
   });
