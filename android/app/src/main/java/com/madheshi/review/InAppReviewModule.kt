@@ -25,21 +25,17 @@ class InAppReviewModule(context: ReactApplicationContext) :
 
     try {
       val manager = ReviewManagerFactory.create(activity)
-      manager
-          .requestReviewFlow()
-          .addOnCompleteListener { requestTask ->
-            if (!requestTask.isSuccessful) {
-              promise.resolve(false)
-              return@addOnCompleteListener
-            }
+      manager.requestReviewFlow().addOnCompleteListener { requestTask ->
+        if (!requestTask.isSuccessful) {
+          promise.resolve(false)
+          return@addOnCompleteListener
+        }
 
-            val reviewInfo = requestTask.result
-            manager
-                .launchReviewFlow(activity, reviewInfo)
-                .addOnCompleteListener { promise.resolve(true) }
-                .addOnFailureListener { promise.resolve(false) }
-          }
-          .addOnFailureListener { promise.resolve(false) }
+        val reviewInfo = requestTask.result
+        manager.launchReviewFlow(activity, reviewInfo).addOnCompleteListener { launchTask ->
+          promise.resolve(launchTask.isSuccessful)
+        }
+      }
     } catch (e: Exception) {
       promise.resolve(false)
     }
