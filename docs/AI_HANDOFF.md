@@ -141,7 +141,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #166 audited and pushed on `feature/news-category-search`; PR into `develop` awaits owner verification.
+**Handoff status:** Issue #166 audited and pushed on `feature/news-category-search`; PR not yet created (integration returned 403).
 
 **Last updated:** 2027-01-02
 
@@ -152,7 +152,7 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 **Next action**
 
-- Owner: build Android and test on a physical device before merging. Do not merge without that.
+- Owner: open the PR into `develop` (title `feat(news): add category browsing and combined offline search`, `Closes #166`), then build Android and test on a physical device before merging.
 
 ## Handoff quality checklist
 
