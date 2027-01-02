@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Edit Notion and sync. -->
 <!-- Source page ID: 4119628c857d814fb3ebd9946cab3701 -->
 <!-- Notion last edited: 2026-12-30T12:50:00.000Z -->
-<!-- Synced at: 2026-12-31T12:01:34+00:00 -->
+<!-- Synced at: 2027-01-02T11:13:32+00:00 -->
 
 # 02 Features & Rules
 
 **Source:** [02 Features & Rules](https://app.notion.com/p/02-Features-Rules-4119628c857d814fb3ebd9946cab3701)  
 **Notion last edited:** 2026-12-30T12:50:00.000Z  
-**Snapshot synced:** 2026-12-31T12:01:34+00:00
+**Snapshot synced:** 2027-01-02T11:13:32+00:00
 
 ---
 

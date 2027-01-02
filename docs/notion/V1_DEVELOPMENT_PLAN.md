@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Edit Notion and sync. -->
 <!-- Source page ID: 4119628c857d81458e31cdcfd484d031 -->
 <!-- Notion last edited: 2026-12-30T12:50:00.000Z -->
-<!-- Synced at: 2026-12-31T12:01:35+00:00 -->
+<!-- Synced at: 2027-01-02T11:13:33+00:00 -->
 
 # 03 Architecture & QA
 
 **Source:** [03 Architecture & QA](https://app.notion.com/p/03-Architecture-QA-4119628c857d81458e31cdcfd484d031)  
 **Notion last edited:** 2026-12-30T12:50:00.000Z  
-**Snapshot synced:** 2026-12-31T12:01:35+00:00
+**Snapshot synced:** 2027-01-02T11:13:33+00:00
 
 ---
 
