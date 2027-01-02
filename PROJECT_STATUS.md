@@ -21,21 +21,23 @@
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
-## Tools screen (Issue #168, branch `feat/tools-screen-catalogue`, 2027-01-02)
+## Tools screen (Issue #168, branch `feature/tools-screen-catalogue`, 2027-01-02)
 
-- Branch from `develop` @ `f172b12`.
-- Done: Calculator tab renamed Tools; catalogue of six categories and 21 tools; local search; existing calculators open from it; turned-off calculators are enabled only after a confirmation.
-- Coming Soon (no detail pages yet, #170): everything except Age, Simple Interest, Compound Interest, Land Unit Converter and Simple Calculator. The Age Calculator uses the approved fixed borrowing rule, not calendar month lengths.
-- Owner decision: the `feat/` branch prefix is not one of the approved prefixes (requested in the task).
-- Checks: see the Active task handoff in `docs/AI_HANDOFF.md`.
+- Branch from `develop` @ `d823694` (includes PR #176). Implementation `d74d928`, handoff note `17a6e1a`, cherry-picked from `feat/tools-screen-catalogue`, which is kept.
+- Done: Calculator tab renamed Tools; catalogue of six categories and 21 tools (List view); local English and Nepali search; existing calculators open from it; turned-off calculators are enabled only after a confirmation.
+- Coming Soon: everything except Age, Simple Interest, Compound Interest, Land Unit Converter and Simple Calculator. The Age Calculator calculation is unchanged; improvements are deferred.
+- Device testing: the owner tested the implementation on a physical Android device before it was synchronized with PR #176. The synchronized branch has not been device tested.
+- Checks on the synchronized branch: `npm ci`, `npm run lint`, `git diff --check` pass. `npx tsc --noEmit` and one Jest test fail, identically on `develop` @ `d823694` (PR #176, below). Jest: 2888 of 2889 pass. Android build not run to completion (services.gradle.org blocked).
+- Next: owner review; then Issue #169 (responsive List/Grid layouts).
 
-## Google Play app rating and in-app review (Issue #172, PR #176, branch `feature/google-play-in-app-review`, 2027-01-02)
+## Google Play app rating and in-app review (Issue #172, PR #176, merged, 2027-01-02)
 
-- PR #176 (`feat: add Google Play in-app review integration`) is open against `develop` and awaiting owner review and approval (not merged). Latest review fix (`openPlayStoreListing.ts` market-intent fallback) and this documentation update are uncommitted in the local working tree.
+- Merged into `develop` through PR #176 (`d823694`).
+- Found on `develop` @ `d823694` (2027-01-02), not yet fixed: `npx tsc --noEmit` fails (`AppReviewHost.tsx` state type; `loadReviewState`/`saveReviewState` missing from four test doubles), and `SettingsAboutSupport.test.tsx` still expects five About & Support entries.
 - Done: added `Rate Madheshi on Google Play` in Settings > About & Support (opens `market://details?id=com.madheshi&showAllReviews=true` directly on Android with HTTPS browser fallback to `https://play.google.com/store/apps/details?id=com.madheshi&showAllReviews=true` on failure), added a zero-JS-dependency Android TurboModule (`specs/NativeInAppReview.ts`, `com.madheshi.review.InAppReviewModule`, `InAppReviewPackage`) backed by `com.google.android.play:review-ktx:2.0.2`, added `src/features/appReview/` with engagement/cooldown model (`REVIEW_MIN_LAUNCHES = 5`, `REVIEW_MIN_DAYS_SINCE_FIRST_LAUNCH = 3`, `REVIEW_COOLDOWN_DAYS = 90`), wired session-guarded `reviewLifecycle.ts` and headless `AppReviewHost.tsx` into `AppBootstrap.tsx` (records launch on mount; checks eligibility only on foreground return from background/inactive), persisted `appReviewState` in the existing `preferences` table (no migration), and added EN/NP strings.
 - Not run (per owner instruction): Jest, ESLint, TypeScript checks, Prettier, Metro, Android/Gradle builds, and device verification for this PR update. CI status not verified here.
 - Platform limit: Google Play In-App Review only works on Android builds installed via Google Play; iOS and Jest safely resolve `false`.
-- Next: owner commits the review fix, runs local validation and device check for the updated `market://` intent, and merges PR #176 into `develop` when ready.
+- Next: fix the failures above on a `fix/` branch; device check of the `market://` intent.
 
 ## News categories and search (Issue #166, branch `feature/news-category-search`, 2027-01-02)
 

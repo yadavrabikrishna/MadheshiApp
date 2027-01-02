@@ -141,20 +141,18 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #168 implemented on `feat/tools-screen-catalogue`; awaits review and device testing. PR not yet created (the agent's GitHub integration returned 403).
+**Handoff status:** Issue #168 on `feature/tools-screen-catalogue`, synchronized with `develop`; awaits owner review. PR not created by the agent (its GitHub integration returned 403).
 
 **Last updated:** 2027-01-02
 
 **Current project context**
 
-- Base `develop` @ `f172b12`. All work is committed and pushed.
-- Passed (Node 22.24.0, npm 10.9.9, Linux): `npm ci`, `npx tsc --noEmit`, `npm run lint`, `git diff --check`, `npm test -- --runInBand` (122 suites, 2889 tests, exit code 0).
-- Failed: `bash gradlew assembleDebug` (services.gradle.org is blocked here). No device testing.
-- `npx prettier --check` reports `SettingsScreen.tsx`, as it did before this branch.
+- Base `develop` @ `d823694`. Implementation `d74d928`; all work is committed and pushed. `feat/tools-screen-catalogue` is superseded and kept.
+- Checks and results are in `PROJECT_STATUS.md`. The type errors and the one failing test come from `develop` (PR #176).
 
 **Next action**
 
-- Owner: open the PR into `develop` (`Closes #168`), build Android and test on a device before merging.
+- Owner: open the PR into `develop` (`Closes #168`, parent #167) and review. Fix the `develop` failures on a separate `fix/` branch. Then Issue #169.
 
 ## Handoff quality checklist
 
