@@ -195,6 +195,8 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    // Official Google Play In-App Review API (Issue #172)
+    implementation("com.google.android.play:review-ktx:2.0.2")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

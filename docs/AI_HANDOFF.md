@@ -141,18 +141,20 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #166 audited and pushed on `feature/news-category-search`; PR not yet created (integration returned 403).
+**Handoff status:** Issue #172 (Google Play App Rating & In-App Review, including automatic review lifecycle) implemented locally on `feature/google-play-in-app-review`; awaiting owner testing, build, and review.
 
 **Last updated:** 2027-01-02
 
 **Current project context**
 
-- Base `develop` @ `534af72`. All work is committed and pushed.
-- Checks and results are in `PROJECT_STATUS.md`. Android build and device tests have not been run.
+- Branch: `feature/google-play-in-app-review` (branched from `develop`). All changes are uncommitted in the local working tree for manual owner review.
+- Added: `specs/NativeInAppReview.ts`, Android Kotlin TurboModule (`com.madheshi.review.InAppReviewModule` / `InAppReviewPackage` using `com.google.android.play:review-ktx:2.0.2`), `src/features/appReview/` (model, cooldown/engagement rules, Play Store `market://` + HTTPS fallback, native wrapper, session-guarded `reviewLifecycle.ts`), headless `src/screens/AppReview/AppReviewHost.tsx` mounted in `src/app/AppBootstrap.tsx` (records launch on mount; evaluates eligibility only on foreground return from background/inactive), Settings > About & Support row `Rate Madheshi on Google Play`, EN/NP strings, and `appReviewState` persistence in `preferencesRepository`.
+- Not executed (per owner instruction): Jest, Android/Gradle builds, Metro, ESLint, TypeScript checks, Prettier, and device testing.
+- Note on Issue #166: `__tests__/NewsSearch.test.tsx` and the Issue #166 rules in `docs/PROJECT_STRUCTURE.md` are already present on `develop`; verify the exact merge state via GitHub/Git history when convenient.
 
 **Next action**
 
-- Owner: open the PR into `develop` (title `feat(news): add category browsing and combined offline search`, `Closes #166`), then build Android and test on a physical device before merging.
+- Owner: run `npm test`, `npm run lint`, `npx tsc --noEmit`, build Android, and verify the Play Store link and Play In-App Review API on a Play-distributed build (Internal Testing track).
 
 ## Handoff quality checklist
 

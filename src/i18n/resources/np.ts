@@ -442,6 +442,8 @@ export const np: Translations = {
   'settings.support.contact': 'हामीलाई सम्पर्क गर्नुहोस्',
   'settings.support.contact.description':
     'इमेलमार्फत हामीसँग सम्पर्क गर्नुहोस्',
+  'settings.support.rate': 'गुगल प्लेमा मधेशीलाई रेट गर्नुहोस्',
+  'settings.support.rate.description': 'गुगल प्ले स्टोर पेज खोल्नुहोस्',
   'settings.support.share': 'एप साझा गर्नुहोस्',
   'settings.support.share.description':
     'साथीभाइ र परिवारलाई मधेशीमा निम्त्याउनुहोस्',

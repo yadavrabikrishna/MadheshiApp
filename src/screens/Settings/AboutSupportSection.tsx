@@ -10,11 +10,12 @@ import {
   shareApp,
   type OpenLinkResult,
 } from '../../features/about';
+import { openPlayStoreListing } from '../../features/appReview';
 import { useTranslation, type TranslationKey } from '../../i18n';
 import type { RootStackParamList } from '../../navigation/navigation.types';
 import { useAppTheme, useThemedStyles, type AppTheme } from '../../theme';
 
-type EntryId = 'about' | 'help' | 'privacy' | 'contact' | 'share';
+type EntryId = 'about' | 'help' | 'privacy' | 'contact' | 'rate' | 'share';
 
 interface SupportEntry {
   id: EntryId;
@@ -50,6 +51,12 @@ const ENTRIES: readonly SupportEntry[] = [
     descriptionKey: 'settings.support.contact.description',
   },
   {
+    id: 'rate',
+    icon: 'star-outline',
+    labelKey: 'settings.support.rate',
+    descriptionKey: 'settings.support.rate.description',
+  },
+  {
     id: 'share',
     icon: 'share-social-outline',
     labelKey: 'settings.support.share',
@@ -65,6 +72,7 @@ const ENTRIES: readonly SupportEntry[] = [
  */
 function useOpeners(
   openPrivacyPolicy: () => void,
+  rate: () => void,
   share: () => void,
 ): Partial<Record<EntryId, () => void>> {
   const navigation =
@@ -74,6 +82,7 @@ function useOpeners(
     help: () => navigation.navigate('Help'),
     privacy: openPrivacyPolicy,
     contact: () => navigation.navigate('Contact'),
+    rate,
     share,
   };
 }
@@ -93,11 +102,16 @@ export function AboutSupportSection() {
     const result = await openExternalLink(PRIVACY_POLICY_URL);
     setPrivacyProblem(result === 'opened' ? null : result);
   }, []);
+  // Rate opens the public Google Play listing (native market:// intent on
+  // Android, browser fallback if the Play Store app is unavailable).
+  const rate = useCallback(() => {
+    openPlayStoreListing();
+  }, []);
   // Share App opens the system share sheet (React Native's built-in Share).
   const share = useCallback(() => {
     shareApp(t('settings.support.share.message'));
   }, [t]);
-  const openers = useOpeners(openPrivacyPolicy, share);
+  const openers = useOpeners(openPrivacyPolicy, rate, share);
 
   return (
     <View style={styles.section} testID="settings-about-support">
