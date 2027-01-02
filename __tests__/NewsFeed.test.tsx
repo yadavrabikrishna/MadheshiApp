@@ -289,16 +289,21 @@ describe('pagination', () => {
       body: pages[page] ?? [],
       totalPages: 2,
     }));
+    // The News screen also asks for categories; only post requests count here.
+    const postRequests = () =>
+      fetchMock.mock.calls.filter(call =>
+        new URL((call[0] as Request).url).pathname.endsWith('/posts'),
+      );
     await openNews();
     await card('Test headline 100');
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(postRequests()).toHaveLength(1);
 
     await act(async () => {
       feedList().props.onEndReached();
     });
     expect(await card('Second page headline')).toBeOnTheScreen();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    const secondUrl = new URL((fetchMock.mock.calls[1][0] as Request).url);
+    expect(postRequests()).toHaveLength(2);
+    const secondUrl = new URL((postRequests()[1][0] as Request).url);
     expect(secondUrl.searchParams.get('page')).toBe('2');
     // A post that appears on two pages is listed once.
     expect(screen.getAllByText('Test headline 107')).toHaveLength(1);
@@ -308,7 +313,7 @@ describe('pagination', () => {
     await act(async () => {
       feedList().props.onEndReached();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(postRequests()).toHaveLength(2);
   });
 
   it('shows a loading indicator while the next page loads', async () => {

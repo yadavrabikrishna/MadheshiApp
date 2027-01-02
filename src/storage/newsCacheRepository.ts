@@ -1,7 +1,8 @@
 import { restoreSavedArticle } from '../features/news/article';
 import type { NewsArticle } from '../features/news/articleTypes';
-import type { NewsPost } from '../features/news/newsTypes';
-import { validSourceUrl } from '../features/news/wordpress';
+import { mapWordPressCategory } from '../features/news/categories';
+import type { NewsCategory, NewsPost } from '../features/news/newsTypes';
+import { idList, validSourceUrl } from '../features/news/wordpress';
 import type { SqlDatabase } from './types';
 
 /** Version of the JSON stored for a cached article; bump it if the shape changes. */
@@ -22,6 +23,10 @@ export interface NewsCacheRepository {
   loadFeed(): Promise<NewsPost[]>;
   /** Replace the cached feed with these posts (newest first, trimmed to the limit). */
   replaceFeed(posts: NewsPost[]): Promise<void>;
+  /** The categories last stored, in WordPress order (unreadable rows are skipped). */
+  loadCategories(): Promise<NewsCategory[]>;
+  /** Replace the stored categories with a complete, freshly fetched list. */
+  replaceCategories(categories: NewsCategory[]): Promise<void>;
   /** A cached article, or null when it is not cached (or the record is unreadable). */
   getArticle(articleId: number): Promise<NewsArticle | null>;
   /** Cache an opened article, then trim the oldest beyond the limit. */
@@ -75,6 +80,7 @@ function restorePost(raw: unknown): NewsPost | null {
           (name): name is string => typeof name === 'string' && name !== '',
         )
       : [],
+    categoryIds: idList(value.categoryIds),
     // Rows cached before the source and author were kept simply have none.
     ...restoredByline(value),
   };
@@ -141,6 +147,42 @@ export function createNewsCacheRepository(
       });
     },
 
+    async loadCategories() {
+      const result = await db.executeAsync(
+        `SELECT id, name, slug, parent, count
+           FROM news_category_cache ORDER BY position ASC`,
+      );
+      return result.rows._array.flatMap(row => {
+        const category = mapWordPressCategory(row);
+        return category ? [category] : [];
+      });
+    },
+
+    replaceCategories(categories) {
+      return enqueue(async () => {
+        const cachedAt = now();
+        await db.transaction(async tx => {
+          await tx.executeAsync('DELETE FROM news_category_cache');
+          for (const [position, category] of categories.entries()) {
+            await tx.executeAsync(
+              `INSERT OR REPLACE INTO news_category_cache
+                 (id, name, slug, parent, count, position, cached_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)`,
+              [
+                category.id,
+                category.name,
+                category.slug,
+                category.parent,
+                category.count,
+                position,
+                cachedAt,
+              ],
+            );
+          }
+        });
+      });
+    },
+
     async getArticle(articleId) {
       const result = await db.executeAsync<{
         snapshot_version: number;
@@ -201,6 +243,8 @@ export function createUnavailableNewsCacheRepository(
   return {
     loadFeed: fail,
     replaceFeed: fail,
+    loadCategories: fail,
+    replaceCategories: fail,
     getArticle: fail,
     putArticle: fail,
     findArticleIds: fail,

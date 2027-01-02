@@ -21,6 +21,12 @@ export {
 } from './featured';
 export { formatPostDate } from './formatPostDate';
 export {
+  filterCachedPosts,
+  isEligibleCategory,
+  mapWordPressCategory,
+  NEWS_CATEGORY_MIN_COUNT,
+} from './categories';
+export {
   NEWS_PAGE_SIZE,
   WORDPRESS_API_URL,
   getArticleErrorKind,
@@ -29,9 +35,17 @@ export {
   newsApi,
   useGetArticleQuery,
   useGetPostsInfiniteQuery,
+  useGetCategoriesQuery,
   type SlugMatch,
 } from './newsApi';
-export type { NewsErrorKind, NewsPage, NewsPost } from './newsTypes';
+export type {
+  NewsCategory,
+  NewsErrorKind,
+  NewsFeedFilter,
+  NewsPage,
+  NewsPost,
+} from './newsTypes';
+export { useNewsCategories, type NewsCategories } from './useNewsCategories';
 export { useNewsFeed, type NewsFeed } from './useNewsFeed';
 export {
   authorName,

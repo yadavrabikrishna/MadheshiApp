@@ -10,6 +10,8 @@ export interface FakeWordPressPostOptions {
   imageUrl?: string | null;
   /** Category names to embed (`wp:term`); a tag is also embedded to prove tags are ignored. */
   categories?: string[];
+  /** The post's `categories` ID array (omitted when undefined). */
+  categoryIds?: number[];
   /** Embedded author display name (omitted when null or undefined). */
   author?: string | null;
   /** The post's `acf` object exactly as WordPress would send it (omitted when undefined). */
@@ -25,6 +27,7 @@ export function makeWordPressPost(
     date = '2026-11-20T09:30:00',
     imageUrl = `https://example.test/images/${id}.jpg`,
     categories = [],
+    categoryIds,
     author = null,
     acf,
   }: FakeWordPressPostOptions = {},
@@ -38,6 +41,7 @@ export function makeWordPressPost(
     featured_media: imageUrl ? id * 10 : 0,
     _links: {},
     ...(acf === undefined ? {} : { acf }),
+    ...(categoryIds === undefined ? {} : { categories: categoryIds }),
     ...(imageUrl || categories.length > 0 || author
       ? {
           _embedded: {
@@ -91,6 +95,10 @@ export function installFakeWordPress(
   respond: (
     request: FakeWordPressRequest,
   ) => FakeWordPressReply | Promise<FakeWordPressReply>,
+  /** Answers `categories` requests, which never reach `respond`. */
+  categories: (
+    url: URL,
+  ) => FakeWordPressReply | Promise<FakeWordPressReply> = () => ({ body: [] }),
 ) {
   return jest
     .spyOn(globalThis, 'fetch')
@@ -103,12 +111,14 @@ export function installFakeWordPress(
           : input.url;
       const url = new URL(raw);
       const idMatch = /\/posts\/(\d+)$/.exec(url.pathname);
-      const reply = await respond({
-        url,
-        postId: idMatch ? Number(idMatch[1]) : null,
-        page: Number(url.searchParams.get('page') ?? '1'),
-        perPage: Number(url.searchParams.get('per_page') ?? '10'),
-      });
+      const reply = url.pathname.endsWith('/categories')
+        ? await categories(url)
+        : await respond({
+            url,
+            postId: idMatch ? Number(idMatch[1]) : null,
+            page: Number(url.searchParams.get('page') ?? '1'),
+            perPage: Number(url.searchParams.get('per_page') ?? '10'),
+          });
       if (reply === 'network-error') {
         throw new TypeError('Network request failed');
       }

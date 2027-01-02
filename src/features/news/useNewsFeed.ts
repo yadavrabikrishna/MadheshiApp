@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   loadCachedFeed,
@@ -6,10 +6,12 @@ import {
   selectCachedFeed,
   selectCachedFeedStatus,
 } from '../newsCache';
+import { NEWS_FEED_CACHE_LIMIT } from '../../storage/newsCacheRepository';
 import { useAppDispatch, useAppSelector } from '../../store';
 
+import { filterCachedPosts } from './categories';
 import { getNewsErrorKind, useGetPostsInfiniteQuery } from './newsApi';
-import type { NewsErrorKind, NewsPost } from './newsTypes';
+import type { NewsCategory, NewsErrorKind, NewsPost } from './newsTypes';
 
 export interface NewsFeed {
   /** `loading`: first request; `error`: it failed and nothing is shown yet. */
@@ -23,6 +25,11 @@ export interface NewsFeed {
   isFromCache: boolean;
   /** Cached posts are shown AND the last request failed (offline / server error). */
   cacheNotice: boolean;
+  /**
+   * A search or category is applied to the posts saved on this device, because
+   * the server could not be reached.
+   */
+  isOfflineResults: boolean;
   /** A pull-to-refresh is running (not the first load, not loading more). */
   isRefreshing: boolean;
   isLoadingMore: boolean;
@@ -35,14 +42,38 @@ export interface NewsFeed {
   retry: () => void;
 }
 
-/** The News feed state for the UI, on top of the RTK Query infinite query. */
-export function useNewsFeed(): NewsFeed {
+export interface NewsFeedOptions {
+  /** Trimmed search text; '' for none. */
+  search?: string;
+  category?: NewsCategory | null;
+}
+
+/**
+ * The News feed state for the UI, on top of the RTK Query infinite query.
+ * Without options it is the latest news. With a search or category, WordPress
+ * does the filtering; only after the server cannot be reached is the saved feed
+ * filtered here, and no more requests are made until a refresh or retry.
+ */
+export function useNewsFeed({
+  search = '',
+  category = null,
+}: NewsFeedOptions = {}): NewsFeed {
   const dispatch = useAppDispatch();
   const cachedPosts = useAppSelector(selectCachedFeed);
   const cacheStatus = useAppSelector(selectCachedFeedStatus);
-  const query = useGetPostsInfiniteQuery();
+  const categoryId = category?.id ?? null;
+  const isFiltered = search !== '' || categoryId !== null;
+  /** When the server was last found unreachable; null while it is not. */
+  const [offlineSince, setOfflineSince] = useState<number | null>(null);
+  const skip = isFiltered && offlineSince !== null;
+  const query = useGetPostsInfiniteQuery(
+    isFiltered ? { search, categoryId } : undefined,
+    { skip },
+  );
   const {
-    data,
+    // Only this filter's results, never the previous one's.
+    currentData,
+    fulfilledTimeStamp,
     error,
     isError,
     isFetching,
@@ -51,6 +82,26 @@ export function useNewsFeed(): NewsFeed {
     fetchNextPage,
     refetch,
   } = query;
+  const data = skip ? undefined : currentData;
+
+  const unreachable =
+    !skip &&
+    isError &&
+    !isFetching &&
+    data === undefined &&
+    getNewsErrorKind(error) === 'network';
+  useEffect(() => {
+    if (unreachable) {
+      // Keeps the first time: a new value on every render would loop forever.
+      setOfflineSince(since => since ?? Date.now());
+    } else if (
+      offlineSince !== null &&
+      data !== undefined &&
+      (fulfilledTimeStamp ?? 0) > offlineSince
+    ) {
+      setOfflineSince(null);
+    }
+  }, [unreachable, offlineSince, data, fulfilledTimeStamp]);
 
   // A post can move between pages when new ones are published: show each ID once.
   const posts = useMemo(() => {
@@ -72,18 +123,38 @@ export function useNewsFeed(): NewsFeed {
     dispatch(loadCachedFeed());
   }, [dispatch]);
 
-  // Every successful fetch refreshes the stored copy (best effort).
+  // Every successful fetch of the latest news refreshes the stored copy (best
+  // effort). Search and category results never replace it.
   useEffect(() => {
-    if (posts.length > 0) {
+    if (!isFiltered && posts.length > 0) {
       dispatch(saveCachedFeed(posts));
     }
-  }, [dispatch, posts]);
+  }, [dispatch, isFiltered, posts]);
+
+  const isOfflineResults = isFiltered && (skip || unreachable);
+  const offlinePosts = useMemo(
+    () =>
+      isOfflineResults
+        ? filterCachedPosts(
+            cachedPosts.slice(0, NEWS_FEED_CACHE_LIMIT),
+            search,
+            category,
+          )
+        : [],
+    [isOfflineResults, cachedPosts, search, category],
+  );
 
   const hasData = data !== undefined;
-  const isFromCache = !hasData && cachedPosts.length > 0;
+  const isFromCache = !isFiltered && !hasData && cachedPosts.length > 0;
   const requestFailed = isError && !isFetching;
   let status: NewsFeed['status'];
-  if (hasData) {
+  if (isOfflineResults) {
+    if (cacheStatus !== 'ready' && cachedPosts.length === 0) {
+      status = 'loading';
+    } else {
+      status = offlinePosts.length === 0 ? 'empty' : 'ready';
+    }
+  } else if (hasData) {
     status = posts.length === 0 ? 'empty' : 'ready';
   } else if (isFromCache) {
     status = 'ready';
@@ -94,9 +165,14 @@ export function useNewsFeed(): NewsFeed {
     status = 'loading';
   }
 
+  // A skipped query cannot be refetched: asking the server again un-skips it.
   const refresh = useCallback(() => {
-    refetch();
-  }, [refetch]);
+    if (skip) {
+      setOfflineSince(null);
+    } else {
+      refetch();
+    }
+  }, [skip, refetch]);
 
   const loadMore = useCallback(() => {
     if (hasData && hasNextPage && !isFetching && !isError) {
@@ -105,23 +181,26 @@ export function useNewsFeed(): NewsFeed {
   }, [hasData, hasNextPage, isFetching, isError, fetchNextPage]);
 
   const retry = useCallback(() => {
-    if (hasData && !isFromCache) {
+    if (skip) {
+      setOfflineSince(null);
+    } else if (hasData && !isFromCache) {
       fetchNextPage();
     } else {
       refetch();
     }
-  }, [hasData, isFromCache, fetchNextPage, refetch]);
+  }, [skip, hasData, isFromCache, fetchNextPage, refetch]);
 
   return {
     status,
-    posts: isFromCache ? cachedPosts : posts,
+    posts: isOfflineResults ? offlinePosts : isFromCache ? cachedPosts : posts,
     errorKind: getNewsErrorKind(error),
     isFromCache,
     cacheNotice: isFromCache && requestFailed,
+    isOfflineResults,
     isRefreshing: (hasData || isFromCache) && isFetching && !isFetchingNextPage,
     isLoadingMore: isFetchingNextPage,
     hasMore: isFromCache ? false : hasNextPage,
-    loadMoreFailed: hasData && requestFailed,
+    loadMoreFailed: !isOfflineResults && hasData && requestFailed,
     refresh,
     loadMore,
     retry,

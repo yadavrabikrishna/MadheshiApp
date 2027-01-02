@@ -16,6 +16,8 @@ export interface NewsPost {
   imageUrl: string | null;
   /** WordPress category names as published (never translated); empty when none. */
   categories: string[];
+  /** WordPress category IDs; empty on posts cached before they were kept. */
+  categoryIds: number[];
   /** Author display name (`_embedded.author`), or null when WordPress did not send one. */
   author: string | null;
   /** The original publisher from the post's own `acf.source_name`; null when missing or empty. */
@@ -37,3 +39,18 @@ export interface NewsPage {
 
 /** What the UI says went wrong. Raw network/client error text is never shown. */
 export type NewsErrorKind = 'network' | 'server';
+
+/** A WordPress category offered in the News selector; the name is as published. */
+export interface NewsCategory {
+  id: number;
+  name: string;
+  slug: string;
+  parent: number;
+  count: number;
+}
+
+/** What the feed is narrowed by; `search` is trimmed text, '' for none. */
+export interface NewsFeedFilter {
+  search: string;
+  categoryId: number | null;
+}

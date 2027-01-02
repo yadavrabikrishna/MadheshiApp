@@ -2,8 +2,14 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import { isSameSlug } from '../articleLinks/parseArticleUrl';
 import { mapWordPressArticle } from './article';
+import { isEligibleCategory, mapWordPressCategory } from './categories';
 import type { ArticleErrorKind, NewsArticle } from './articleTypes';
-import type { NewsErrorKind, NewsPage } from './newsTypes';
+import type {
+  NewsCategory,
+  NewsErrorKind,
+  NewsFeedFilter,
+  NewsPage,
+} from './newsTypes';
 import { mapWordPressPost } from './wordpress';
 
 /** The public Madheshi.com WordPress REST API (V1's editorial source; read only). */
@@ -23,6 +29,16 @@ const POST_FIELDS =
 /** `content`, the `acf` source fields and the embedded author / image / categories for the detail screen. */
 const ARTICLE_FIELDS =
   'id,date,link,title,content,featured_media,categories,author,acf,_links,_embedded';
+
+/** The most WordPress returns per request. */
+export const CATEGORY_PAGE_SIZE = 100;
+
+const unexpected = (originalStatus: number) => ({
+  status: 'PARSING_ERROR' as const,
+  originalStatus,
+  data: '',
+  error: 'Unexpected WordPress response',
+});
 
 /** What WordPress says a website slug is. */
 export type SlugMatch =
@@ -51,8 +67,13 @@ export const newsApi = createApi({
   reducerPath: 'newsApi',
   baseQuery: fetchBaseQuery({ baseUrl: WORDPRESS_API_URL, timeout: 20000 }),
   endpoints: build => ({
-    /** The latest posts, newest first, one WordPress page at a time. */
-    getPosts: build.infiniteQuery<NewsPage, void, number>({
+    /**
+     * The latest posts, newest first, one WordPress page at a time. A filter
+     * adds WordPress `search` / `categories`; each combination is its own cache
+     * entry, dropped when unused so it starts from page 1 again.
+     */
+    getPosts: build.infiniteQuery<NewsPage, NewsFeedFilter | void, number>({
+      keepUnusedDataFor: 0,
       infiniteQueryOptions: {
         initialPageParam: 1,
         getNextPageParam: (lastPage, _pages, lastPageParam) => {
@@ -63,7 +84,12 @@ export const newsApi = createApi({
           return hasMore ? lastPageParam + 1 : undefined;
         },
       },
-      queryFn: async ({ pageParam }, _api, _extraOptions, baseQuery) => {
+      queryFn: async (
+        { queryArg, pageParam },
+        _api,
+        _extraOptions,
+        baseQuery,
+      ) => {
         const result = await baseQuery({
           url: 'posts',
           params: {
@@ -71,6 +97,10 @@ export const newsApi = createApi({
             per_page: NEWS_PAGE_SIZE,
             _embed: 'author,wp:featuredmedia,wp:term',
             _fields: POST_FIELDS,
+            ...(queryArg?.search ? { search: queryArg.search } : {}),
+            ...(queryArg?.categoryId
+              ? { categories: queryArg.categoryId }
+              : {}),
           },
         });
         if (result.error) {
@@ -102,6 +132,54 @@ export const newsApi = createApi({
             perPage: NEWS_PAGE_SIZE,
           },
         };
+      },
+    }),
+
+    /**
+     * Every eligible top-level category. All pages must succeed and be
+     * readable, so an incomplete list is never returned (or stored).
+     */
+    getCategories: build.query<NewsCategory[], void>({
+      queryFn: async (_arg, _api, _extraOptions, baseQuery) => {
+        const categories: NewsCategory[] = [];
+        let page = 1;
+        let lastPage = 1;
+        do {
+          const result = await baseQuery({
+            url: 'categories',
+            params: {
+              parent: 0,
+              page,
+              per_page: CATEGORY_PAGE_SIZE,
+              _fields: 'id,name,slug,parent,count',
+            },
+          });
+          if (result.error) {
+            return { error: result.error };
+          }
+          const status = result.meta?.response?.status ?? 200;
+          if (!Array.isArray(result.data)) {
+            return { error: unexpected(status) };
+          }
+          for (const item of result.data) {
+            const category = mapWordPressCategory(item);
+            if (!category) {
+              return { error: unexpected(status) };
+            }
+            categories.push(category);
+          }
+          const header = Number.parseInt(
+            result.meta?.response?.headers.get('X-WP-TotalPages') ?? '',
+            10,
+          );
+          if (Number.isFinite(header)) {
+            lastPage = header;
+          } else if (result.data.length === CATEGORY_PAGE_SIZE) {
+            lastPage = page + 1;
+          }
+          page += 1;
+        } while (page <= lastPage);
+        return { data: categories.filter(isEligibleCategory) };
       },
     }),
 
@@ -178,7 +256,11 @@ export const newsApi = createApi({
   }),
 });
 
-export const { useGetPostsInfiniteQuery, useGetArticleQuery } = newsApi;
+export const {
+  useGetPostsInfiniteQuery,
+  useGetArticleQuery,
+  useGetCategoriesQuery,
+} = newsApi;
 
 /** Classifies a failed request for the UI; the raw error is never displayed. */
 export function getNewsErrorKind(error: unknown): NewsErrorKind {

@@ -21,9 +21,19 @@
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
+## News categories and search (Issue #166, branch `feature/news-category-search`, 2027-01-02)
+
+- Branch from `develop` @ `534af72`. Committed locally only; not pushed, no PR (the owner authorizes that).
+- Done: category chips (top-level, more than 10 posts), server search and category filtering with 450 ms debounce, offline filtering of the saved feed, SQLite category cache (migration 5), category IDs on cached posts, English and Nepali strings, tests.
+- Files: `src/features/{news,newsCache}`, `src/screens/News`, `src/storage/{migrations,newsCacheRepository}.ts`, `src/i18n/resources`, `src/test-utils/fakeWordPress.ts`, tests, docs.
+- Passed (Node 22.24.0, npm 10.9.9, Linux): `npm ci`, `npx tsc --noEmit`, `npm run lint`.
+- `npm test -- --runInBand`: 119 suites and 2856 tests pass, but the exit code is 1 ("torn down" warnings), as before this work.
+- Not run: Android build (`bash gradlew assembleDebug` cannot download Gradle here), device tests, and any request to the real madheshi.com API.
+- Next: owner builds and tests on a physical device, then authorizes the push and PR.
+
 ## Android App Links (branch `feat/android-app-links`, 2027-01-01)
 
-- Branch: feature commit `e34ad1b` on `develop` @ `32c3258`, plus the corrective commit `fix(android): address app links audit findings`. No PR; not merged. Description: `docs/APP_LINKS.md`.
+- Merged into `develop` through PR #174 (`534af72`); the checks below were recorded on the branch. Description: `docs/APP_LINKS.md`.
 - Done: audit findings fixed: Android 12+ resource values, `onNewIntent`, two missing category exclusions, stale Retry / browser buttons, renamed and deleted articles, offline lookup (full articles and bookmarks only), 408/429, child pages, in-article site links, `assetlinks.json` formatting, documentation and tests.
 - Files: `MainActivity.kt`, `res/values-v31/app_links.xml`, `website/assetlinks.json`, `src/app/ArticleLinkHandler.tsx`, `src/features/{articleLinks,news,newsCache}`, `src/navigation`, `src/screens/News/{ArticleContent,ArticleDetailScreen}.tsx`, `src/storage/newsCacheRepository.ts`, `src/test-utils/fakeWordPress.ts`, tests, `docs/`, `README.md`, `CHANGELOG.md`.
 - Passed (Node 22.24.0, npm 10.9.9, Linux): `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npx prettier --check` on changed TS/TSX/JSON.

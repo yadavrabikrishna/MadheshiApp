@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
-import type { NewsArticle, NewsPost } from '../news';
+import type { NewsArticle, NewsCategory, NewsPost } from '../news';
 import {
   createUnavailableNewsCacheRepository,
   type NewsCacheRepository,
@@ -11,6 +11,9 @@ export interface NewsCacheState {
   status: 'idle' | 'loading' | 'ready';
   /** The feed posts last stored on this device, newest first. */
   posts: NewsPost[];
+  categoriesStatus: 'idle' | 'loading' | 'ready';
+  /** The categories last stored on this device. */
+  categories: NewsCategory[];
 }
 
 /** Optional so existing stores need no cache; then it simply stays empty. */
@@ -57,6 +60,39 @@ export const saveCachedFeed = createAsyncThunk<void, NewsPost[], ThunkConfig>(
   },
 );
 
+/** Read the stored categories; a read failure just means there are none. */
+export const loadCachedCategories = createAsyncThunk<
+  NewsCategory[],
+  void,
+  ThunkConfig
+>(
+  'newsCache/loadCategories',
+  async (_, { extra }) => {
+    try {
+      return await repositoryOf(extra).loadCategories();
+    } catch {
+      return [];
+    }
+  },
+  {
+    condition: (_, { getState }) =>
+      getState().newsCache.categoriesStatus === 'idle',
+  },
+);
+
+/** Store successfully fetched categories (best effort). */
+export const saveCachedCategories = createAsyncThunk<
+  void,
+  NewsCategory[],
+  ThunkConfig
+>('newsCache/saveCategories', async (categories, { extra }) => {
+  try {
+    await repositoryOf(extra).replaceCategories(categories);
+  } catch {
+    // The live list is unaffected.
+  }
+});
+
 /** Store an article that was just fetched (best effort). */
 export const saveCachedArticle = createAsyncThunk<
   void,
@@ -83,7 +119,12 @@ export const loadCachedArticle = createAsyncThunk<
   }
 });
 
-const initialState: NewsCacheState = { status: 'idle', posts: [] };
+const initialState: NewsCacheState = {
+  status: 'idle',
+  posts: [],
+  categoriesStatus: 'idle',
+  categories: [],
+};
 
 const newsCacheSlice = createSlice({
   name: 'newsCache',
@@ -100,6 +141,18 @@ const newsCacheSlice = createSlice({
         if (state.posts.length === 0) {
           state.posts = action.payload;
         }
+      })
+      .addCase(loadCachedCategories.pending, state => {
+        state.categoriesStatus = 'loading';
+      })
+      .addCase(loadCachedCategories.fulfilled, (state, action) => {
+        state.categoriesStatus = 'ready';
+        if (state.categories.length === 0) {
+          state.categories = action.payload;
+        }
+      })
+      .addCase(saveCachedCategories.pending, (state, action) => {
+        state.categories = action.meta.arg;
       })
       .addCase(saveCachedFeed.pending, (state, action) => {
         state.posts = action.meta.arg;
