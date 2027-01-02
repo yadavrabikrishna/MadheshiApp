@@ -21,6 +21,14 @@
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
+## Google Play app rating and in-app review (Issue #172, PR #176, branch `feature/google-play-in-app-review`, 2027-01-02)
+
+- PR #176 (`feat: add Google Play in-app review integration`) is open against `develop` and awaiting owner review and approval (not merged). Latest review fix (`openPlayStoreListing.ts` market-intent fallback) and this documentation update are uncommitted in the local working tree.
+- Done: added `Rate Madheshi on Google Play` in Settings > About & Support (opens `market://details?id=com.madheshi&showAllReviews=true` directly on Android with HTTPS browser fallback to `https://play.google.com/store/apps/details?id=com.madheshi&showAllReviews=true` on failure), added a zero-JS-dependency Android TurboModule (`specs/NativeInAppReview.ts`, `com.madheshi.review.InAppReviewModule`, `InAppReviewPackage`) backed by `com.google.android.play:review-ktx:2.0.2`, added `src/features/appReview/` with engagement/cooldown model (`REVIEW_MIN_LAUNCHES = 5`, `REVIEW_MIN_DAYS_SINCE_FIRST_LAUNCH = 3`, `REVIEW_COOLDOWN_DAYS = 90`), wired session-guarded `reviewLifecycle.ts` and headless `AppReviewHost.tsx` into `AppBootstrap.tsx` (records launch on mount; checks eligibility only on foreground return from background/inactive), persisted `appReviewState` in the existing `preferences` table (no migration), and added EN/NP strings.
+- Not run (per owner instruction): Jest, ESLint, TypeScript checks, Prettier, Metro, Android/Gradle builds, and device verification for this PR update. CI status not verified here.
+- Platform limit: Google Play In-App Review only works on Android builds installed via Google Play; iOS and Jest safely resolve `false`.
+- Next: owner commits the review fix, runs local validation and device check for the updated `market://` intent, and merges PR #176 into `develop` when ready.
+
 ## News categories and search (Issue #166, branch `feature/news-category-search`, 2027-01-02)
 
 - Branch from `develop` @ `534af72`, pushed. PR not created: the agent's GitHub integration returned 403.

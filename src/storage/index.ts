@@ -127,5 +127,7 @@ export function createUnavailablePreferencesRepository(
     saveInterestRateConfig: fail,
     loadUpdateState: fail,
     saveUpdateState: fail,
+    loadReviewState: fail,
+    saveReviewState: fail,
   };
 }

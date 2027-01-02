@@ -26,6 +26,7 @@ import {
   type NewsCacheRepository,
   type PreferencesRepository,
 } from '../storage';
+import { AppReviewHost } from '../screens/AppReview/AppReviewHost';
 import { AppUpdateHost } from '../screens/AppUpdate/AppUpdateHost';
 import { createAppStore, type AppStore } from '../store';
 import { themes } from '../theme';
@@ -59,6 +60,9 @@ export function AppBootstrap({
   initializeHistory = initializeHistoryStorage,
 }: AppBootstrapProps) {
   const [store, setStore] = useState<AppStore | null>(null);
+  const [prefsRepo, setPrefsRepo] = useState<PreferencesRepository | null>(
+    null,
+  );
   const systemMode = useColorScheme() === 'dark' ? 'dark' : 'light';
 
   useEffect(() => {
@@ -105,6 +109,7 @@ export function AppBootstrap({
         appStore.dispatch(hydrateBookmarks()),
       ]);
       if (!cancelled) {
+        setPrefsRepo(preferencesRepository);
         setStore(appStore);
       }
     }
@@ -135,6 +140,9 @@ export function AppBootstrap({
     <Provider store={store}>
       {children}
       <AppUpdateHost />
+      {prefsRepo !== null ? (
+        <AppReviewHost preferencesRepository={prefsRepo} />
+      ) : null}
     </Provider>
   );
 }

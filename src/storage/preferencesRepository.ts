@@ -21,6 +21,10 @@ import {
   restoreStoredUpdateState,
   type StoredUpdateState,
 } from '../features/appUpdate/updateModel';
+import {
+  restoreStoredReviewState,
+  type StoredReviewState,
+} from '../features/appReview/reviewModel';
 import type { SqlExecutor } from './types';
 
 export interface StoredPreferences {
@@ -74,6 +78,9 @@ export interface PreferencesRepository {
   /** What the Google Play update check remembers between launches (one JSON value). */
   loadUpdateState(): Promise<StoredUpdateState>;
   saveUpdateState(state: StoredUpdateState): Promise<void>;
+  /** What the Google Play in-app review engagement/cooldown remembers (one JSON value). */
+  loadReviewState(): Promise<StoredReviewState>;
+  saveReviewState(state: StoredReviewState): Promise<void>;
 }
 
 type PreferenceKey =
@@ -87,7 +94,8 @@ type PreferenceKey =
   | 'calculatorActive'
   | 'interestRateConfigSimple'
   | 'interestRateConfigCompound'
-  | 'appUpdateState';
+  | 'appUpdateState'
+  | 'appReviewState';
 
 /**
  * The seven switches are one JSON value in one row, so the complete selection is
@@ -252,5 +260,20 @@ export function createPreferencesRepository(
       }
     },
     saveUpdateState: state => save('appUpdateState', JSON.stringify(state)),
+    async loadReviewState() {
+      const result = await db.executeAsync<{ value: string }>(
+        'SELECT value FROM preferences WHERE key = ?',
+        ['appReviewState'],
+      );
+      const value = result.rows._array[0]?.value;
+      try {
+        return restoreStoredReviewState(
+          value === undefined ? null : JSON.parse(value),
+        );
+      } catch {
+        return restoreStoredReviewState(null);
+      }
+    },
+    saveReviewState: state => save('appReviewState', JSON.stringify(state)),
   };
 }

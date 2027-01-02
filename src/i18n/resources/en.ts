@@ -438,6 +438,8 @@ export const en = {
     'The Privacy Policy could not be opened. Please try again later.',
   'settings.support.contact': 'Contact Us',
   'settings.support.contact.description': 'Reach us by email',
+  'settings.support.rate': 'Rate Madheshi on Google Play',
+  'settings.support.rate.description': 'Open the Google Play Store listing',
   'settings.support.share': 'Share App',
   'settings.support.share.description': 'Invite friends and family to Madheshi',
   'settings.support.share.message':
