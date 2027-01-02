@@ -141,20 +141,21 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #172 (Google Play App Rating & In-App Review, including automatic review lifecycle) implemented locally on `feature/google-play-in-app-review`; awaiting owner testing, build, and review.
+**Handoff status:** Issue #172 / PR #176 (`feat: add Google Play in-app review integration`) is open against `develop` and awaiting owner review and approval.
 
 **Last updated:** 2027-01-02
 
 **Current project context**
 
-- Branch: `feature/google-play-in-app-review` (branched from `develop`). All changes are uncommitted in the local working tree for manual owner review.
-- Added: `specs/NativeInAppReview.ts`, Android Kotlin TurboModule (`com.madheshi.review.InAppReviewModule` / `InAppReviewPackage` using `com.google.android.play:review-ktx:2.0.2`), `src/features/appReview/` (model, cooldown/engagement rules, Play Store `market://` + HTTPS fallback, native wrapper, session-guarded `reviewLifecycle.ts`), headless `src/screens/AppReview/AppReviewHost.tsx` mounted in `src/app/AppBootstrap.tsx` (records launch on mount; evaluates eligibility only on foreground return from background/inactive), Settings > About & Support row `Rate Madheshi on Google Play`, EN/NP strings, and `appReviewState` persistence in `preferencesRepository`.
-- Not executed (per owner instruction): Jest, Android/Gradle builds, Metro, ESLint, TypeScript checks, Prettier, and device testing.
+- PR: #176 (`https://github.com/yadavrabikrishna/MadheshiApp/pull/176`), head branch `feature/google-play-in-app-review` → base branch `develop` (not merged).
+- Latest review fix (uncommitted in local working tree): removed `Linking.canOpenURL()` before `Linking.openURL(PLAY_STORE_MARKET_URL)` in `src/features/appReview/openPlayStoreListing.ts` so Android 11+ package visibility restrictions do not unnecessarily bypass the Play Store app; falls back to the HTTPS reviews URL if `openURL` throws.
+- Implementation: `specs/NativeInAppReview.ts`, Android Kotlin TurboModule (`com.madheshi.review.InAppReviewModule` / `InAppReviewPackage` using `com.google.android.play:review-ktx:2.0.2`), `src/features/appReview/` (model, cooldown/engagement rules, Play Store `market://` + HTTPS fallback, native wrapper, session-guarded `reviewLifecycle.ts`), headless `src/screens/AppReview/AppReviewHost.tsx` mounted in `src/app/AppBootstrap.tsx` (records launch on mount; evaluates eligibility only on foreground return from background/inactive), Settings > About & Support row `Rate Madheshi on Google Play`, EN/NP strings, and `appReviewState` persistence in `preferencesRepository`.
+- Validation: no automated tests, builds, Gradle, Metro, lint, type checks, Prettier, or device checks were run by this agent for this PR update. CI status not verified here.
 - Note on Issue #166: `__tests__/NewsSearch.test.tsx` and the Issue #166 rules in `docs/PROJECT_STRUCTURE.md` are already present on `develop`; verify the exact merge state via GitHub/Git history when convenient.
 
 **Next action**
 
-- Owner: run `npm test`, `npm run lint`, `npx tsc --noEmit`, build Android, and verify the Play Store link and Play In-App Review API on a Play-distributed build (Internal Testing track).
+- Owner: review and commit the `openPlayStoreListing.ts` and documentation updates to PR #176, run local validation (`npm test`, `npm run lint`, `npx tsc --noEmit`, Android build), and verify the updated `market://` intent behavior on a physical device before merging into `develop`.
 
 ## Handoff quality checklist
 

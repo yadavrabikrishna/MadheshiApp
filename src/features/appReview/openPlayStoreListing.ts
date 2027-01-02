@@ -16,11 +16,8 @@ const PLAY_STORE_REVIEWS_URL = `${PLAY_STORE_URL}&showAllReviews=true`;
 export async function openPlayStoreListing(): Promise<OpenLinkResult> {
   if (Platform.OS === 'android') {
     try {
-      const canOpenMarket = await Linking.canOpenURL(PLAY_STORE_MARKET_URL);
-      if (canOpenMarket) {
-        await Linking.openURL(PLAY_STORE_MARKET_URL);
-        return 'opened';
-      }
+      await Linking.openURL(PLAY_STORE_MARKET_URL);
+      return 'opened';
     } catch {
       // Fall through to the HTTPS Play Store URL.
     }
