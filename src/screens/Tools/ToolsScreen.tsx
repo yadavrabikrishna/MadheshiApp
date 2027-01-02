@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SearchField, SegmentedControl } from '../../components';
+import { SearchField } from '../../components';
 import {
   saveCalculatorSettings,
   selectActiveCalculator,
@@ -24,7 +24,7 @@ import type { ToolsStackParamList } from '../../navigation/navigation.types';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { useThemedStyles, type AppTheme } from '../../theme';
 import type { CalculatorId } from '../../types/calculators';
-import { TOOLS_LAYOUTS } from '../../types/preferences';
+import { LayoutToggle } from './LayoutToggle';
 import { ToolCard } from './ToolCard';
 import { ToolGridCard } from './ToolGridCard';
 
@@ -32,11 +32,6 @@ import { ToolGridCard } from './ToolGridCard';
 const PAGE_PADDING = 16;
 /** Space between grid cards. */
 const GRID_GAP = 8;
-
-const LAYOUT_LABEL_KEYS = {
-  list: 'tools.layout.list',
-  grid: 'tools.layout.grid',
-} as const;
 
 /**
  * The Tools catalogue: every category, always expanded, on one scrolling page.
@@ -117,22 +112,21 @@ export function ToolsScreen() {
       ]}
       keyboardShouldPersistTaps="handled"
     >
-      <SearchField
-        value={query}
-        onChangeText={setQuery}
-        placeholder={t('tools.search.placeholder')}
-        accessibilityLabel={t('tools.search.label')}
-        clearLabel={t('tools.search.clear')}
-      />
-      <SegmentedControl
-        options={TOOLS_LAYOUTS.map(value => ({
-          value,
-          label: t(LAYOUT_LABEL_KEYS[value]),
-        }))}
-        value={layout}
-        onChange={value => dispatch(setToolsLayout(value))}
-        accessibilityLabel={t('tools.layout.label')}
-      />
+      <View style={styles.toolbar}>
+        <View style={styles.searchBox}>
+          <SearchField
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('tools.search.placeholder')}
+            accessibilityLabel={t('tools.search.label')}
+            clearLabel={t('tools.search.clear')}
+          />
+        </View>
+        <LayoutToggle
+          value={layout}
+          onChange={value => dispatch(setToolsLayout(value))}
+        />
+      </View>
       {sections.length === 0 ? (
         <Text style={styles.empty}>{t('tools.search.empty')}</Text>
       ) : null}
@@ -173,6 +167,12 @@ export function ToolsScreen() {
 const createStyles = (theme: AppTheme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   content: { paddingVertical: PAGE_PADDING, gap: 20 },
+  toolbar: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 8,
+  },
+  searchBox: { flex: 1 },
   section: { gap: 8 },
   list: { gap: 8 },
   grid: {

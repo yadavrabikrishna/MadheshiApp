@@ -240,7 +240,7 @@ src/
   (IDs, order, translation keys, icon, keywords, availability); `searchTools` groups it for
   the screen and for later layouts. The tab is a stack: `ToolsList`, then the existing
   `Calculators` screen. Its route name stays `Calculator` because that value is saved as a
-  startup screen. The List/Grid choice is the `toolsLayout` preference; `gridColumns` sets the
+  startup screen. The List/Grid choice (`LayoutToggle`, Grid when nothing is saved) is the `toolsLayout` preference; `gridColumns` sets the
   column count from the width and text size. Tapping a tool whose calculators are turned off asks before turning them on.
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in

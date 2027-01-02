@@ -733,8 +733,8 @@ export const np: Translations = {
   'header.changeLanguage': 'भाषा परिवर्तन गर्नुहोस्',
 
   'tools.layout.label': 'देखाउने तरिका',
-  'tools.layout.list': 'सूची',
-  'tools.layout.grid': 'ग्रिड',
+  'tools.layout.list': 'सूची दृश्य',
+  'tools.layout.grid': 'ग्रिड दृश्य',
   'tools.search.label': 'टुल खोज्नुहोस्',
   'tools.search.placeholder': 'टुल खोज्नुहोस्',
   'tools.search.clear': 'खोजी मेटाउनुहोस्',

@@ -131,11 +131,14 @@ it('returns to the catalogue when the Tools tab is pressed again', async () => {
 });
 
 describe('a calculator turned off in Calculator Settings', () => {
+  const turnedOffLabel = () =>
+    screen.getByTestId('tool-simpleCalculator').props.accessibilityLabel;
+
   // Simple Calculator is off on a new installation.
   async function tapSimpleCalculator() {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const app = await openTools();
-    expect(screen.getByText(en['tools.off'])).toBeOnTheScreen();
+    expect(turnedOffLabel()).toContain(en['tools.off']);
     await app.user.press(screen.getByTestId('tool-simpleCalculator'));
     expect(alert).toHaveBeenCalledTimes(1);
     const buttons = alert.mock.calls[0][2] as AlertButton[];
@@ -147,7 +150,7 @@ describe('a calculator turned off in Calculator Settings', () => {
 
     expect(buttons[0].style).toBe('cancel');
     expect(app.navigationRef.getCurrentRoute()?.name).toBe('ToolsList');
-    expect(screen.getByText(en['tools.off'])).toBeOnTheScreen();
+    expect(turnedOffLabel()).toContain(en['tools.off']);
   });
 
   it('is turned on and opened when the user agrees', async () => {
@@ -168,24 +171,61 @@ describe('List and Grid layouts', () => {
   const cardStyle = (id: string) =>
     StyleSheet.flatten(screen.getByTestId(`tool-${id}`).props.style);
 
-  const openGrid = async () => {
+  const openList = async () => {
     const app = await openTools();
-    await choose(app, en['tools.layout.grid']);
+    await choose(app, en['tools.layout.list']);
     return app;
   };
+  /** The layout rows of the saved preferences. */
+  const saved = (app: App) =>
+    app.database
+      .prepare("SELECT value FROM preferences WHERE key = 'toolsLayout'")
+      .all()
+      .map(row => row.value);
+  const restart = async (app: App) => {
+    await cleanup();
+    const next = await launchApp({ database: app.database });
+    await next.user.press(bottomTab('Tools'));
+    return next;
+  };
 
-  it('starts as a list with descriptions', async () => {
-    await openTools();
-
-    expect(selected(en['tools.layout.list'])).toBeOnTheScreen();
-    expect(description()).toBeOnTheScreen();
-    expect(cardStyle('quiz').width).toBeUndefined();
-  });
-
-  it('shows compact cards with a name and badge, and switches back', async () => {
-    const app = await openGrid();
+  it('is a grid when nothing is saved, and saves nothing by itself', async () => {
+    const app = await openTools();
 
     expect(selected(en['tools.layout.grid'])).toBeOnTheScreen();
+    expect(description()).toBeNull();
+    expect(cardStyle('quiz').width).toBeGreaterThan(0);
+    expect(saved(app)).toEqual([]);
+  });
+
+  it('offers two icon buttons without text, marking the selected one', async () => {
+    const app = await openTools();
+    const list = () => screen.getByTestId('tools-layout-list');
+    const grid = () => screen.getByTestId('tools-layout-grid');
+
+    expect(screen.queryByText(en['tools.layout.list'])).toBeNull();
+    expect(screen.queryByText(en['tools.layout.grid'])).toBeNull();
+    expect(grid().props.accessibilityState).toMatchObject({ checked: true });
+    expect(list().props.accessibilityState).toMatchObject({ checked: false });
+    [list(), grid()].forEach(button => {
+      const style = StyleSheet.flatten(button.props.style);
+      expect(style.width).toBeGreaterThanOrEqual(44);
+      expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    });
+
+    await choose(app, en['tools.layout.list']);
+    expect(list().props.accessibilityState).toMatchObject({ checked: true });
+    expect(grid().props.accessibilityState).toMatchObject({ checked: false });
+  });
+
+  it('shows descriptions in a list, and compact cards in a grid', async () => {
+    const app = await openList();
+
+    expect(description()).toBeOnTheScreen();
+    expect(cardStyle('quiz').width).toBeUndefined();
+    expect(shownTools()).toEqual(TOOLS.map(tool => tool.id));
+
+    await choose(app, en['tools.layout.grid']);
     expect(description()).toBeNull();
     expect(screen.getByText('Quiz')).toBeOnTheScreen();
     expect(screen.getAllByText(en['tools.status.available'])).toHaveLength(5);
@@ -194,10 +234,6 @@ describe('List and Grid layouts', () => {
     expect(shownTools()).toEqual(TOOLS.map(tool => tool.id));
     expect(screen.getByLabelText('Quiz, Coming Soon')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Quiz,/ })).toBeNull();
-
-    await choose(app, en['tools.layout.list']);
-    expect(description()).toBeOnTheScreen();
-    expect(shownTools()).toEqual(TOOLS.map(tool => tool.id));
   });
 
   it.each([
@@ -208,7 +244,7 @@ describe('List and Grid layouts', () => {
     const original = Dimensions.get('window');
     Dimensions.set({ window: size, screen: size });
     try {
-      await openGrid();
+      await openTools();
       const width = cardStyle('quiz').width as number;
       const row = count * width + (count - 1) * 8;
 
@@ -219,21 +255,25 @@ describe('List and Grid layouts', () => {
     }
   });
 
-  it('keeps the layout while searching and opens a calculator', async () => {
-    const app = await openGrid();
+  it.each(['list', 'grid'] as const)(
+    'keeps the %s layout while searching and opens a calculator',
+    async layout => {
+      const app = await openTools();
+      await choose(app, en[`tools.layout.${layout}`]);
 
-    await search(app, 'ropani');
-    expect(shownCategories()).toEqual(['land']);
-    expect(shownTools()).toEqual(['landUnitConverter']);
-    expect(selected(en['tools.layout.grid'])).toBeOnTheScreen();
+      await search(app, 'ropani');
+      expect(shownCategories()).toEqual(['land']);
+      expect(shownTools()).toEqual(['landUnitConverter']);
+      expect(selected(en[`tools.layout.${layout}`])).toBeOnTheScreen();
 
-    await app.user.press(screen.getByTestId('tool-landUnitConverter'));
-    expect(headerTitles()).toEqual(['Land (Terai)']);
-  });
+      await app.user.press(screen.getByTestId('tool-landUnitConverter'));
+      expect(headerTitles()).toEqual(['Land (Terai)']);
+    },
+  );
 
   it('asks before turning on a calculator from the grid', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    const app = await openGrid();
+    const app = await openTools();
 
     await app.user.press(screen.getByTestId('tool-simpleCalculator'));
 
@@ -241,7 +281,7 @@ describe('List and Grid layouts', () => {
   });
 
   it('is translated into Nepali', async () => {
-    const app = await openGrid();
+    const app = await openTools();
     await app.user.press(
       screen.getByRole('button', { name: en['header.changeLanguage'] }),
     );
@@ -253,14 +293,20 @@ describe('List and Grid layouts', () => {
     expect(screen.getAllByText(np['tools.status.comingSoon'])).toHaveLength(16);
   });
 
-  it('is remembered after a restart', async () => {
-    const first = await openGrid();
-    await cleanup();
+  it.each(['list', 'grid'] as const)(
+    'restores a saved %s choice after a restart',
+    async layout => {
+      const first = await openTools();
+      // Leave the default first, so that choosing grid is a real change too.
+      await choose(first, en['tools.layout.list']);
+      await choose(first, en[`tools.layout.${layout}`]);
+      expect(saved(first)).toEqual([layout]);
 
-    const second = await launchApp({ database: first.database });
-    await second.user.press(bottomTab('Tools'));
+      const second = await restart(first);
 
-    expect(selected(en['tools.layout.grid'])).toBeOnTheScreen();
-    expect(description()).toBeNull();
-  });
+      expect(selected(en[`tools.layout.${layout}`])).toBeOnTheScreen();
+      expect(description() === null).toBe(layout === 'grid');
+      expect(saved(second)).toEqual([layout]);
+    },
+  );
 });

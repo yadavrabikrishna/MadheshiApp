@@ -732,8 +732,8 @@ export const en = {
   'header.changeLanguage': 'Change language',
 
   'tools.layout.label': 'Layout',
-  'tools.layout.list': 'List',
-  'tools.layout.grid': 'Grid',
+  'tools.layout.list': 'List view',
+  'tools.layout.grid': 'Grid view',
   'tools.search.label': 'Search tools',
   'tools.search.placeholder': 'Search tools',
   'tools.search.clear': 'Clear search',

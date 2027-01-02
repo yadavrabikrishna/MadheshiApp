@@ -141,18 +141,19 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issues #168 and #169 are implemented on `feature/tools-screen-catalogue`; awaits device testing. No PR yet, by owner decision: one PR will cover the Tools issues under #167.
+**Handoff status:** Issues #168 and #169 (updated: Grid default, icon selector) are implemented on `feature/tools-screen-catalogue`; awaits device testing. No PR yet, by owner decision: one PR will cover the Tools issues under #167.
 
 **Last updated:** 2027-01-02
 
 **Current project context**
 
 - Base `develop` @ `d823694`. All work is committed and pushed. Do not close #167, #168 or #169.
-- Checks and results are in `PROJECT_STATUS.md`. The type errors and the one failing test come from `develop` (PR #176).
+- Passed: `npm run lint`, `git diff --check`, all `ToolsScreen` tests.
+- Failing only as on `develop` (PR #176): `npx tsc --noEmit` (five locations) and one test in `SettingsAboutSupport.test.tsx`; full Jest run 2907 of 2908.
 
 **Next action**
 
-- Owner: test List and Grid on a device. Start the next child issue only when asked.
+- Owner: test both layouts on devices. Start the next child issue only when asked.
 
 ## Handoff quality checklist
 

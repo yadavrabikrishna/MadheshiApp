@@ -33,7 +33,8 @@ export function isStartupScreen(value: unknown): value is StartupScreen {
 export const TOOLS_LAYOUTS = ['list', 'grid'] as const;
 export type ToolsLayout = (typeof TOOLS_LAYOUTS)[number];
 
-export const DEFAULT_TOOLS_LAYOUT: ToolsLayout = 'list';
+/** Applies only while nothing is saved; it is never written by itself. */
+export const DEFAULT_TOOLS_LAYOUT: ToolsLayout = 'grid';
 
 export function isToolsLayout(value: unknown): value is ToolsLayout {
   return TOOLS_LAYOUTS.some(layout => layout === value);

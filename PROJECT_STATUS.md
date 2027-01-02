@@ -30,6 +30,14 @@
 - Not run: Android build, device tests.
 - Next: owner checks both layouts on devices of different widths. One PR for the Tools issues under #167 follows; none is open yet.
 
+## Tools layout refinement (Issue #169 update, branch `feature/tools-screen-catalogue`, 2027-01-02)
+
+- Follows the updated #169 text, which now matches the hidden-description decision above.
+- Grid is the default when no layout is saved; saved List or Grid choices are kept. Nothing is written until the user chooses; no migration.
+- The text selector is replaced by two icon buttons at the right of the search field. This replaces "List is the default" and the selector described in the entry below.
+- Grid does not visibly mark a turned-off calculator (Simple Calculator on a new install); tapping it asks first, and its accessibility label says so.
+- Checks: see the Active task handoff in `docs/AI_HANDOFF.md`. Android build and device tests not run.
+
 ## Tools screen (Issue #168, branch `feature/tools-screen-catalogue`, 2027-01-02)
 
 - Branch from `develop` @ `d823694` (includes PR #176). Implementation `d74d928`, handoff note `17a6e1a`, cherry-picked from `feat/tools-screen-catalogue`, which is kept.
