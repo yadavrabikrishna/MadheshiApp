@@ -731,6 +731,9 @@ export const en = {
   'header.switchToDark': 'Switch to dark theme',
   'header.changeLanguage': 'Change language',
 
+  'tools.layout.label': 'Layout',
+  'tools.layout.list': 'List',
+  'tools.layout.grid': 'Grid',
   'tools.search.label': 'Search tools',
   'tools.search.placeholder': 'Search tools',
   'tools.search.clear': 'Clear search',

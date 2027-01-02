@@ -21,6 +21,15 @@
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
+## Tools List/Grid layouts (Issue #169, branch `feature/tools-screen-catalogue`, 2027-01-02)
+
+- Built on the Issue #168 commits; `develop` was still at `d823694`.
+- Done: List/Grid selector on the Tools screen; compact Grid cards (icon, name, availability badge, no description); three or more columns from a 320-wide screen, up to six, fewer with large system text; the choice is saved in the `preferences` table (`toolsLayout`, no migration).
+- Decision: the issue text asks for a description on each item; the owner's instruction to hide it in Grid view was followed.
+- Passed: `npm run lint`, `git diff --check`. Failing only as on `develop` (PR #176): `npx tsc --noEmit` (same five locations) and one Jest test; Jest 2904 of 2905, 122 of 123 suites.
+- Not run: Android build, device tests.
+- Next: owner checks both layouts on devices of different widths. One PR for the Tools issues under #167 follows; none is open yet.
+
 ## Tools screen (Issue #168, branch `feature/tools-screen-catalogue`, 2027-01-02)
 
 - Branch from `develop` @ `d823694` (includes PR #176). Implementation `d74d928`, handoff note `17a6e1a`, cherry-picked from `feat/tools-screen-catalogue`, which is kept.
@@ -28,7 +37,7 @@
 - Coming Soon: everything except Age, Simple Interest, Compound Interest, Land Unit Converter and Simple Calculator. The Age Calculator calculation is unchanged; improvements are deferred.
 - Device testing: the owner tested the implementation on a physical Android device before it was synchronized with PR #176. The synchronized branch has not been device tested.
 - Checks on the synchronized branch: `npm ci`, `npm run lint`, `git diff --check` pass. `npx tsc --noEmit` and one Jest test fail, identically on `develop` @ `d823694` (PR #176, below). Jest: 2888 of 2889 pass. Android build not run to completion (services.gradle.org blocked).
-- Next: owner review; then Issue #169 (responsive List/Grid layouts).
+- Issue #169 followed on the same branch (above).
 
 ## Google Play app rating and in-app review (Issue #172, PR #176, merged, 2027-01-02)
 

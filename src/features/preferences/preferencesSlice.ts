@@ -5,9 +5,11 @@ import {
   DEFAULT_LANGUAGE,
   DEFAULT_SHORTCUT_VISIBLE,
   DEFAULT_STARTUP_SCREEN,
+  DEFAULT_TOOLS_LAYOUT,
   type Language,
   type StartupScreen,
   type ThemeMode,
+  type ToolsLayout,
 } from '../../types/preferences';
 
 export type PreferenceKey =
@@ -16,7 +18,8 @@ export type PreferenceKey =
   | 'showThemeShortcut'
   | 'showLanguageShortcut'
   | 'showBookmarksShortcut'
-  | 'startupScreen';
+  | 'startupScreen'
+  | 'toolsLayout';
 
 export interface PreferencesState {
   /** False until saved preferences are loaded; the app UI waits for this. */
@@ -30,6 +33,8 @@ export interface PreferencesState {
   showBookmarksShortcut: boolean;
   /** The tab opened on a cold start (read once when the navigator mounts). */
   startupScreen: StartupScreen;
+  /** List or Grid view of the Tools catalogue. */
+  toolsLayout: ToolsLayout;
   /**
    * Set when the latest value of a preference could not be written to SQLite.
    * The new value still applies for this session, but it is NOT durable.
@@ -65,6 +70,7 @@ export const hydratePreferences = createAsyncThunk<
     showLanguageShortcut: boolean;
     showBookmarksShortcut: boolean;
     startupScreen: StartupScreen;
+    toolsLayout: ToolsLayout;
     loadError: string | null;
   },
   void,
@@ -81,6 +87,7 @@ export const hydratePreferences = createAsyncThunk<
       showBookmarksShortcut:
         stored.showBookmarksShortcut ?? DEFAULT_SHORTCUT_VISIBLE,
       startupScreen: stored.startupScreen ?? DEFAULT_STARTUP_SCREEN,
+      toolsLayout: stored.toolsLayout ?? DEFAULT_TOOLS_LAYOUT,
       loadError: null,
     };
   } catch (error) {
@@ -91,6 +98,7 @@ export const hydratePreferences = createAsyncThunk<
       showLanguageShortcut: DEFAULT_SHORTCUT_VISIBLE,
       showBookmarksShortcut: DEFAULT_SHORTCUT_VISIBLE,
       startupScreen: DEFAULT_STARTUP_SCREEN,
+      toolsLayout: DEFAULT_TOOLS_LAYOUT,
       loadError:
         error instanceof Error ? error.message : 'Unknown storage error',
     };
@@ -147,6 +155,13 @@ export const setStartupScreen = createAsyncThunk<
   await extra.preferencesRepository.saveStartupScreen(screen);
 });
 
+export const setToolsLayout = createAsyncThunk<void, ToolsLayout, ThunkConfig>(
+  'preferences/setToolsLayout',
+  async (layout, { extra }) => {
+    await extra.preferencesRepository.saveToolsLayout(layout);
+  },
+);
+
 const initialState: PreferencesState = {
   hydrated: false,
   theme: 'light',
@@ -155,6 +170,7 @@ const initialState: PreferencesState = {
   showLanguageShortcut: DEFAULT_SHORTCUT_VISIBLE,
   showBookmarksShortcut: DEFAULT_SHORTCUT_VISIBLE,
   startupScreen: DEFAULT_STARTUP_SCREEN,
+  toolsLayout: DEFAULT_TOOLS_LAYOUT,
   saveErrors: {
     theme: null,
     language: null,
@@ -162,6 +178,7 @@ const initialState: PreferencesState = {
     showLanguageShortcut: null,
     showBookmarksShortcut: null,
     startupScreen: null,
+    toolsLayout: null,
   },
   loadError: null,
 };
@@ -179,6 +196,7 @@ const preferencesSlice = createSlice({
         state.showLanguageShortcut = action.payload.showLanguageShortcut;
         state.showBookmarksShortcut = action.payload.showBookmarksShortcut;
         state.startupScreen = action.payload.startupScreen;
+        state.toolsLayout = action.payload.toolsLayout;
         state.loadError = action.payload.loadError;
         state.hydrated = true;
       })
@@ -266,6 +284,20 @@ const preferencesSlice = createSlice({
       .addCase(setStartupScreen.rejected, (state, action) => {
         if (state.startupScreen === action.meta.arg) {
           state.saveErrors.startupScreen = messageOf(action.error);
+        }
+      })
+
+      .addCase(setToolsLayout.pending, (state, action) => {
+        state.toolsLayout = action.meta.arg;
+      })
+      .addCase(setToolsLayout.fulfilled, (state, action) => {
+        if (state.toolsLayout === action.meta.arg) {
+          state.saveErrors.toolsLayout = null;
+        }
+      })
+      .addCase(setToolsLayout.rejected, (state, action) => {
+        if (state.toolsLayout === action.meta.arg) {
+          state.saveErrors.toolsLayout = messageOf(action.error);
         }
       });
   },

@@ -141,18 +141,18 @@ Before implementing the next step, run the smallest relevant checks to establish
 
 > This section is for a currently interrupted task, not a permanent project history. Update it when a task is interrupted or handed to another agent. Clear it when no task is active.
 
-**Handoff status:** Issue #168 on `feature/tools-screen-catalogue`, synchronized with `develop`; awaits owner review. PR not created by the agent (its GitHub integration returned 403).
+**Handoff status:** Issues #168 and #169 are implemented on `feature/tools-screen-catalogue`; awaits device testing. No PR yet, by owner decision: one PR will cover the Tools issues under #167.
 
 **Last updated:** 2027-01-02
 
 **Current project context**
 
-- Base `develop` @ `d823694`. Implementation `d74d928`; all work is committed and pushed. `feat/tools-screen-catalogue` is superseded and kept.
+- Base `develop` @ `d823694`. All work is committed and pushed. Do not close #167, #168 or #169.
 - Checks and results are in `PROJECT_STATUS.md`. The type errors and the one failing test come from `develop` (PR #176).
 
 **Next action**
 
-- Owner: open the PR into `develop` (`Closes #168`, parent #167) and review. Fix the `develop` failures on a separate `fix/` branch. Then Issue #169.
+- Owner: test List and Grid on a device. Start the next child issue only when asked.
 
 ## Handoff quality checklist
 

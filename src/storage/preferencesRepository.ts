@@ -12,9 +12,11 @@ import {
 import {
   isLanguage,
   isStartupScreen,
+  isToolsLayout,
   isThemeMode,
   type Language,
   type StartupScreen,
+  type ToolsLayout,
   type ThemeMode,
 } from '../types/preferences';
 import {
@@ -38,6 +40,8 @@ export interface StoredPreferences {
   showBookmarksShortcut: boolean | null;
   /** The tab opened on a cold start; `null` when never saved or not a valid option. */
   startupScreen: StartupScreen | null;
+  /** The Tools catalogue layout; `null` when never saved or not valid. */
+  toolsLayout: ToolsLayout | null;
 }
 
 /** What is saved for the Calculator; `null` / missing entries mean "never saved". */
@@ -62,6 +66,7 @@ export interface PreferencesRepository {
   saveShowLanguageShortcut(visible: boolean): Promise<void>;
   saveShowBookmarksShortcut(visible: boolean): Promise<void>;
   saveStartupScreen(screen: StartupScreen): Promise<void>;
+  saveToolsLayout(layout: ToolsLayout): Promise<void>;
   loadCalculators(): Promise<StoredCalculators>;
   /** Persist the complete enabled selection and the active calculator. */
   saveCalculatorSettings(settings: {
@@ -90,6 +95,7 @@ type PreferenceKey =
   | 'showLanguageShortcut'
   | 'showBookmarksShortcut'
   | 'startupScreen'
+  | 'toolsLayout'
   | 'calculatorsEnabled'
   | 'calculatorActive'
   | 'interestRateConfigSimple'
@@ -187,6 +193,7 @@ export function createPreferencesRepository(
       const values = new Map(result.rows._array.map(r => [r.key, r.value]));
       const theme = values.get('theme');
       const language = values.get('language');
+      const toolsLayout = values.get('toolsLayout');
       // Unknown stored values (e.g. an old or hand-edited one) are ignored.
       return {
         theme: isThemeMode(theme) ? theme : null,
@@ -199,6 +206,7 @@ export function createPreferencesRepository(
         startupScreen: isStartupScreen(values.get('startupScreen'))
           ? (values.get('startupScreen') as StartupScreen)
           : null,
+        toolsLayout: isToolsLayout(toolsLayout) ? toolsLayout : null,
       };
     },
     saveTheme: theme => save('theme', theme),
@@ -210,6 +218,7 @@ export function createPreferencesRepository(
     saveShowBookmarksShortcut: visible =>
       save('showBookmarksShortcut', String(visible)),
     saveStartupScreen: screen => save('startupScreen', screen),
+    saveToolsLayout: layout => save('toolsLayout', layout),
     async loadCalculators() {
       const result = await db.executeAsync<{ key: string; value: string }>(
         'SELECT key, value FROM preferences',

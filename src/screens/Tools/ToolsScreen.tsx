@@ -1,26 +1,42 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import {
+  Alert,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SearchField } from '../../components';
+import { SearchField, SegmentedControl } from '../../components';
 import {
   saveCalculatorSettings,
   selectActiveCalculator,
   selectEnabledCalculators,
   setActiveCalculator,
 } from '../../features/calculators';
-import { searchTools, type Tool } from '../../features/tools';
+import { selectToolsLayout, setToolsLayout } from '../../features/preferences';
+import { gridColumns, searchTools, type Tool } from '../../features/tools';
 import { useTranslation } from '../../i18n';
 import type { ToolsStackParamList } from '../../navigation/navigation.types';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { useThemedStyles, type AppTheme } from '../../theme';
 import type { CalculatorId } from '../../types/calculators';
+import { TOOLS_LAYOUTS } from '../../types/preferences';
 import { ToolCard } from './ToolCard';
+import { ToolGridCard } from './ToolGridCard';
 
 /** Page padding; side safe-area insets are added on top. */
 const PAGE_PADDING = 16;
+/** Space between grid cards. */
+const GRID_GAP = 8;
+
+const LAYOUT_LABEL_KEYS = {
+  list: 'tools.layout.list',
+  grid: 'tools.layout.grid',
+} as const;
 
 /**
  * The Tools catalogue: every category, always expanded, on one scrolling page.
@@ -37,6 +53,14 @@ export function ToolsScreen() {
   const active = useAppSelector(selectActiveCalculator);
   const [query, setQuery] = useState('');
   const sections = useMemo(() => searchTools(query), [query]);
+  const layout = useAppSelector(selectToolsLayout);
+  const { width, fontScale } = useWindowDimensions();
+  const contentWidth = width - insets.left - insets.right - 2 * PAGE_PADDING;
+  const columns = gridColumns(contentWidth, fontScale, GRID_GAP);
+  // Rounded down so a full row can never be wider than the page.
+  const cardWidth = Math.floor(
+    (contentWidth - GRID_GAP * (columns - 1)) / columns,
+  );
 
   const show = (id: CalculatorId) => {
     dispatch(setActiveCalculator(id));
@@ -100,6 +124,15 @@ export function ToolsScreen() {
         accessibilityLabel={t('tools.search.label')}
         clearLabel={t('tools.search.clear')}
       />
+      <SegmentedControl
+        options={TOOLS_LAYOUTS.map(value => ({
+          value,
+          label: t(LAYOUT_LABEL_KEYS[value]),
+        }))}
+        value={layout}
+        onChange={value => dispatch(setToolsLayout(value))}
+        accessibilityLabel={t('tools.layout.label')}
+      />
       {sections.length === 0 ? (
         <Text style={styles.empty}>{t('tools.search.empty')}</Text>
       ) : null}
@@ -115,17 +148,22 @@ export function ToolsScreen() {
             </Text>
             <Text style={styles.count}>{count(tools.length)}</Text>
           </View>
-          {tools.map(tool => (
-            <ToolCard
-              key={tool.id}
-              tool={tool}
-              turnedOff={
-                tool.availability === 'available' &&
-                !tool.calculators.some(id => enabled[id])
-              }
-              onPress={() => open(tool)}
-            />
-          ))}
+          <View style={layout === 'grid' ? styles.grid : styles.list}>
+            {tools.map(tool => {
+              const props = {
+                tool,
+                turnedOff:
+                  tool.availability === 'available' &&
+                  !tool.calculators.some(id => enabled[id]),
+                onPress: () => open(tool),
+              };
+              return layout === 'grid' ? (
+                <ToolGridCard key={tool.id} {...props} width={cardWidth} />
+              ) : (
+                <ToolCard key={tool.id} {...props} />
+              );
+            })}
+          </View>
         </View>
       ))}
     </ScrollView>
@@ -136,6 +174,12 @@ const createStyles = (theme: AppTheme) => ({
   screen: { flex: 1, backgroundColor: theme.colors.background },
   content: { paddingVertical: PAGE_PADDING, gap: 20 },
   section: { gap: 8 },
+  list: { gap: 8 },
+  grid: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    gap: GRID_GAP,
+  },
   header: {
     flexDirection: 'row' as const,
     alignItems: 'flex-end' as const,

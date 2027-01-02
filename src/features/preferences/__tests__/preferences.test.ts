@@ -33,6 +33,7 @@ const NOTHING_SAVED = {
   showLanguageShortcut: null,
   showBookmarksShortcut: null,
   startupScreen: null,
+  toolsLayout: null,
 };
 
 function fakeRepository(
@@ -46,6 +47,7 @@ function fakeRepository(
     saveShowLanguageShortcut: jest.fn().mockResolvedValue(undefined),
     saveShowBookmarksShortcut: jest.fn().mockResolvedValue(undefined),
     saveStartupScreen: jest.fn().mockResolvedValue(undefined),
+    saveToolsLayout: jest.fn().mockResolvedValue(undefined),
     loadCalculators: jest
       .fn()
       .mockResolvedValue({ enabled: null, active: null }),

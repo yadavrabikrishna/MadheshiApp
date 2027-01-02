@@ -67,7 +67,7 @@ The News screen can be narrowed by category and search text, online or against t
 
 ### Tools screen
 
-The Tools tab (formerly Calculator) lists 21 tools in six categories, with a search in English and Nepali. Age, Simple Interest, Compound Interest, Land Unit Converter and Simple Calculator open the existing calculators; the rest are Coming Soon.
+The Tools tab (formerly Calculator) lists 21 tools in six categories, with a search in English and Nepali and a saved choice of List or Grid view. Age, Simple Interest, Compound Interest, Land Unit Converter and Simple Calculator open the existing calculators; the rest are Coming Soon.
 
 ## Project Requirements
 

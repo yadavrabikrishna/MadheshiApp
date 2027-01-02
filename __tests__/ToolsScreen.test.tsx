@@ -3,7 +3,7 @@
  * calculators from it.
  */
 import { act, cleanup, screen } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, Dimensions, StyleSheet, type AlertButton } from 'react-native';
 
 import { TOOL_CATEGORIES, TOOLS } from '../src/features/tools';
 import { resources } from '../src/i18n';
@@ -156,5 +156,111 @@ describe('a calculator turned off in Calculator Settings', () => {
     await act(async () => buttons[1].onPress!());
 
     expect(headerTitles()).toEqual([en['calculator.basic.title']]);
+  });
+});
+
+describe('List and Grid layouts', () => {
+  const choose = (app: App, name: string) =>
+    app.user.press(screen.getByRole('radio', { name }));
+  const selected = (name: string) =>
+    screen.getByRole('radio', { name, selected: true });
+  const description = () => screen.queryByText(en['tools.quiz.description']);
+  const cardStyle = (id: string) =>
+    StyleSheet.flatten(screen.getByTestId(`tool-${id}`).props.style);
+
+  const openGrid = async () => {
+    const app = await openTools();
+    await choose(app, en['tools.layout.grid']);
+    return app;
+  };
+
+  it('starts as a list with descriptions', async () => {
+    await openTools();
+
+    expect(selected(en['tools.layout.list'])).toBeOnTheScreen();
+    expect(description()).toBeOnTheScreen();
+    expect(cardStyle('quiz').width).toBeUndefined();
+  });
+
+  it('shows compact cards with a name and badge, and switches back', async () => {
+    const app = await openGrid();
+
+    expect(selected(en['tools.layout.grid'])).toBeOnTheScreen();
+    expect(description()).toBeNull();
+    expect(screen.getByText('Quiz')).toBeOnTheScreen();
+    expect(screen.getAllByText(en['tools.status.available'])).toHaveLength(5);
+    expect(screen.getAllByText(en['tools.status.comingSoon'])).toHaveLength(16);
+    expect(shownCategories()).toEqual(TOOL_CATEGORIES.map(c => c.id));
+    expect(shownTools()).toEqual(TOOLS.map(tool => tool.id));
+    expect(screen.getByLabelText('Quiz, Coming Soon')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Quiz,/ })).toBeNull();
+
+    await choose(app, en['tools.layout.list']);
+    expect(description()).toBeOnTheScreen();
+    expect(shownTools()).toEqual(TOOLS.map(tool => tool.id));
+  });
+
+  it.each([
+    [320, 3],
+    [800, 6],
+  ])('fits a %i-wide window with %i columns', async (window, count) => {
+    const size = { width: window, height: 800, scale: 2, fontScale: 1 };
+    const original = Dimensions.get('window');
+    Dimensions.set({ window: size, screen: size });
+    try {
+      await openGrid();
+      const width = cardStyle('quiz').width as number;
+      const row = count * width + (count - 1) * 8;
+
+      expect(row).toBeLessThanOrEqual(window - 32);
+      expect(row + width + 8).toBeGreaterThan(window - 32);
+    } finally {
+      Dimensions.set({ window: original, screen: original });
+    }
+  });
+
+  it('keeps the layout while searching and opens a calculator', async () => {
+    const app = await openGrid();
+
+    await search(app, 'ropani');
+    expect(shownCategories()).toEqual(['land']);
+    expect(shownTools()).toEqual(['landUnitConverter']);
+    expect(selected(en['tools.layout.grid'])).toBeOnTheScreen();
+
+    await app.user.press(screen.getByTestId('tool-landUnitConverter'));
+    expect(headerTitles()).toEqual(['Land (Terai)']);
+  });
+
+  it('asks before turning on a calculator from the grid', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const app = await openGrid();
+
+    await app.user.press(screen.getByTestId('tool-simpleCalculator'));
+
+    expect(alert).toHaveBeenCalledTimes(1);
+  });
+
+  it('is translated into Nepali', async () => {
+    const app = await openGrid();
+    await app.user.press(
+      screen.getByRole('button', { name: en['header.changeLanguage'] }),
+    );
+    await app.user.press(screen.getByRole('radio', { name: 'नेपाली' }));
+
+    expect(selected(np['tools.layout.grid'])).toBeOnTheScreen();
+    expect(screen.getByText(np['tools.quiz.name'])).toBeOnTheScreen();
+    expect(screen.queryByText(np['tools.quiz.description'])).toBeNull();
+    expect(screen.getAllByText(np['tools.status.comingSoon'])).toHaveLength(16);
+  });
+
+  it('is remembered after a restart', async () => {
+    const first = await openGrid();
+    await cleanup();
+
+    const second = await launchApp({ database: first.database });
+    await second.user.press(bottomTab('Tools'));
+
+    expect(selected(en['tools.layout.grid'])).toBeOnTheScreen();
+    expect(description()).toBeNull();
   });
 });

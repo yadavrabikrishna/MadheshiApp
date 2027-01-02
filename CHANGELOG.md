@@ -8,7 +8,7 @@ Version identity prepared: version name `1.0.3`, Android `versionCode 4`, and iO
 
 - **Android App Links:** article links on madheshi.com open in Article Detail, other addresses go to a browser, and saved copies are used offline ([details](docs/APP_LINKS.md)). On branch `feat/android-app-links`; not compiled, device tested or deployed.
 - **News categories and search (Issue #166):** category chips and a search box on the News screen, combined on the WordPress server; offline they filter the news already saved on the device. Adds database migration 5 (category list). Not device tested.
-- **Tools screen (Issue #168):** the Calculator tab is now Tools, a searchable catalogue of 21 tools in six categories. The existing calculators open from it; the other tools are shown as Coming Soon. List view only; Grid view is Issue #169.
+- **Tools screen (Issue #168):** the Calculator tab is now Tools, a searchable catalogue of 21 tools in six categories. The existing calculators open from it; the other tools are shown as Coming Soon. It has a List and a Grid view (Issue #169), and remembers the choice. The Grid view is not device tested.
 - **Framework:** React Native 0.88.1 to 0.89.1, Community CLI 21.1.2, Kotlin 2.3.21, NDK 28.2.13676358, `targetSdk` 37. No Android build or device verification yet.
 - **Database driver:** `react-native-nitro-sqlite` 10.3.0 to 10.5.1 (`react-native-nitro-modules` stays 0.37.2). No schema or migration change. Keeping existing data across an in-place update is not yet verified on a device.
 

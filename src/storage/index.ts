@@ -120,6 +120,7 @@ export function createUnavailablePreferencesRepository(
     saveShowLanguageShortcut: fail,
     saveShowBookmarksShortcut: fail,
     saveStartupScreen: fail,
+    saveToolsLayout: fail,
     loadCalculators: fail,
     saveCalculatorSettings: fail,
     saveActiveCalculator: fail,

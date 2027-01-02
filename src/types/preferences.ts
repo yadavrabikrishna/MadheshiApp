@@ -29,6 +29,16 @@ export function isStartupScreen(value: unknown): value is StartupScreen {
   return STARTUP_SCREENS.some(screen => screen === value);
 }
 
+/** How the Tools catalogue is laid out. */
+export const TOOLS_LAYOUTS = ['list', 'grid'] as const;
+export type ToolsLayout = (typeof TOOLS_LAYOUTS)[number];
+
+export const DEFAULT_TOOLS_LAYOUT: ToolsLayout = 'list';
+
+export function isToolsLayout(value: unknown): value is ToolsLayout {
+  return TOOLS_LAYOUTS.some(layout => layout === value);
+}
+
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.some(language => language === value);
 }

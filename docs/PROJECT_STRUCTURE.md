@@ -159,7 +159,7 @@ src/
                                loading / error + retry / empty; open, remove), SavedArticlesHeaderButton =
                                bookmark icon in the News list header, useSavedArticle = reads one stored
                                snapshot so Article Detail opens it with no network (route param `fromSaved`)
-    Tools/                     ToolsScreen (catalogue + search) and ToolCard
+    Tools/                     ToolsScreen (catalogue, search, layout switch), ToolCard and ToolGridCard
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
                                settings in Redux and sets the header title (calculatorLabels.ts),
                                CalculatorGroupView = a group's selector (only when 2+ are enabled),
@@ -240,7 +240,8 @@ src/
   (IDs, order, translation keys, icon, keywords, availability); `searchTools` groups it for
   the screen and for later layouts. The tab is a stack: `ToolsList`, then the existing
   `Calculators` screen. Its route name stays `Calculator` because that value is saved as a
-  startup screen. Tapping a tool whose calculators are turned off asks before turning them on.
+  startup screen. The List/Grid choice is the `toolsLayout` preference; `gridColumns` sets the
+  column count from the width and text size. Tapping a tool whose calculators are turned off asks before turning them on.
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in
   `migrations.ts`; never edit a released migration.

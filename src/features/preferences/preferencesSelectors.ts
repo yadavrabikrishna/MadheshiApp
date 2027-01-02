@@ -30,3 +30,6 @@ export const selectPreferencesLoadError = (state: WithPreferences) =>
 
 export const selectStartupScreen = (state: WithPreferences) =>
   state.preferences.startupScreen;
+
+export const selectToolsLayout = (state: WithPreferences) =>
+  state.preferences.toolsLayout;

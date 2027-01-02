@@ -7,4 +7,5 @@ export {
   type ToolCategoryId,
   type ToolId,
 } from './catalogue';
+export { gridColumns } from './gridColumns';
 export { searchTools, type ToolSection } from './searchTools';

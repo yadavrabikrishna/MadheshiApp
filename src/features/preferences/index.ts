@@ -6,6 +6,7 @@ export {
   setLanguageShortcutVisible,
   setStartupScreen,
   setTheme,
+  setToolsLayout,
   setThemeShortcutVisible,
   type PreferencesState,
   type PreferencesThunkExtra,
@@ -20,4 +21,5 @@ export {
   selectShowThemeShortcut,
   selectStartupScreen,
   selectThemeMode,
+  selectToolsLayout,
 } from './preferencesSelectors';

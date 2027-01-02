@@ -19,6 +19,7 @@ const NOTHING_SAVED = {
   showLanguageShortcut: null,
   showBookmarksShortcut: null,
   startupScreen: null,
+  toolsLayout: null,
 };
 
 async function tableNames(db: SqlDatabase): Promise<string[]> {
@@ -294,6 +295,17 @@ describe('preferences repository', () => {
       ...NOTHING_SAVED,
       startupScreen: 'Calculator',
     });
+  });
+
+  it('saves the Tools layout and ignores an unknown stored value', async () => {
+    const { db, repository } = await setup();
+    await repository.saveToolsLayout('grid');
+    expect((await repository.load()).toolsLayout).toBe('grid');
+
+    await db.executeAsync(
+      "UPDATE preferences SET value = 'table' WHERE key = 'toolsLayout'",
+    );
+    expect((await repository.load()).toolsLayout).toBeNull();
   });
 
   it.each(['Settings', 'SavedArticles', 'home', '', '{}', 'null'])(
