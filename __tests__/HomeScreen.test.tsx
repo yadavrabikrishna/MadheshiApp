@@ -137,7 +137,7 @@ describe('layout structure', () => {
     ).toBeOnTheScreen();
     expect(
       tabButtons().map(tab => tab.props.accessibilityLabel.split(',')[0]),
-    ).toEqual(['Home', 'News', 'Calculator', 'Settings']);
+    ).toEqual(['Home', 'News', 'Tools', 'Settings']);
   });
 });
 

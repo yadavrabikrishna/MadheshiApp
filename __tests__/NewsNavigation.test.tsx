@@ -25,6 +25,7 @@ import {
   makeWordPressPost,
 } from '../src/test-utils/fakeWordPress';
 import { launchApp } from '../src/test-utils/launchApp';
+import { headerTitles } from '../src/test-utils/headerTitles';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -61,7 +62,8 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
-const TAB_ORDER = ['Home', 'News', 'Calculator', 'Settings'];
+const TAB_ORDER = ['Home', 'News', 'Calculator', 'Settings']; // route names
+const TAB_LABELS = ['Home', 'News', 'Tools', 'Settings'];
 
 // A fresh ref per launch, so no navigation state leaks between tests.
 let navigationRef = createNavigationContainerRef<RootTabParamList>();
@@ -179,7 +181,7 @@ describe('News navigation', () => {
 
       expect(labels).toHaveLength(4);
       expect(labels).toEqual(
-        TAB_ORDER.map((name, i) => `${name}, tab, ${i + 1} of 4`),
+        TAB_LABELS.map((name, i) => `${name}, tab, ${i + 1} of 4`),
       );
     });
 
@@ -403,8 +405,8 @@ describe('News navigation', () => {
       await user.press(bottomTab('Home'));
       expect(headings()).toEqual([en['screens.home.headerTitle']]);
 
-      await user.press(bottomTab('Calculator'));
-      expect(headings()).toHaveLength(1);
+      await user.press(bottomTab('Tools'));
+      expect(headerTitles()).toContain(en['tabs.tools']);
 
       await user.press(bottomTab('Settings'));
       expect(headings()).toEqual([en['tabs.settings']]);

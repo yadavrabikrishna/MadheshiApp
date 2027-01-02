@@ -42,8 +42,8 @@ jest.mock('../src/storage/database', () => ({
 jest.setTimeout(60000);
 
 const TAB_LABELS = {
-  en: ['Home', 'News', 'Calculator', 'Settings'],
-  np: ['गृह', 'समाचार', 'क्यालकुलेटर', 'सेटिङ'],
+  en: ['Home', 'News', 'Tools', 'Settings'],
+  np: ['गृह', 'समाचार', 'टुल', 'सेटिङ'],
 };
 
 type InitializeStorage = () => Promise<PreferencesRepository>;

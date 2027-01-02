@@ -15,15 +15,15 @@ describe('translations', () => {
 
   it('translates the four tab labels as specified in the issue', () => {
     expect(
-      (['home', 'news', 'calculator', 'settings'] as const).map(name =>
+      (['home', 'news', 'tools', 'settings'] as const).map(name =>
         translate('en', `tabs.${name}`),
       ),
-    ).toEqual(['Home', 'News', 'Calculator', 'Settings']);
+    ).toEqual(['Home', 'News', 'Tools', 'Settings']);
     expect(
-      (['home', 'news', 'calculator', 'settings'] as const).map(name =>
+      (['home', 'news', 'tools', 'settings'] as const).map(name =>
         translate('np', `tabs.${name}`),
       ),
-    ).toEqual(['गृह', 'समाचार', 'क्यालकुलेटर', 'सेटिङ']);
+    ).toEqual(['गृह', 'समाचार', 'टुल', 'सेटिङ']);
   });
 
   it('translates the calculator tab labels as specified in the issue', () => {

@@ -35,6 +35,7 @@ import {
   createRawTestDatabase,
   createTestDatabase,
 } from '../src/test-utils/createTestDatabase';
+import { openCalculators } from '../src/test-utils/openCalculators';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -78,7 +79,7 @@ async function launchSimpleInterest(options: { rupees?: boolean } = {}) {
     </SafeAreaProvider>,
   );
   await screen.findByRole('button', { name: /, tab, 1 of 4/ });
-  await user.press(screen.getByRole('button', { name: /^Calculator, tab/ }));
+  await openCalculators(user);
   return user;
 }
 

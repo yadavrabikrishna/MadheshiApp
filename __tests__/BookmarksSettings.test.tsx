@@ -134,7 +134,7 @@ describe('bookmarks icon setting', () => {
     await hideIconFromSettings(user);
     const tabs = screen.getAllByRole('button', { name: /, tab, \d of \d/ });
     expect(tabs.map(tab => tab.props.accessibilityLabel.split(',')[0])).toEqual(
-      ['Home', 'News', 'Calculator', 'Settings'],
+      ['Home', 'News', 'Tools', 'Settings'],
     );
   });
 });

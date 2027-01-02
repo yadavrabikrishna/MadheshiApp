@@ -17,6 +17,7 @@ import {
 } from '../src/test-utils/fakeWordPress';
 import { launchApp } from '../src/test-utils/launchApp';
 import { themes } from '../src/theme';
+import { openCalculators } from '../src/test-utils/openCalculators';
 
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 let mockInsets = NO_INSETS;
@@ -133,7 +134,7 @@ describe.each([
 
   it('pads the Calculator tabs and content once', async () => {
     const app = await launchApp();
-    await tab(app, 'Calculator');
+    await openCalculators(app.user);
     const inner = sides(insets.left, insets.right);
     expect(styleOf('calculator-content')).toMatchObject(inner);
     expect(

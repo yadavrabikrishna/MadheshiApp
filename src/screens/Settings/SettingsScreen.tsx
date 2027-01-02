@@ -38,7 +38,7 @@ import { AppSection } from './AppSection';
 const STARTUP_LABEL_KEYS = {
   Home: 'tabs.home',
   News: 'tabs.news',
-  Calculator: 'tabs.calculator',
+  Calculator: 'tabs.tools',
 } as const;
 
 /** Page padding; side safe-area insets are added on top. */
@@ -141,7 +141,7 @@ export function SettingsScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          {t('tabs.calculator')}
+          {t('settings.section.calculator')}
         </Text>
         <Pressable
           style={styles.linkRow}

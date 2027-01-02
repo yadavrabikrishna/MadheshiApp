@@ -65,6 +65,10 @@ Website article links can open in the app. This is implemented but not yet verif
 
 The News screen can be narrowed by category and search text, online or against the news saved on the device. See `docs/PROJECT_STRUCTURE.md`. Not yet verified on a device.
 
+### Tools screen
+
+The Tools tab (formerly Calculator) lists 21 tools in six categories, with a search in English and Nepali. Age, Simple Interest, Compound Interest, Land Unit Converter and Simple Calculator open the existing calculators; the rest are Coming Soon.
+
 ## Project Requirements
 
 Before starting, install and configure:

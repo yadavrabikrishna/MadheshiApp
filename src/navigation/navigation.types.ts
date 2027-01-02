@@ -18,10 +18,21 @@ export type NewsStackParamList = {
   };
 };
 
+/** The stack inside the Tools tab. */
+export type ToolsStackParamList = {
+  ToolsList: undefined;
+  /** The existing calculator screen; it shows the selected calculator. */
+  Calculators: undefined;
+};
+
 export type RootTabParamList = {
   Home: undefined;
   News: NavigatorScreenParams<NewsStackParamList>;
-  Calculator: undefined;
+  /**
+   * The Tools tab. The route keeps its first name because it is saved as a
+   * startup screen preference.
+   */
+  Calculator: NavigatorScreenParams<ToolsStackParamList> | undefined;
   Settings: undefined;
 };
 

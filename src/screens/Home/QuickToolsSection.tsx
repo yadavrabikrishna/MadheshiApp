@@ -54,8 +54,8 @@ const CARDS: readonly QuickToolCard[] = [
 /**
  * Home's Quick Tools slot: a two-column grid of shortcuts, not new destinations.
  * Interest, Age and Land select that calculator group in the existing Calculator
- * state (the same `setActiveCalculator` the Calculator screen uses) and open the
- * Calculator tab; Saved News opens the existing Saved Articles screen in the News
+ * state (the same `setActiveCalculator` the Calculator screen uses) and open it
+ * in the Tools tab; Saved News opens the existing Saved Articles screen in the News
  * stack. A calculator group the user turned off in Calculator Settings has no
  * enabled calculator to open, so its shortcut is not shown.
  */
@@ -87,7 +87,11 @@ export function QuickToolsSection() {
     if (target !== null) {
       dispatch(setActiveCalculator(target));
     }
-    navigation.navigate('Calculator');
+    // `initial: false` keeps the Tools list underneath, so Back works.
+    navigation.navigate('Calculator', {
+      screen: 'Calculators',
+      initial: false,
+    });
   };
 
   const cards = CARDS.filter(

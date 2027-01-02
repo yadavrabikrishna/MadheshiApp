@@ -8,6 +8,8 @@ import { screen, within } from '@testing-library/react-native';
 import { en } from '../src/i18n/resources/en';
 import { np } from '../src/i18n/resources/np';
 import { launchApp } from '../src/test-utils/launchApp';
+import { openCalculators } from '../src/test-utils/openCalculators';
+import { headerTitles } from '../src/test-utils/headerTitles';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -33,8 +35,8 @@ const tabLabels = () =>
 
 /** The single top-header title (a heading). */
 const headerTitle = () => {
-  const headings = screen.getAllByRole('heading');
-  return headings[0].props.children as string;
+  const titles = headerTitles();
+  return titles[0];
 };
 
 async function chooseLanguage(user: App['user'], name: string) {
@@ -55,7 +57,7 @@ describe('Home header title', () => {
 
     expect(headerTitle()).toBe('Madheshi');
     expect(en['screens.home.headerTitle']).toBe('Madheshi');
-    expect(tabLabels()).toEqual(['Home', 'News', 'Calculator', 'Settings']);
+    expect(tabLabels()).toEqual(['Home', 'News', 'Tools', 'Settings']);
   });
 
   it('shows "मधेशी" in Nepali, with the "गृह" tab label unchanged', async () => {
@@ -64,7 +66,7 @@ describe('Home header title', () => {
 
     expect(headerTitle()).toBe('मधेशी');
     expect(np['screens.home.headerTitle']).toBe('मधेशी');
-    expect(tabLabels()).toEqual(['गृह', 'समाचार', 'क्यालकुलेटर', 'सेटिङ']);
+    expect(tabLabels()).toEqual(['गृह', 'समाचार', 'टुल', 'सेटिङ']);
   });
 
   it('updates immediately when the language changes, both ways, without a restart', async () => {
@@ -107,7 +109,7 @@ describe('Home header title', () => {
 
     await user.press(tabButton('Settings'));
     expect(headerTitle()).toBe('Settings');
-    await user.press(tabButton('Calculator'));
+    await openCalculators(user);
     // The Calculator header names the selected calculator, as before.
     expect(headerTitle()).toBe('Simple Interest');
     // News draws its own native-stack header (not queryable); its tab still works.

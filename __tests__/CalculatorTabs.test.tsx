@@ -32,6 +32,8 @@ jest.mock('../src/storage/database', () => ({
 // The first render loads React Navigation and every screen (see App.test.tsx).
 import { en } from '../src/i18n/resources/en';
 import { np } from '../src/i18n/resources/np';
+import { openCalculators } from '../src/test-utils/openCalculators';
+import { headerTitles } from '../src/test-utils/headerTitles';
 
 jest.setTimeout(60000);
 
@@ -76,7 +78,7 @@ async function launchOnCalculator() {
     </SafeAreaProvider>,
   );
   await screen.findByRole('button', { name: /, tab, 1 of 4/ });
-  await user.press(screen.getByRole('button', { name: /^Calculator, tab/ }));
+  await openCalculators(user);
   return user;
 }
 
@@ -364,7 +366,7 @@ describe('Age date system selector', () => {
     await user.press(topTab('Age'));
     await user.press(dateSystemOption('AD (Gregorian)'));
     await user.press(screen.getByRole('button', { name: /^Home, tab/ }));
-    await user.press(screen.getByRole('button', { name: /^Calculator, tab/ }));
+    await user.press(screen.getByRole('button', { name: /^Tools, tab/ }));
 
     expect(topTab('Age').props.accessibilityState.selected).toBe(true);
     expect(dateSystemOption('AD (Gregorian)', true)).toBeOnTheScreen();
@@ -510,9 +512,9 @@ describe('Calculator header title', () => {
   type User = Awaited<ReturnType<typeof launchOnCalculator>>;
 
   const headerTitle = () => {
-    const headings = screen.getAllByRole('heading');
-    expect(headings).toHaveLength(1);
-    return headings[0].props.children as string;
+    const titles = headerTitles();
+    expect(titles).toHaveLength(1);
+    return titles[0];
   };
 
   const EN = {
@@ -660,7 +662,7 @@ describe('Calculator header title', () => {
       screen.getAllByRole('button', { name: /, tab, \d of 4/ }),
     ).toHaveLength(4);
     expect(
-      screen.getByRole('button', { name: /^Calculator, tab/ }),
+      screen.getByRole('button', { name: /^Tools, tab/ }),
     ).toBeOnTheScreen();
     expect(headerTitle()).toBe('Land (Hill / Mountain)');
 
@@ -668,7 +670,7 @@ describe('Calculator header title', () => {
     // Home's header shows the app name; its tab label stays "Home" (Issue #102).
     expect(headerTitle()).toBe('Madheshi');
 
-    await user.press(screen.getByRole('button', { name: /^Calculator, tab/ }));
+    await user.press(screen.getByRole('button', { name: /^Tools, tab/ }));
     expect(headerTitle()).toBe('Land (Hill / Mountain)');
     expect(interestOption(EN.hill, true)).toBeOnTheScreen();
   });

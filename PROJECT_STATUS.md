@@ -21,6 +21,14 @@
 - Scope: not yet defined. No build, AAB, tag, Play upload or release exists for V1.0.3.
 - Next step: owner reviews and merges the preparation branch into `develop`, then defines the V1.0.3 scope.
 
+## Tools screen (Issue #168, branch `feat/tools-screen-catalogue`, 2027-01-02)
+
+- Branch from `develop` @ `f172b12`.
+- Done: Calculator tab renamed Tools; catalogue of six categories and 21 tools; local search; existing calculators open from it; turned-off calculators are enabled only after a confirmation.
+- Coming Soon (no detail pages yet, #170): everything except Age, Simple Interest, Compound Interest, Land Unit Converter and Simple Calculator. The Age Calculator uses the approved fixed borrowing rule, not calendar month lengths.
+- Owner decision: the `feat/` branch prefix is not one of the approved prefixes (requested in the task).
+- Checks: see the Active task handoff in `docs/AI_HANDOFF.md`.
+
 ## Google Play app rating and in-app review (Issue #172, PR #176, branch `feature/google-play-in-app-review`, 2027-01-02)
 
 - PR #176 (`feat: add Google Play in-app review integration`) is open against `develop` and awaiting owner review and approval (not merged). Latest review fix (`openPlayStoreListing.ts` market-intent fallback) and this documentation update are uncommitted in the local working tree.
@@ -31,13 +39,13 @@
 
 ## News categories and search (Issue #166, branch `feature/news-category-search`, 2027-01-02)
 
-- Branch from `develop` @ `534af72`, pushed. PR not created: the agent's GitHub integration returned 403.
+- Merged into `develop` through PR #175 (`f172b12`).
 - Done: category chips (top-level, more than 10 posts), server search and category filtering with 450 ms debounce, offline filtering of the saved feed, SQLite category cache (migration 5), category IDs on cached posts, English and Nepali strings, tests. Limits are listed in `docs/PROJECT_STRUCTURE.md`.
 - Audit: added regression tests for the offline render loop (it had caused the three out-of-memory tests) and for migration, refresh and filter cases; fixed the Jest exit code 1 in `jest.setup.js` (a queued `requestAnimationFrame` ran after teardown). The audit was done by the implementing agent; no independent review.
 - Passed (Node 22.24.0, npm 10.9.9, Linux): `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npx prettier --check` on changed TS/TSX/JS, `git diff --check`, and `npm test -- --runInBand` (120 suites, 2864 tests, exit code 0). Jest still reports "did not exit one second after the test run" and exits about 40 s after its summary.
 - Not passed: Android build (the Gradle, Google Maven and Maven Central hosts are blocked here).
 - Not run: device tests, iOS, and any request to the real madheshi.com API.
-- Next: owner opens the PR into `develop`, builds Android and runs the device checklist.
+- Next: owner device checks from PR #175.
 
 ## Android App Links (branch `feat/android-app-links`, 2027-01-01)
 

@@ -13,6 +13,7 @@ export {
   type ResultActionsProps,
 } from './common/ResultActions';
 export { ScreenPlaceholder } from './common/ScreenPlaceholder';
+export { SearchField } from './common/SearchField';
 export { SwitchRow } from './common/SwitchRow';
 export {
   SegmentedControl,

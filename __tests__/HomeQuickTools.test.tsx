@@ -20,6 +20,7 @@ import {
 import { installFakeWordPress } from '../src/test-utils/fakeWordPress';
 import { launchApp } from '../src/test-utils/launchApp';
 import { appColors } from '../src/theme/colors';
+import { headerTitles } from '../src/test-utils/headerTitles';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -55,7 +56,6 @@ const card = (id: (typeof ORDER)[number]) =>
   screen.getByTestId(`quick-tool-${id}`);
 const bottomTab = (name: string) =>
   screen.getByRole('button', { name: new RegExp(`^${name}, tab`) });
-const heading = (name: string) => screen.getByRole('heading', { name });
 
 async function chooseNepali(user: App['user']) {
   await user.press(
@@ -107,7 +107,7 @@ describe('rendering', () => {
       screen
         .getAllByRole('button', { name: /, tab, \d of \d/ })
         .map(tab => tab.props.accessibilityLabel.split(',')[0]),
-    ).toEqual(['Home', 'News', 'Calculator', 'Settings']);
+    ).toEqual(['Home', 'News', 'Tools', 'Settings']);
   });
 });
 
@@ -162,7 +162,7 @@ describe('calculator shortcuts', () => {
     async (id, title) => {
       const { user } = await launchApp();
       await user.press(card(id));
-      expect(heading(title)).toBeOnTheScreen();
+      expect(headerTitles()).toEqual([title]);
       expect(screen.queryByTestId('home-scroll')).toBeNull();
     },
   );
@@ -170,10 +170,10 @@ describe('calculator shortcuts', () => {
   it('switching shortcuts re-selects each group and Home still works afterwards', async () => {
     const { user } = await launchApp();
     await user.press(card('land'));
-    expect(heading('Land (Terai)')).toBeOnTheScreen();
+    expect(headerTitles()).toEqual(['Land (Terai)']);
     await user.press(bottomTab('Home'));
     await user.press(card('age'));
-    expect(heading('Age (BS)')).toBeOnTheScreen();
+    expect(headerTitles()).toEqual(['Age (BS)']);
     await user.press(bottomTab('Home'));
     expect(screen.getByTestId('home-scroll')).toBeOnTheScreen();
     expect(card('interest')).toBeOnTheScreen();
@@ -183,10 +183,10 @@ describe('calculator shortcuts', () => {
     const { user } = await launchApp();
     await user.press(card('age'));
     await user.press(screen.getByRole('radio', { name: /AD \(Gregorian\)/ }));
-    expect(heading('Age (AD)')).toBeOnTheScreen();
+    expect(headerTitles()).toEqual(['Age (AD)']);
     await user.press(bottomTab('Home'));
     await user.press(card('age'));
-    expect(heading('Age (AD)')).toBeOnTheScreen();
+    expect(headerTitles()).toEqual(['Age (AD)']);
   });
 
   it('hides a shortcut whose whole group is turned off in Calculator Settings', async () => {

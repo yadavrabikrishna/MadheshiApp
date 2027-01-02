@@ -2,7 +2,7 @@
 export const en = {
   'tabs.home': 'Home',
   'tabs.news': 'News',
-  'tabs.calculator': 'Calculator',
+  'tabs.tools': 'Tools',
   'tabs.settings': 'Settings',
 
   'screens.home.headerTitle': 'Madheshi',
@@ -338,6 +338,7 @@ export const en = {
   'resultActions.savePermissionDenied':
     'Allow storage access to save the image.',
 
+  'settings.section.calculator': 'Calculator',
   'calculatorSettings.title': 'Calculator Settings',
   'calculatorSettings.entry.description':
     'Choose which calculators are available',
@@ -533,7 +534,7 @@ export const en = {
     'Loading new news needs an internet connection. If loading fails, check your connection and tap Try again.',
   'help.interest.steps.q': 'Step by step: how do I calculate interest?',
   'help.interest.steps.1':
-    '1. Open the Calculator tab and choose Interest.\n2. Choose the Interest type: Simple Interest or Compound Interest.\n3. Check how the rate is entered (Percentage or Rupees per amount) and its period under Settings > Calculator Settings > Interest rate entry. For Compound Interest, also check the Compounding period there.\n4. Enter the Principal amount and the Interest Rate.\n5. Choose Date range or Direct duration and enter the time.\n6. Tap Calculate. The result shows the interest and the Total Amount.',
+    '1. Open the Tools tab and tap Simple Interest or Compound Interest.\n2. Choose the Interest type: Simple Interest or Compound Interest.\n3. Check how the rate is entered (Percentage or Rupees per amount) and its period under Settings > Calculator Settings > Interest rate entry. For Compound Interest, also check the Compounding period there.\n4. Enter the Principal amount and the Interest Rate.\n5. Choose Date range or Direct duration and enter the time.\n6. Tap Calculate. The result shows the interest and the Total Amount.',
   'help.interest.types.q':
     'What is the difference between Simple and Compound Interest?',
   'help.interest.types.1':
@@ -581,7 +582,7 @@ export const en = {
   'help.age.steps.q':
     'Step by step: how do I find an age or the time between two dates?',
   'help.age.steps.1':
-    '1. Open the Calculator tab and choose Age.\n2. Choose the Date system: AD (Gregorian) or BS (Bikram Sambat).\n3. Select the Year, Month and Day of the Start Date, for example a date of birth.\n4. Select the Year, Month and Day of the End Date.\n5. Tap Calculate. The result shows Years, Months and Days.',
+    '1. Open the Tools tab and tap Age Calculator.\n2. Choose the Date system: AD (Gregorian) or BS (Bikram Sambat).\n3. Select the Year, Month and Day of the Start Date, for example a date of birth.\n4. Select the Year, Month and Day of the End Date.\n5. Tap Calculate. The result shows Years, Months and Days.',
   'help.age.systems.q': 'What is the difference between AD and BS?',
   'help.age.systems.1':
     'Pick the date system that your two dates are in. AD months are shown as January to December and BS months as Baishakh to Chaitra. The Year lists run from 1900 to 2100.',
@@ -605,7 +606,7 @@ export const en = {
     'The end date cannot be earlier than the start date. The same age count is used for the Date range in the Interest calculators.',
   'help.land.steps.q': 'Step by step: how do I convert land area?',
   'help.land.steps.1':
-    '1. Open the Calculator tab and choose Land.\n2. Choose the Land type: Terai or Hill / Mountain.\n3. Choose the Input mode: Single Unit or Mixed Units.\n4. Single Unit: type the area, for example 2.5, and choose the Unit. Mixed Units: fill any of the fields; a blank field counts as zero, but at least one must be filled.\n5. Tap Calculate. The result shows the area in the Hilly, Terai and Other Units groups.',
+    '1. Open the Tools tab and tap Land Unit Converter.\n2. Choose the Land type: Terai or Hill / Mountain.\n3. Choose the Input mode: Single Unit or Mixed Units.\n4. Single Unit: type the area, for example 2.5, and choose the Unit. Mixed Units: fill any of the fields; a blank field counts as zero, but at least one must be filled.\n5. Tap Calculate. The result shows the area in the Hilly, Terai and Other Units groups.',
   'help.land.steps.2':
     'Type plain numbers such as 1 or 2.5. Negative numbers, commas and letters are not accepted.',
   'help.land.units.q': 'Which units are supported and how are they related?',
@@ -633,7 +634,7 @@ export const en = {
     'Mixed Units, Hill / Mountain: 2 Ropani, 3 Aana.\n2 × 5,476 + 3 × 342.25 = 11,978.75 sq ft.',
   'help.basic.steps.q': 'Step by step: how do I use the Basic Calculator?',
   'help.basic.steps.1':
-    '1. Open Settings > Calculator Settings, turn on Basic Calculator and tap Save. It is off when you first install the app.\n2. Open the Calculator tab and choose Basic Calculator.\n3. Tap the number keys, the decimal point and an operator key. The expression you build is shown at the top.\n4. Once the expression is complete, the result appears under it. Tap = to finish the calculation.\n5. Tap C to clear everything, or DEL to remove the last digit or operator.',
+    '1. Open Settings > Calculator Settings, turn on Basic Calculator and tap Save. It is off when you first install the app.\n2. Open the Tools tab and tap Simple Calculator.\n3. Tap the number keys, the decimal point and an operator key. The expression you build is shown at the top.\n4. Once the expression is complete, the result appears under it. Tap = to finish the calculation.\n5. Tap C to clear everything, or DEL to remove the last digit or operator.',
   'help.basic.keys.q': 'What do the keys do?',
   'help.basic.keys.1':
     '0 to 9 and the decimal point (.) build a number. A number can have only one decimal point and no extra leading zeros; a point at the start gives 0.',
@@ -671,7 +672,7 @@ export const en = {
     "Your choice is saved on this device and always wins. Until you choose a theme, the app follows your phone's light or dark setting.",
   'help.general.startup.q': 'How do I choose the screen that opens first?',
   'help.general.startup.1':
-    'Open Settings > Startup screen and choose Home, News or Calculator. The change applies the next time you start the app.',
+    'Open Settings > Startup screen and choose Home, News or Tools. The change applies the next time you start the app.',
   'help.general.offline.q': 'What works without internet?',
   'help.general.offline.1':
     'This Help screen, the About screen, the Interest, Age, Land and Basic calculators (they calculate on your device; the Basic Calculator can be turned on in Calculator Settings), your saved articles and recently loaded news all work offline.',
@@ -729,6 +730,77 @@ export const en = {
   'header.switchToLight': 'Switch to light theme',
   'header.switchToDark': 'Switch to dark theme',
   'header.changeLanguage': 'Change language',
+
+  'tools.search.label': 'Search tools',
+  'tools.search.placeholder': 'Search tools',
+  'tools.search.clear': 'Clear search',
+  'tools.search.empty': 'No tools match your search.',
+  'tools.count.one': '{count} tool',
+  'tools.count.other': '{count} tools',
+  'tools.status.available': 'Available',
+  'tools.status.comingSoon': 'Coming Soon',
+  'tools.off': 'Turned off in Calculator Settings',
+  'tools.enable.title': 'Turn on this calculator?',
+  'tools.enable.message': 'It is turned off in Calculator Settings.',
+  'tools.enable.cancel': 'Cancel',
+  'tools.enable.confirm': 'Turn on and open',
+  'tools.category.date': 'Date Calculator',
+  'tools.category.interest': 'Interest Calculator',
+  'tools.category.land': 'Land Calculator',
+  'tools.category.general': 'General Calculator',
+  'tools.category.management': 'Management Tools',
+  'tools.category.freePlay': 'Free Play',
+  'tools.dateConverter.name': 'Date Converter (BS/AD)',
+  'tools.dateConverter.description':
+    'Convert dates between Bikram Sambat and Gregorian',
+  'tools.dateDifference.name': 'Date Difference (BS/AD)',
+  'tools.dateDifference.description':
+    'Time between two dates, ending today by default',
+  'tools.ageCalculator.name': 'Age Calculator (BS/AD)',
+  'tools.ageCalculator.description':
+    'Age in years, months and days from BS or AD dates',
+  'tools.simpleInterest.name': 'Simple Interest',
+  'tools.simpleInterest.description': 'Interest on the principal only',
+  'tools.compoundInterest.name': 'Compound Interest',
+  'tools.compoundInterest.description':
+    'Interest added to the balance each period',
+  'tools.emiCalculator.name': 'EMI Calculator',
+  'tools.emiCalculator.description':
+    'Monthly loan instalments and total interest',
+  'tools.landUnitConverter.name': 'Land Unit Converter',
+  'tools.landUnitConverter.description':
+    'Convert Terai and Hill / Mountain area units',
+  'tools.landValuation.name': 'Land Valuation Estimator',
+  'tools.landValuation.description': 'Estimate land value from area and rate',
+  'tools.boundaryCalculator.name': 'Boundary Calculator (POB)',
+  'tools.boundaryCalculator.description':
+    'Simple boundary measurements and survey calculations: points, coordinates, bearings, distances, perimeter, area and closure, for Terai, Hill and Mountain units',
+  'tools.simpleCalculator.name': 'Simple Calculator',
+  'tools.simpleCalculator.description': 'Add, subtract, multiply and divide',
+  'tools.weightConverter.name': 'Weight Converter',
+  'tools.weightConverter.description': 'Convert between units of weight',
+  'tools.lengthConverter.name': 'Length Converter',
+  'tools.lengthConverter.description': 'Convert between units of length',
+  'tools.volumeConverter.name': 'Volume Converter',
+  'tools.volumeConverter.description': 'Convert between units of volume',
+  'tools.temperatureConverter.name': 'Temperature Converter',
+  'tools.temperatureConverter.description':
+    'Convert between Celsius, Fahrenheit and Kelvin',
+  'tools.traditionalMeasurements.name': 'Traditional Nepali Measurements',
+  'tools.traditionalMeasurements.description':
+    'Traditional units such as Muri, Pathi and Mana',
+  'tools.loanManager.name': 'Loan Manager',
+  'tools.loanManager.description': 'Keep track of loans and repayments',
+  'tools.shareManager.name': 'Share Manager',
+  'tools.shareManager.description': 'Keep track of your shares',
+  'tools.groupSaving.name': 'Group Saving',
+  'tools.groupSaving.description': 'Keep records of savings made as a group',
+  'tools.quiz.name': 'Quiz',
+  'tools.quiz.description': 'Test your general knowledge',
+  'tools.ticTacToe.name': 'Tic-Tac-Toe',
+  'tools.ticTacToe.description': 'The three-in-a-row game',
+  'tools.ludo.name': 'Ludo',
+  'tools.ludo.description': 'The classic dice board game',
 } as const;
 
 export type TranslationKey = keyof typeof en;

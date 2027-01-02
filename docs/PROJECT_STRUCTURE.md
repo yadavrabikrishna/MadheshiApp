@@ -131,7 +131,7 @@ src/
                                wide, theme tokens, Ionicons via `Icon`) of four shortcuts in the order Interest,
                                Age, Land, Saved News (`quick-tool-<id>`). Interest/Age/Land dispatch the existing
                                `setActiveCalculator` (keeping the open calculator when it is already in that
-                               group, else `pickCalculatorForGroup`'s default) and navigate to the Calculator tab;
+                               group, else `pickCalculatorForGroup`'s default) and navigate to the calculator in the Tools tab;
                                a group turned off in Calculator Settings hides its card. Saved News navigates to
                                `News > SavedArticles` with `initial: false` (News list kept underneath). No new
                                screen, tab or storage.
@@ -159,6 +159,7 @@ src/
                                loading / error + retry / empty; open, remove), SavedArticlesHeaderButton =
                                bookmark icon in the News list header, useSavedArticle = reads one stored
                                snapshot so Article Detail opens it with no network (route param `fromSaved`)
+    Tools/                     ToolsScreen (catalogue + search) and ToolCard
     Calculator/                CalculatorScreen builds its navigation from the SAVED calculator
                                settings in Redux and sets the header title (calculatorLabels.ts),
                                CalculatorGroupView = a group's selector (only when 2+ are enabled),
@@ -235,6 +236,11 @@ src/
   fails; choosing "All" offline asks the server once; an offline result opens in full only
   if the article cache or Saved News still holds it. A version older than migration 5
   cannot open the upgraded database.
+- **Tools tab** (Issue #168). `src/features/tools/catalogue.ts` is the only list of tools
+  (IDs, order, translation keys, icon, keywords, availability); `searchTools` groups it for
+  the screen and for later layouts. The tab is a stack: `ToolsList`, then the existing
+  `Calculators` screen. Its route name stays `Calculator` because that value is saved as a
+  startup screen. Tapping a tool whose calculators are turned off asks before turning them on.
 - **Storage is behind repositories** (`src/storage`). The native driver is
   imported in exactly one file (`database.ts`). Schema changes are new entries in
   `migrations.ts`; never edit a released migration.

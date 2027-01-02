@@ -25,6 +25,9 @@ import {
   type CalculatorId,
   type EnabledCalculators,
 } from '../src/types/calculators';
+import { restoreCalculators } from '../src/features/calculators';
+import { openCalculators } from '../src/test-utils/openCalculators';
+import { headerTitles } from '../src/test-utils/headerTitles';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -60,6 +63,10 @@ function newDevice() {
   };
   return {
     initializeStorage: open,
+    /** The calculator the app will show, from what is saved. */
+    async activeCalculator() {
+      return restoreCalculators(await (await open()).loadCalculators()).active;
+    },
     /** Pre-load saved calculator settings, as if the user had saved them earlier. */
     async seed(enabled: EnabledCalculators, active: CalculatorId) {
       await (await open()).saveCalculatorSettings({ enabled, active });
@@ -69,6 +76,7 @@ function newDevice() {
 type Device = ReturnType<typeof newDevice>;
 
 async function launch(device: Device): Promise<User> {
+  currentDevice = device;
   const user = userEvent.setup();
   await render(
     <SafeAreaProvider>
@@ -84,8 +92,10 @@ async function launch(device: Device): Promise<User> {
 const bottomTab = (label: string) =>
   screen.getByRole('button', { name: new RegExp(`^${label}, tab`) });
 
+let currentDevice: Device;
+
 async function openCalculator(user: User) {
-  await user.press(bottomTab('Calculator'));
+  await openCalculators(user, await currentDevice.activeCalculator());
 }
 
 // The Interest form has no rate-mode selector (Issue #51); its only radios are
@@ -112,9 +122,9 @@ const option = (name: string, selected?: boolean) =>
   screen.getByRole('radio', { name, selected });
 
 const headerTitle = () => {
-  const headings = screen.getAllByRole('heading');
-  expect(headings).toHaveLength(1);
-  return headings[0].props.children as string;
+  const titles = headerTitles();
+  expect(titles).toHaveLength(1);
+  return titles[0];
 };
 
 const calcSwitch = (name: string) => screen.getByRole('switch', { name });
@@ -567,7 +577,7 @@ describe('dynamic Calculator navigation', () => {
     expect(
       screen.getAllByRole('button', { name: /, tab, \d of 4/ }),
     ).toHaveLength(4);
-    expect(bottomTab('Calculator')).toBeOnTheScreen();
+    expect(bottomTab('Tools')).toBeOnTheScreen();
   });
 
   it('applies a saved change to the Calculator immediately', async () => {
@@ -684,7 +694,7 @@ describe('persistence, restoration and fallback', () => {
 
     // The saved language is restored too, so the bottom tab is in Nepali.
     const restarted = await launch(device);
-    await restarted.press(bottomTab('क्यालकुलेटर'));
+    await openCalculator(restarted);
     expect(headerTitle()).toBe('उमेर (विक्रम संवत)');
   });
 });

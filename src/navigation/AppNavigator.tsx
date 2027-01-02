@@ -9,7 +9,6 @@ import { useTranslation, type TranslationKey } from '../i18n';
 import { AboutScreen } from '../screens/About/AboutScreen';
 import { ContactScreen } from '../screens/Contact/ContactScreen';
 import { HelpScreen } from '../screens/Help/HelpScreen';
-import { CalculatorScreen } from '../screens/Calculator/CalculatorScreen';
 import { CalculatorSettingsScreen } from '../screens/Settings/CalculatorSettingsScreen';
 import { HomeScreen } from '../screens/Home/HomeScreen';
 import { SettingsScreen } from '../screens/Settings/SettingsScreen';
@@ -18,6 +17,7 @@ import { useAppTheme } from '../theme';
 import { getHeaderOptions } from './headerOptions';
 import { NewsNavigator } from './NewsNavigator';
 import type { RootStackParamList, RootTabParamList } from './navigation.types';
+import { ToolsNavigator } from './ToolsNavigator';
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -42,7 +42,7 @@ const TABS: {
   /** The top header title when it differs from the tab label (Home shows the app name). */
   headerTitleKey?: TranslationKey;
   component: () => React.JSX.Element;
-  /** Extra tab options (the News tab hides its header: its stack draws them). */
+  /** Extra tab options (a tab with its own stack hides the tab header). */
   options?: { headerShown: boolean };
   icon: (props: TabIconProps) => React.JSX.Element;
 }[] = [
@@ -62,9 +62,10 @@ const TABS: {
   },
   {
     name: 'Calculator',
-    labelKey: 'tabs.calculator',
-    component: CalculatorScreen,
-    icon: createTabIcon('calculator', 'calculator-outline'),
+    labelKey: 'tabs.tools',
+    component: ToolsNavigator,
+    icon: createTabIcon('grid', 'grid-outline'),
+    options: { headerShown: false },
   },
   {
     name: 'Settings',

@@ -81,7 +81,7 @@ describe('rendering', () => {
       en['settings.appearance'],
       en['settings.language'],
       en['settings.startupScreen'],
-      en['tabs.calculator'],
+      en['settings.section.calculator'],
       en['settings.savedNews.section'],
       en['settings.headerShortcuts'],
     ].forEach(title =>

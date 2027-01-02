@@ -36,7 +36,9 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
-const TABS = ['Home', 'News', 'Calculator', 'Settings'] as const;
+const TABS = ['Home', 'News', 'Tools', 'Settings'] as const;
+/** The Tools tab is still saved as `Calculator`. */
+const label = (saved: string) => (saved === 'Calculator' ? 'Tools' : saved);
 
 const tab = (name: string, selected?: boolean) =>
   screen.getByRole('button', {
@@ -98,7 +100,7 @@ describe('cold start routing', () => {
     'opens %s when it is the saved startup screen',
     async saved => {
       await launchApp({ database: await databaseWith(saved) });
-      expect(selectedTab()).toEqual([saved]);
+      expect(selectedTab()).toEqual([label(saved)]);
     },
   );
 
@@ -131,7 +133,7 @@ describe('Settings', () => {
         .getAllByRole('radio')
         .map(radio => radio.props.accessibilityLabel ?? radio.props.children),
     ).toHaveLength(3);
-    ['Home', 'News', 'Calculator'].forEach(name =>
+    ['Home', 'News', 'Tools'].forEach(name =>
       expect(within(group()).getByRole('radio', { name })).toBeOnTheScreen(),
     );
     expect(
@@ -148,17 +150,20 @@ describe('Settings', () => {
       const first = await launchApp();
       await first.user.press(tab('Settings'));
       await first.user.press(
-        within(group()).getByRole('radio', { name: choice }),
+        within(group()).getByRole('radio', { name: label(choice) }),
       );
       expect(
-        within(group()).getByRole('radio', { name: choice, selected: true }),
+        within(group()).getByRole('radio', {
+          name: label(choice),
+          selected: true,
+        }),
       ).toBeOnTheScreen();
       // Choosing it does not move the running app.
       expect(selectedTab()).toEqual(['Settings']);
       expect(savedValue(first.database)).toBe(choice);
 
       await restart(first.database);
-      expect(selectedTab()).toEqual([choice]);
+      expect(selectedTab()).toEqual([label(choice)]);
     },
   );
 
@@ -190,7 +195,7 @@ describe('Settings', () => {
       screen.getByText(np['settings.startupScreen.description']),
     ).toBeOnTheScreen();
     const nepali = screen.getByLabelText(np['settings.startupScreen']);
-    [np['tabs.home'], np['tabs.news'], np['tabs.calculator']].forEach(name =>
+    [np['tabs.home'], np['tabs.news'], np['tabs.tools']].forEach(name =>
       expect(within(nepali).getByRole('radio', { name })).toBeOnTheScreen(),
     );
   });
@@ -200,9 +205,9 @@ describe('normal navigation is unaffected', () => {
   it('lets the user switch tabs freely after starting on the saved tab, without changing the preference', async () => {
     const database = await databaseWith('Calculator');
     const { user } = await launchApp({ database });
-    expect(selectedTab()).toEqual(['Calculator']);
+    expect(selectedTab()).toEqual(['Tools']);
 
-    for (const name of ['Home', 'News', 'Settings', 'Calculator', 'Home']) {
+    for (const name of ['Home', 'News', 'Settings', 'Tools', 'Home']) {
       await user.press(tab(name));
       expect(selectedTab()).toEqual([name]);
     }
@@ -213,7 +218,7 @@ describe('normal navigation is unaffected', () => {
     const { user } = await launchApp({ database: await databaseWith('News') });
     await user.press(tab('Home'));
     await user.press(tab('Settings'));
-    await user.press(screen.getByRole('radio', { name: 'Calculator' }));
+    await user.press(screen.getByRole('radio', { name: 'Tools' }));
     expect(selectedTab()).toEqual(['Settings']);
     await user.press(tab('Home'));
     expect(selectedTab()).toEqual(['Home']);
@@ -224,6 +229,6 @@ describe('normal navigation is unaffected', () => {
     const { user } = await launchApp({ database: await databaseWith('News') });
     await user.press(tab('Home'));
     await user.press(screen.getByTestId('quick-tool-age'));
-    expect(selectedTab()).toEqual(['Calculator']);
+    expect(selectedTab()).toEqual(['Tools']);
   });
 });
