@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT MANUALLY. Edit Notion and sync. -->
 <!-- Source page ID: 4119628c857d811ab1fbff2b9062d66f -->
 <!-- Notion last edited: 2026-12-30T12:50:00.000Z -->
-<!-- Synced at: 2026-12-31T12:01:33+00:00 -->
+<!-- Synced at: 2027-01-02T11:13:31+00:00 -->
 
 # 01 Product & Scope
 
 **Source:** [01 Product & Scope](https://app.notion.com/p/01-Product-Scope-4119628c857d811ab1fbff2b9062d66f)  
 **Notion last edited:** 2026-12-30T12:50:00.000Z  
-**Snapshot synced:** 2026-12-31T12:01:33+00:00
+**Snapshot synced:** 2027-01-02T11:13:31+00:00
 
 ---
 
